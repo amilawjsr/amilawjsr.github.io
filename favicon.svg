@@ -1,4 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#09090B"/>
-  <text x="32" y="40" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="22" fill="#FFFFFF" letter-spacing="1">AW</text>
+  <defs>
+    <linearGradient id="aw-grad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="38%" stop-color="#818CF8"/>
+      <stop offset="72%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#E879F9"/>
+    </linearGradient>
+    <linearGradient id="aw-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#11121A"/>
+      <stop offset="100%" stop-color="#060609"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#aw-bg)"/>
+  <rect x="1.25" y="1.25" width="61.5" height="61.5" rx="14.75" stroke="url(#aw-grad)" stroke-opacity="0.45" stroke-width="1.25"/>
+  <!-- Futuristic Interlocked AW Geometric Monogram -->
+  <path d="M13 44L23.5 19L32 39L40.5 19L51 44" stroke="url(#aw-grad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M17.5 35H28.5" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="32" cy="14" r="2.2" fill="#38BDF8"/>
+  <circle cx="32" cy="48.5" r="1.8" fill="#E879F9"/>
 </svg>

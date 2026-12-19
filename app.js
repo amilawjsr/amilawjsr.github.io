@@ -1,6 +1,7 @@
 /**
- * Amila Wijesooriya Minimal Monochrome Portfolio
- * Features interactive hierarchical Architecture Explorer and automatic live GitHub repo sync.
+ * Amila Wijesooriya Futuristic Minimal Portfolio Controller
+ * Powers neural forward-pass backdrop, spotlight card tracking, staggered domain transitions,
+ * interactive case-study reader, and automatic live GitHub repository sync.
  */
 
 import {
@@ -10,35 +11,67 @@ import {
   PRINCIPLES,
   CAPABILITIES,
 } from './data.js';
+import { ICONS } from './icons.js';
+import { initNeuralCanvas } from './neural-bg.js';
 
 const $ = (id) => document.getElementById(id);
 
 /* =========================================================================
-   1. PURE WHITE / PITCH BLACK THEME TOGGLE
+   1. NEURAL ARCHITECTURE BACKDROP & AGENTIC PIPELINE STEPPER
+   ========================================================================= */
+const neural = initNeuralCanvas('neuralCanvas');
+
+const flowSteps = [...document.querySelectorAll('.flow-step')];
+let flowIdx = 0;
+setInterval(() => {
+  flowSteps.forEach((el, i) => el.classList.toggle('active', i === flowIdx));
+  flowIdx = (flowIdx + 1) % Math.max(1, flowSteps.length);
+}, 2200);
+
+/* =========================================================================
+   2. DARK VELVET / ALABASTER LIGHT THEME TOGGLE
    ========================================================================= */
 const themeToggle = $('themeToggle');
 const themeLabel = $('themeLabel');
 
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
-  themeLabel.textContent = theme === 'light' ? 'Dark' : 'Light';
-  localStorage.setItem('aw_mono_theme', theme);
+  themeLabel.textContent = theme === 'dark' ? 'Light' : 'Dark';
+  localStorage.setItem('aw_luxe_theme', theme);
 }
 
-applyTheme(localStorage.getItem('aw_mono_theme') || 'light');
+applyTheme(localStorage.getItem('aw_luxe_theme') || 'dark');
 themeToggle.addEventListener('click', () => {
   const cur = document.documentElement.getAttribute('data-theme');
-  applyTheme(cur === 'light' ? 'dark' : 'light');
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
 });
 
 /* =========================================================================
-   2. RENDER STATIC SECTIONS (PILLARS, CAREER ARC, CAPABILITIES, PRINCIPLES)
+   3. MOUSE-TRACKING SPOTLIGHT ENGINE
+   ========================================================================= */
+function attachSpotlights(root = document) {
+  root.querySelectorAll('.spotlight-card').forEach((card) => {
+    if (card.dataset.spotBound) return;
+    card.dataset.spotBound = '1';
+    card.addEventListener('pointermove', (e) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    });
+  });
+}
+
+/* =========================================================================
+   4. RENDER CORE SECTIONS WITH CUSTOM MINIMAL SVG ICONS
    ========================================================================= */
 function renderStaticSections() {
   $('pillarsGrid').innerHTML = FOCUS_PILLARS.map(
-    (p) => `
-      <article class="pillar-card">
-        <span class="mono">${p.index}</span>
+    (p, idx) => `
+      <article class="pillar-card spotlight-card">
+        <div class="pillar-head">
+          <div class="svg-icon-wrap">${ICONS[`pillar-${idx}`] || ICONS.spark}</div>
+          <span class="mono">${p.index}</span>
+        </div>
         <h3>${p.title}</h3>
         <p>${p.description}</p>
       </article>`
@@ -46,7 +79,7 @@ function renderStaticSections() {
 
   $('careerArcGrid').innerHTML = CAREER_ARC.map(
     (c) => `
-      <article class="arc-card">
+      <article class="arc-card spotlight-card">
         <div class="arc-head">
           <span class="mono">${c.period}</span>
           <span class="arc-phase">${c.phase}</span>
@@ -59,7 +92,7 @@ function renderStaticSections() {
 
   $('capabilitiesGrid').innerHTML = CAPABILITIES.map(
     (cap) => `
-      <article class="cap-card">
+      <article class="cap-card spotlight-card">
         <h3>${cap.group}</h3>
         <div class="chip-row">
           ${cap.skills.map((s) => `<span class="chip">${s}</span>`).join('')}
@@ -69,16 +102,18 @@ function renderStaticSections() {
 
   $('principlesGrid').innerHTML = PRINCIPLES.map(
     (p) => `
-      <article class="principle-card">
+      <article class="principle-card spotlight-card">
         <span class="mono">${p.num}</span>
         <h4>${p.title}</h4>
         <p>${p.text}</p>
       </article>`
   ).join('');
+
+  attachSpotlights();
 }
 
 /* =========================================================================
-   3. INTERACTIVE HIERARCHICAL ARCHITECTURE EXPLORER + CASE DRAWER
+   5. INTERACTIVE ARCHITECTURE EXPLORER WITH STAGGERED CASCADE TRANSITIONS
    ========================================================================= */
 let activeDomainId = DOMAINS[0].id;
 
@@ -87,30 +122,35 @@ function renderExplorer() {
   domainTree.innerHTML = DOMAINS.map(
     (d) => `
       <button class="domain-tab${d.id === activeDomainId ? ' active' : ''}" data-domain="${d.id}" role="tab" aria-selected="${d.id === activeDomainId}">
-        <div class="domain-tab-top">
-          <span class="domain-tab-title">${d.title}</span>
-          <span class="domain-tab-count">${d.items.length}</span>
+        <span class="domain-tab-icon">${ICONS[d.id] || ICONS.spark}</span>
+        <div class="domain-tab-body">
+          <div class="domain-tab-top">
+            <span class="domain-tab-title">${d.title}</span>
+            <span class="domain-tab-count">${d.items.length}</span>
+          </div>
+          <span class="domain-tab-desc">${d.summary}</span>
         </div>
-        <span class="domain-tab-desc">${d.summary}</span>
       </button>`
   ).join('');
 
   domainTree.querySelectorAll('.domain-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
       activeDomainId = btn.dataset.domain;
+      neural.triggerPulse();
       renderExplorer();
     });
   });
 
   const dom = DOMAINS.find((d) => d.id === activeDomainId) || DOMAINS[0];
+  $('activeDomainIcon').innerHTML = ICONS[dom.id] || ICONS.spark;
   $('activeDomainTitle').textContent = dom.title;
   $('activeDomainSummary').textContent = dom.summary;
   $('activeDomainCount').textContent = `${dom.items.length} case studies`;
 
   $('casesGrid').innerHTML = dom.items
     .map(
-      (item) => `
-      <button class="case-card" data-item="${item.id}">
+      (item, idx) => `
+      <button class="case-card spotlight-card" data-item="${item.id}" style="animation-delay:${idx * 45}ms">
         <div>
           <div class="case-top">
             <span class="mono">${item.period}</span>
@@ -121,7 +161,7 @@ function renderExplorer() {
         </div>
         <div class="case-foot">
           <span>${item.role}</span>
-          <span>Read case study →</span>
+          <span>Inspect blueprint →</span>
         </div>
       </button>`
     )
@@ -133,6 +173,8 @@ function renderExplorer() {
       if (item) openCaseDrawer(dom, item);
     });
   });
+
+  attachSpotlights($('casesGrid'));
 }
 
 function openCaseDrawer(dom, item) {
@@ -147,21 +189,28 @@ function openCaseDrawer(dom, item) {
       <div class="flow-box">
         <span class="mono" style="display:block;margin-bottom:10px">SYSTEM FLOW: WRITE PATH TO GIT RECORD TO READ PATH</span>
         <svg viewBox="0 0 600 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="4" y="18" width="144" height="60" rx="8" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.5"/>
-          <text x="76" y="44" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="600" font-family="DM Sans,sans-serif">Source Systems</text>
-          <text x="76" y="61" text-anchor="middle" fill="currentColor" fill-opacity="0.6" font-size="9.5" font-family="IBM Plex Mono,monospace">Git, Jira, Docs</text>
+          <defs>
+            <linearGradient id="flow-grad" x1="0" y1="0" x2="600" y2="96" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#818CF8"/>
+              <stop offset="50%" stop-color="#38BDF8"/>
+              <stop offset="100%" stop-color="#E879F9"/>
+            </linearGradient>
+          </defs>
+          <rect x="4" y="18" width="144" height="60" rx="10" stroke="url(#flow-grad)" stroke-opacity="0.55" stroke-width="1.5"/>
+          <text x="76" y="44" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="600" font-family="Space Grotesk,sans-serif">Source Systems</text>
+          <text x="76" y="61" text-anchor="middle" fill="currentColor" fill-opacity="0.6" font-size="9.5" font-family="JetBrains Mono,monospace">Git, Jira, Docs</text>
 
-          <line x1="148" y1="48" x2="206" y2="48" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <line x1="148" y1="48" x2="206" y2="48" stroke="url(#flow-grad)" stroke-width="1.8" stroke-dasharray="4 4"/>
 
-          <rect x="206" y="14" width="188" height="68" rx="8" fill="currentColor"/>
-          <text x="300" y="43" text-anchor="middle" fill="var(--bg)" font-size="12" font-weight="700" font-family="DM Sans,sans-serif">Git System of Record</text>
-          <text x="300" y="61" text-anchor="middle" fill="var(--bg)" fill-opacity="0.75" font-size="9.5" font-family="IBM Plex Mono,monospace">PR Reviewed, Veracity</text>
+          <rect x="206" y="14" width="188" height="68" rx="10" fill="url(#flow-grad)"/>
+          <text x="300" y="43" text-anchor="middle" fill="#060609" font-size="12" font-weight="700" font-family="Space Grotesk,sans-serif">Git System of Record</text>
+          <text x="300" y="61" text-anchor="middle" fill="#060609" fill-opacity="0.78" font-size="9.5" font-family="JetBrains Mono,monospace">PR Reviewed, Veracity</text>
 
-          <line x1="394" y1="48" x2="452" y2="48" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <line x1="394" y1="48" x2="452" y2="48" stroke="url(#flow-grad)" stroke-width="1.8" stroke-dasharray="4 4"/>
 
-          <rect x="452" y="18" width="144" height="60" rx="8" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.5"/>
-          <text x="524" y="44" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="600" font-family="DM Sans,sans-serif">Graph and Vector</text>
-          <text x="524" y="61" text-anchor="middle" fill="currentColor" fill-opacity="0.6" font-size="9.5" font-family="IBM Plex Mono,monospace">MCP Cited Context</text>
+          <rect x="452" y="18" width="144" height="60" rx="10" stroke="url(#flow-grad)" stroke-opacity="0.55" stroke-width="1.5"/>
+          <text x="524" y="44" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="600" font-family="Space Grotesk,sans-serif">Graph and Vector</text>
+          <text x="524" y="61" text-anchor="middle" fill="currentColor" fill-opacity="0.6" font-size="9.5" font-family="JetBrains Mono,monospace">MCP Cited Context</text>
         </svg>
       </div>`
     : '';
@@ -197,8 +246,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 /* =========================================================================
-   4. AUTOMATIC LIVE GITHUB REPOSITORY SYNC
-   Fetches live from GitHub API on every visit, with scheduled cached JSON fallback.
+   6. AUTOMATIC LIVE GITHUB REPOSITORY SYNC
    ========================================================================= */
 let cachedRepos = [];
 let repoFilter = 'original';
@@ -222,11 +270,7 @@ function resolveLiveUrl(repo) {
 }
 
 function renderRepos() {
-  const list =
-    repoFilter === 'original'
-      ? cachedRepos.filter((r) => !r.fork)
-      : cachedRepos;
-
+  const list = repoFilter === 'original' ? cachedRepos.filter((r) => !r.fork) : cachedRepos;
   if (list.length === 0) {
     $('reposGrid').innerHTML = '<p class="section-sub">No repositories found.</p>';
     return;
@@ -239,7 +283,7 @@ function renderRepos() {
       const desc = rawDesc.replace(/\s*[—–·;]\s*/g, ', ');
       const lang = repo.language || 'Repository';
       return `
-        <article class="repo-card">
+        <article class="repo-card spotlight-card">
           <div>
             <div class="repo-top">
               <h3>${repo.name}</h3>
@@ -252,16 +296,17 @@ function renderRepos() {
             </div>
           </div>
           <div class="repo-actions">
-            <a href="${repo.html_url}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Repository</a>
-            ${liveUrl ? `<a href="${liveUrl}" target="_blank" rel="noopener" class="btn btn-solid btn-sm">Open Live</a>` : ''}
+            <a href="${repo.html_url}" target="_blank" rel="noopener" class="btn btn-glass btn-sm">Repository</a>
+            ${liveUrl ? `<a href="${liveUrl}" target="_blank" rel="noopener" class="btn btn-gradient btn-sm">Open Live</a>` : ''}
           </div>
         </article>`;
     })
     .join('');
+
+  attachSpotlights($('reposGrid'));
 }
 
 async function syncGitHubRepos() {
-  // 1. Load cached snapshot immediately so page renders with zero flash
   try {
     const snapRes = await fetch('./github-repos.json');
     if (snapRes.ok) {
@@ -270,7 +315,6 @@ async function syncGitHubRepos() {
     }
   } catch (_) {}
 
-  // 2. Refresh live from GitHub API so any brand-new push appears immediately
   try {
     const res = await fetch('https://api.github.com/users/amilawjsr/repos?sort=pushed&per_page=30');
     if (res.ok) {
