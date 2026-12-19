@@ -1,1 +1,233 @@
-[{"description":"Personal portfolio of Amila Wijesooriya — AI Architect, Enterprise Architecture \u0026 Technology Strategy","fork":false,"has_pages":true,"homepage":null,"html_url":"https://github.com/amilawjsr/amilawjsr.github.io","language":"JavaScript","name":"amilawjsr.github.io","pushed_at":"2026-12-19T14:50:56Z","stargazers_count":0},{"description":"Surreal audio-reactive music visualization studio and social-media video generator","fork":false,"has_pages":true,"homepage":null,"html_url":"https://github.com/amilawjsr/musica","language":"JavaScript","name":"musica","pushed_at":"2026-12-19T14:03:08Z","stargazers_count":1},{"description":"Official Windows Scoop bucket for MUSICA — Surreal Music Visualization Studio","fork":false,"has_pages":false,"homepage":null,"html_url":"https://github.com/amilawjsr/scoop-musica","language":null,"name":"scoop-musica","pushed_at":"2026-12-19T12:03:13Z","stargazers_count":1},{"description":"Official Homebrew tap for MUSICA — Surreal Music Visualization Studio","fork":false,"has_pages":false,"homepage":null,"html_url":"https://github.com/amilawjsr/homebrew-musica","language":"Ruby","name":"homebrew-musica","pushed_at":"2026-12-19T11:59:46Z","stargazers_count":1},{"description":"Skills for Real Engineers. Straight from my .agents directory.","fork":true,"has_pages":false,"homepage":"https://aihero.dev/skills","html_url":"https://github.com/amilawjsr/skills","language":null,"name":"skills","pushed_at":"2026-12-08T09:20:06Z","stargazers_count":0},{"description":"Use pstack with claude, codex, pi, antigravity - Skills and principles for rigorous AI-assisted engineering","fork":true,"has_pages":false,"homepage":"","html_url":"https://github.com/amilawjsr/pstack","language":null,"name":"pstack","pushed_at":"2026-12-08T05:19:14Z","stargazers_count":0},{"description":"Production-grade engineering skills for AI coding agents.","fork":true,"has_pages":false,"homepage":"https://skills.addy.ie","html_url":"https://github.com/amilawjsr/agent-skills","language":null,"name":"agent-skills","pushed_at":"2026-12-03T05:46:19Z","stargazers_count":1},{"description":"GPXViewer GPS trace viewer","fork":true,"has_pages":false,"homepage":"http://andrewgee.org/blog/projects/gpxviewer","html_url":"https://github.com/amilawjsr/gpxviewer","language":"Python","name":"gpxviewer","pushed_at":"2016-04-18T17:52:49Z","stargazers_count":0},{"description":"All my Python scripts","fork":true,"has_pages":false,"homepage":null,"html_url":"https://github.com/amilawjsr/python-network-scripts","language":"Python","name":"python-network-scripts","pushed_at":"2016-04-16T07:35:41Z","stargazers_count":0},{"description":"Project OSRM: C++ backend","fork":true,"has_pages":false,"homepage":"http://map.project-osrm.org","html_url":"https://github.com/amilawjsr/osrm-backend","language":"C++","name":"osrm-backend","pushed_at":"2016-04-05T16:13:27Z","stargazers_count":0},{"description":"personal blog","fork":true,"has_pages":false,"homepage":null,"html_url":"https://github.com/amilawjsr/seanabu.github.io","language":"Jupyter Notebook","name":"seanabu.github.io","pushed_at":"2016-03-31T16:45:08Z","stargazers_count":0},{"description":"Automatically exported from code.google.com/p/neurolab","fork":false,"has_pages":false,"homepage":null,"html_url":"https://github.com/amilawjsr/neurolab","language":"Python","name":"neurolab","pushed_at":"2016-02-08T16:43:40Z","stargazers_count":0},{"description":"The streaming build system","fork":true,"has_pages":false,"homepage":"http://gulpjs.com","html_url":"https://github.com/amilawjsr/gulp","language":"JavaScript","name":"gulp","pushed_at":"2016-02-02T00:04:41Z","stargazers_count":0},{"description":"Automatically exported from code.google.com/p/open-gpstracker","fork":false,"has_pages":false,"homepage":null,"html_url":"https://github.com/amilawjsr/open-gpstracker","language":"Java","name":"open-gpstracker","pushed_at":"2016-01-27T01:31:35Z","stargazers_count":0},{"description":"Automatically exported from code.google.com/p/open-gpstracker.code","fork":false,"has_pages":false,"homepage":null,"html_url":"https://github.com/amilawjsr/open-gpstracker.code","language":null,"name":"open-gpstracker.code","pushed_at":"2016-01-27T01:30:03Z","stargazers_count":0},{"description":"Render Mapbox styles in the browser using JavaScript and WebGL","fork":true,"has_pages":false,"homepage":"https://www.mapbox.com/mapbox-gl-js/","html_url":"https://github.com/amilawjsr/mapbox-gl-js","language":"JavaScript","name":"mapbox-gl-js","pushed_at":"2016-01-23T02:27:07Z","stargazers_count":0},{"description":"A JavaScript visualization library for HTML and SVG.","fork":true,"has_pages":false,"homepage":"https://d3js.org","html_url":"https://github.com/amilawjsr/d3","language":"JavaScript","name":"d3","pushed_at":"2016-01-20T17:56:12Z","stargazers_count":0},{"description":"This repo contains tutorials on OpenCV-Python library using new cv2 interface","fork":true,"has_pages":false,"homepage":null,"html_url":"https://github.com/amilawjsr/OpenCV2-Python-Tutorials","language":"Python","name":"OpenCV2-Python-Tutorials","pushed_at":"2016-01-11T05:21:47Z","stargazers_count":0},{"description":"The Web framework for perfectionists with deadlines.","fork":true,"has_pages":false,"homepage":"https://www.djangoproject.com/","html_url":"https://github.com/amilawjsr/django","language":"Python","name":"django","pushed_at":"2016-01-08T13:53:16Z","stargazers_count":0},{"description":"GeoTiler is a library to create map using tiles from a map provider","fork":true,"has_pages":false,"homepage":null,"html_url":"https://github.com/amilawjsr/geotiler","language":"Python","name":"geotiler","pushed_at":"2015-11-21T09:23:57Z","stargazers_count":0},{"description":"View citywide information about health trends and take action near you to improve your own health.","fork":true,"has_pages":false,"homepage":"http://www.chicagohealthatlas.org/","html_url":"https://github.com/amilawjsr/chicago-atlas","language":"PLpgSQL","name":"chicago-atlas","pushed_at":"2015-10-22T19:52:41Z","stargazers_count":0}]
+[
+  {
+    "name": "amilawjsr.github.io",
+    "description": "Personal portfolio of Amila Wijesooriya \u2014 AI Architect, Enterprise Architecture & Technology Strategy",
+    "html_url": "https://github.com/amilawjsr/amilawjsr.github.io",
+    "homepage": null,
+    "language": "JavaScript",
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": true,
+    "pushed_at": "2026-12-19T17:41:22Z"
+  },
+  {
+    "name": "musica",
+    "description": "Surreal audio-reactive music visualization studio and social-media video generator",
+    "html_url": "https://github.com/amilawjsr/musica",
+    "homepage": null,
+    "language": "JavaScript",
+    "stargazers_count": 1,
+    "fork": false,
+    "has_pages": true,
+    "pushed_at": "2026-12-19T17:00:48Z"
+  },
+  {
+    "name": "scoop-musica",
+    "description": "Official Windows Scoop bucket for MUSICA \u2014 Surreal Music Visualization Studio",
+    "html_url": "https://github.com/amilawjsr/scoop-musica",
+    "homepage": null,
+    "language": null,
+    "stargazers_count": 1,
+    "fork": false,
+    "has_pages": false,
+    "pushed_at": "2026-12-19T12:03:13Z"
+  },
+  {
+    "name": "homebrew-musica",
+    "description": "Official Homebrew tap for MUSICA \u2014 Surreal Music Visualization Studio",
+    "html_url": "https://github.com/amilawjsr/homebrew-musica",
+    "homepage": null,
+    "language": "Ruby",
+    "stargazers_count": 1,
+    "fork": false,
+    "has_pages": false,
+    "pushed_at": "2026-12-19T11:59:46Z"
+  },
+  {
+    "name": "skills",
+    "description": "Skills for Real Engineers. Straight from my .agents directory.",
+    "html_url": "https://github.com/amilawjsr/skills",
+    "homepage": "https://aihero.dev/skills",
+    "language": null,
+    "stargazers_count": 0,
+    "fork": true,
+    "has_pages": false,
+    "pushed_at": "2026-12-08T09:20:06Z"
+  },
+  {
+    "name": "pstack",
+    "description": "Use pstack with claude, codex, pi, antigravity - Skills and principles for rigorous AI-assisted engineering",
+    "html_url": "https://github.com/amilawjsr/pstack",
+    "homepage": "",
+    "language": null,
+    "stargazers_count": 0,
+    "fork": true,
+    "has_pages": false,
+    "pushed_at": "2026-12-08T05:19:14Z"
+  },
+  {
+    "name": "agent-skills",
+    "description": "Production-grade engineering skills for AI coding agents.",
+    "html_url": "https://github.com/amilawjsr/agent-skills",
+    "homepage": "https://skills.addy.ie",
+    "language": null,
+    "stargazers_count": 1,
+    "fork": true,
+    "has_pages": false,
+    "pushed_at": "2026-12-03T05:46:19Z"
+  },
+  {
+    "name": "gpxviewer",
+    "description": "GPXViewer GPS trace viewer",
+    "html_url": "https://github.com/amilawjsr/gpxviewer",
+    "homepage": "http://andrewgee.org/blog/projects/gpxviewer",
+    "language": "Python",
+    "stargazers_count": 0,
+    "fork": true,
+    "has_pages": false,
+    "pushed_at": "2016-04-18T17:52:49Z"
+  },
+  {
+    "name": "python-network-scripts",
+    "description": "All my Python scripts",
+    "html_url": "https://github.com/amilawjsr/python-network-scripts",
+    "homepage": null,
+    "language": "Python",
+    "stargazers_count": 0,
+    "fork": true,
+    "has_pages": false,
+    "pushed_at": "2016-04-16T07:35:41Z"
+  },
+  {
+    "name": "osrm-backend",
+    "description": "Project OSRM: C++ backend",
+    "html_url": "https://github.com/amilawjsr/osrm-backend",
+    "homepage": "http://map.project-osrm.org",
+    "language": "C++",
+    "stargazers_count": 0,
+    "fork": true,
+    "has_pages": false,
+    "pushed_at": "2016-04-05T16:13:27Z"
+  },
+  {
+    "name": "seanabu.github.io",
+    "description": "personal blog",
+    "html_url": "https://github.com/amilawjsr/seanabu.github.io",
+    "homepage": null,
+    "language": "Jupyter Notebook",
+    "stargazers_count": 0,
+    "fork": true,
+    "has_pages": false,
+    "pushed_at": "2016-03-31T16:45:08Z"
+  },
+  {
+    "name": "neurolab",
+    "description": "Automatically exported from code.google.com/p/neurolab",
+    "html_url": "https://github.com/amilawjsr/neurolab",
+    "homepage": null,
+    "language": "Python",
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": false,
+    "pushed_at": "2016-02-08T16:43:40Z"
+  },
+  {
+    "name": "gulp",
+    "description": "The streaming build system",
+    "html_url": "https://github.com/amilawjsr/gulp",
+    "homepage": "http://gulpjs.com",
+    "language": "JavaScript",
+    "stargazers_count": 0,
+    "fork": true,
+    "has_pages": false,
+    "pushed_at": "2016-02-02T00:04:41Z"
+  },
+  {
+    "name": "open-gpstracker",
+    "description": "Automatically exported from code.google.com/p/open-gpstracker",
+    "html_url": "https://github.com/amilawjsr/open-gpstracker",
+    "homepage": null,
+    "language": "Java",
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": false,
+    "pushed_at": "2016-01-27T01:31:35Z"
+  },
+  {
+    "name": "open-gpstracker.code",
+    "description": "Automatically exported from code.google.com/p/open-gpstracker.code",
+    "html_url": "https://github.com/amilawjsr/open-gpstracker.code",
+    "homepage": null,
+    "language": null,
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": false,
+    "pushed_at": "2016-01-27T01:30:03Z"
+  },
+  {
+    "name": "mapbox-gl-js",
+    "description": "Render Mapbox styles in the browser using JavaScript and WebGL",
+    "html_url": "https://github.com/amilawjsr/mapbox-gl-js",
+    "homepage": "https://www.mapbox.com/mapbox-gl-js/",
+    "language": "JavaScript",
+    "stargazers_count": 0,
+    "fork": true,
+    "has_pages": false,
+    "pushed_at": "2016-01-23T02:27:07Z"
+  },
+  {
+    "name": "d3",
+    "description": "A JavaScript visualization library for HTML and SVG.",
+    "html_url": "https://github.com/amilawjsr/d3",
+    "homepage": "https://d3js.org",
+    "language": "JavaScript",
+    "stargazers_count": 0,
+    "fork": true,
+    "has_pages": false,
+    "pushed_at": "2016-01-20T17:56:12Z"
+  },
+  {
+    "name": "OpenCV2-Python-Tutorials",
+    "description": "This repo contains tutorials on OpenCV-Python library using new cv2 interface",
+    "html_url": "https://github.com/amilawjsr/OpenCV2-Python-Tutorials",
+    "homepage": null,
+    "language": "Python",
+    "stargazers_count": 0,
+    "fork": true,
+    "has_pages": false,
+    "pushed_at": "2016-01-11T05:21:47Z"
+  },
+  {
+    "name": "django",
+    "description": "The Web framework for perfectionists with deadlines.",
+    "html_url": "https://github.com/amilawjsr/django",
+    "homepage": "https://www.djangoproject.com/",
+    "language": "Python",
+    "stargazers_count": 0,
+    "fork": true,
+    "has_pages": false,
+    "pushed_at": "2016-01-08T13:53:16Z"
+  },
+  {
+    "name": "geotiler",
+    "description": "GeoTiler is a library to create map using tiles from a map provider",
+    "html_url": "https://github.com/amilawjsr/geotiler",
+    "homepage": null,
+    "language": "Python",
+    "stargazers_count": 0,
+    "fork": true,
+    "has_pages": false,
+    "pushed_at": "2015-11-21T09:23:57Z"
+  },
+  {
+    "name": "chicago-atlas",
+    "description": "View citywide information about health trends and take action near you to improve your own health.",
+    "html_url": "https://github.com/amilawjsr/chicago-atlas",
+    "homepage": "http://www.chicagohealthatlas.org/",
+    "language": "PLpgSQL",
+    "stargazers_count": 0,
+    "fork": true,
+    "has_pages": false,
+    "pushed_at": "2015-10-22T19:52:41Z"
+  }
+]
