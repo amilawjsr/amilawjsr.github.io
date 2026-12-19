@@ -1,100 +1,213 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Amila Wijesooriya | AI Architect — 3D Architecture Universe</title>
+  <title>Amila Wijesooriya | AI Architect</title>
   <meta name="description" content="AI Architect at Sysco LABS. Agentic AI, context engineering, AI-native software delivery and enterprise architecture, built on ten years in tech and telecom." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Minimal Flat Floating Top HUD -->
-  <header class="hud-top">
-    <div class="hud-left">
-      <button class="brand-btn" id="homeResetBtn" title="Return to 3D Universe">
-        <img src="./assets/profile.jpg" alt="Amila Wijesooriya" class="hud-avatar" />
-        <div class="hud-brand-text">
-          <span class="hud-name">Amila Wijesooriya</span>
-          <span class="hud-role">AI Architect · Sysco LABS</span>
-        </div>
-      </button>
+  <!-- Minimal Monochrome Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="nav-brand">
+        <span class="brand-mark">AW</span>
+        <span class="brand-name">Amila Wijesooriya</span>
+      </a>
 
-      <!-- Spatial Breadcrumb -->
-      <nav class="breadcrumb" id="breadcrumb" aria-label="Hierarchy Path">
-        <button class="crumb active" data-level="0">✦ Universe</button>
+      <nav class="nav-links">
+        <a href="#explorer">Work</a>
+        <a href="#journey">Experience</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#principles">Principles</a>
+        <a href="#github">GitHub</a>
+        <a href="#contact">Contact</a>
       </nav>
-    </div>
 
-    <div class="hud-actions">
-      <button class="hud-btn hidden" id="backLevelBtn">← Back</button>
-      <button class="hud-btn" id="viewModeBtn" title="Switch between 3D Universe and Classic Overview">☰ Overview</button>
-      <button class="hud-btn" id="themeToggleBtn" title="Toggle Dark / Light Flat Theme">◐</button>
-      <button class="hud-btn hud-btn-teal" id="contactBtn">Contact</button>
+      <div class="nav-actions">
+        <button class="theme-btn" id="themeToggle" title="Switch Light and Dark Mode" aria-label="Switch Theme">
+          <span id="themeLabel">Dark</span>
+        </button>
+        <a href="#contact" class="btn btn-solid btn-sm">Contact</a>
+      </div>
     </div>
   </header>
 
-  <!-- 3D INTERACTIVE SPATIAL UNIVERSE VIEW -->
-  <main class="universe-stage" id="universeStage">
-    <!-- 3D Perspective Canvas (orbital rings, depth grid, 3D connections & data pulses) -->
-    <canvas id="spaceCanvas"></canvas>
+  <main id="top">
+    <!-- EDITORIAL HERO -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow">AI Architect, Platform Engineering at Sysco LABS</div>
+            <h1>Amila Wijesooriya</h1>
+            <p class="hero-lead">
+              I design how organizations put AI to work, from enterprise context platforms and agentic systems to the governance and adoption that make them last.
+            </p>
+            <p class="hero-sub">
+              Over ten years of experience spanning artificial intelligence, enterprise cloud platforms, systems integration and national telecommunications in Colombo, Sri Lanka.
+            </p>
+            <div class="hero-cta">
+              <a href="#explorer" class="btn btn-solid">Explore Architecture Work</a>
+              <a href="https://www.linkedin.com/in/amilawijesooriya/" target="_blank" rel="noopener" class="btn btn-outline">LinkedIn</a>
+              <a href="https://github.com/amilawjsr" target="_blank" rel="noopener" class="btn btn-outline">GitHub</a>
+              <a href="mailto:amila.wijesooriya@outlook.com" class="btn btn-ghost">Email</a>
+            </div>
+          </div>
 
-    <!-- 3D Projected Interactive HTML Nodes Layer -->
-    <div class="nodes-layer" id="nodesLayer"></div>
+          <div class="hero-portrait-wrap">
+            <img src="./assets/profile.jpg" alt="Amila Wijesooriya" class="hero-portrait" />
+            <div class="portrait-caption">
+              <span class="mono">COLOMBO, SRI LANKA</span>
+              <span class="caption-role">Enterprise and Solution Architecture</span>
+            </div>
+          </div>
+        </div>
 
-    <!-- Subtle Interaction Hint -->
-    <div class="stage-hint" id="stageHint">
-      <span>Drag to orbit 3D space · Click any node to dive deeper</span>
-    </div>
+        <!-- Three Minimal Architectural Focus Pillars -->
+        <div class="pillars-grid" id="pillarsGrid"></div>
+      </div>
+    </section>
 
-    <!-- Bottom Quick-Jump Domain Dock -->
-    <nav class="domain-dock" id="domainDock" aria-label="Domains"></nav>
+    <!-- INTERACTIVE HIERARCHICAL ARCHITECTURE EXPLORER -->
+    <section class="section" id="explorer">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono kicker">01 / ARCHITECTURE EXPLORER</span>
+          <h2>Interactive hierarchy of work and research</h2>
+          <p class="section-sub">Select a domain on the left to inspect its architecture programmes, then open any card to read the full case study.</p>
+        </div>
+
+        <div class="explorer-shell">
+          <aside class="domain-tree" id="domainTree" role="tablist" aria-label="Architecture Domains"></aside>
+          <div class="domain-stage">
+            <div class="domain-stage-head">
+              <div>
+                <h3 id="activeDomainTitle">AI Engineering and Agents</h3>
+                <p id="activeDomainSummary"></p>
+              </div>
+              <span class="mono count-pill" id="activeDomainCount">8 items</span>
+            </div>
+            <div class="cases-grid" id="casesGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAREER JOURNEY -->
+    <section class="section section-tint" id="journey">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono kicker">02 / CAREER JOURNEY</span>
+          <h2>Networks, then Platforms and Practice, then AI Architecture</h2>
+          <p class="section-sub">A decade of progression from national telecommunications networks to Fortune 500 AI platform architecture.</p>
+        </div>
+
+        <div class="arc-grid" id="careerArcGrid"></div>
+      </div>
+    </section>
+
+    <!-- CAPABILITIES & BREADTH -->
+    <section class="section" id="capabilities">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono kicker">03 / CAPABILITIES AND BREADTH</span>
+          <h2>Technical depth across AI, cloud platforms and telecom</h2>
+        </div>
+
+        <div class="capabilities-grid" id="capabilitiesGrid"></div>
+      </div>
+    </section>
+
+    <!-- HOW I WORK (8 ARCHITECTURE PRINCIPLES) -->
+    <section class="section section-tint" id="principles">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono kicker">04 / ARCHITECTURE PRINCIPLES</span>
+          <h2>How I approach complex systems</h2>
+          <p class="section-sub">First principles, empirical testing and clear communication before recommendations.</p>
+        </div>
+
+        <div class="principles-grid" id="principlesGrid"></div>
+      </div>
+    </section>
+
+    <!-- AUTO-SYNCED GITHUB REPOSITORIES -->
+    <section class="section" id="github">
+      <div class="container">
+        <div class="section-head-row">
+          <div class="section-head" style="margin-bottom:0">
+            <span class="mono kicker">05 / LIVE GITHUB REPOSITORIES</span>
+            <h2>Public builds, tools and open source</h2>
+            <p class="section-sub">
+              Most enterprise architecture work lives in private repositories. Public projects below sync automatically whenever new code is pushed to GitHub.
+            </p>
+          </div>
+          <div class="repo-controls">
+            <span class="sync-badge" id="syncStatus">Syncing with GitHub...</span>
+            <div class="segmented" id="repoFilterGroup">
+              <button class="seg-btn active" data-filter="original">Original</button>
+              <button class="seg-btn" data-filter="all">All Public</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="repos-grid" id="reposGrid"></div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section section-tint" id="contact">
+      <div class="container">
+        <div class="contact-card">
+          <div class="contact-copy">
+            <span class="mono kicker">06 / CONTACT</span>
+            <h2>Let us talk about AI architecture and enterprise adoption</h2>
+            <p>
+              I am always happy to discuss AI architecture, enterprise platforms and how teams adopt AI with confidence. Open to Senior AI Architect, Principal Architect and technology leadership roles in Sri Lanka or abroad.
+            </p>
+          </div>
+          <div class="contact-actions">
+            <a href="mailto:amila.wijesooriya@outlook.com" class="btn btn-solid btn-lg">amila.wijesooriya@outlook.com</a>
+            <div class="contact-sub-row">
+              <a href="https://www.linkedin.com/in/amilawijesooriya/" target="_blank" rel="noopener" class="btn btn-outline">LinkedIn</a>
+              <a href="https://github.com/amilawjsr" target="_blank" rel="noopener" class="btn btn-outline">GitHub</a>
+              <a href="https://amilawjsr.github.io/musica/" target="_blank" rel="noopener" class="btn btn-outline">MUSICA Studio</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- LEVEL 2: ARCHITECTURAL BLUEPRINT DETAIL DRAWER -->
-  <aside class="blueprint-drawer hidden" id="blueprintDrawer" role="dialog" aria-label="Architecture Blueprint">
-    <div class="drawer-header">
-      <div class="drawer-nav-btns">
-        <button class="hud-btn" id="prevSiblingBtn" title="Previous item">← Prev</button>
-        <button class="hud-btn" id="nextSiblingBtn" title="Next item">Next →</button>
-      </div>
-      <button class="drawer-close" id="closeDrawerBtn" aria-label="Close">×</button>
-    </div>
-    <div class="drawer-body" id="drawerBody"></div>
-  </aside>
-
-  <!-- CLASSIC OVERVIEW MODE (LINEAR SCANABLE DIRECTORY) -->
-  <section class="classic-view hidden" id="classicView">
-    <div class="classic-container" id="classicContent"></div>
-  </section>
-
-  <!-- CONTACT MODAL (PUBLIC-SAFE: EMAIL, LINKEDIN, GITHUB — NO PRIVATE PHONE) -->
-  <div class="modal-backdrop hidden" id="contactModal" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <button class="drawer-close" id="closeContactBtn" aria-label="Close">×</button>
-      <div class="contact-modal-head">
-        <img src="./assets/profile.jpg" alt="Amila Wijesooriya" class="modal-avatar" />
-        <div>
-          <span class="mono-kicker">COLOMBO, SRI LANKA</span>
-          <h2>Amila Wijesooriya</h2>
-          <p class="modal-sub">AI Architect | Enterprise &amp; Solution Architecture | Technology Strategy</p>
-        </div>
-      </div>
-      <p class="modal-bio">
-        I am always happy to talk about AI architecture, enterprise platforms and how teams can adopt AI with confidence. Open to Senior AI Architect, Principal Architect and technology leadership roles, in Sri Lanka or abroad.
-      </p>
-      <div class="modal-links">
-        <a href="mailto:amila.wijesooriya@outlook.com" class="hud-btn hud-btn-teal modal-link-full">amila.wijesooriya@outlook.com</a>
-        <div class="modal-link-row">
-          <a href="https://www.linkedin.com/in/amilawijesooriya/" target="_blank" rel="noopener" class="hud-btn">LinkedIn ↗</a>
-          <a href="https://github.com/amilawjsr" target="_blank" rel="noopener" class="hud-btn">GitHub ↗</a>
-          <a href="https://amilawjsr.github.io/musica/" target="_blank" rel="noopener" class="hud-btn">MUSICA Live ↗</a>
-        </div>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Copyright 2026 Amila Wijesooriya.</span>
+      <div class="footer-links">
+        <a href="https://amilawjsr.github.io/musica/" target="_blank" rel="noopener">MUSICA Studio</a>
+        <a href="https://www.linkedin.com/in/amilawijesooriya/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/amilawjsr" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
+  </footer>
+
+  <!-- CLEAN SLIDE-OVER CASE STUDY DRAWER -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop">
+    <aside class="case-drawer" id="caseDrawer" role="dialog" aria-modal="true" aria-label="Case Study">
+      <div class="drawer-top">
+        <div class="drawer-nav">
+          <button class="btn btn-outline btn-sm" id="prevCaseBtn">Previous</button>
+          <button class="btn btn-outline btn-sm" id="nextCaseBtn">Next</button>
+        </div>
+        <button class="close-btn" id="closeDrawerBtn" aria-label="Close">×</button>
+      </div>
+      <div class="drawer-content" id="drawerContent"></div>
+    </aside>
   </div>
 
   <script type="module" src="./app.js"></script>
