@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amila Wijesooriya | AI Architect</title>
+  <meta name="description" content="AI Architect at Sysco LABS. Agentic AI, context engineering, AI-native software delivery and enterprise architecture, built on ten years in tech and telecom." />
+  <meta name="keywords" content="AI Architect, Agentic AI, Context Engineering, Enterprise Architecture, AI-Native SDLC, Platform Engineering, AIOps, FinOps, Telecommunications, Sri Lanka" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Scroll Progress Hairline -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- Minimal Flat Navigation -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="nav-brand">
+        <span class="brand-tile">AW</span>
+        <span class="brand-name">Amila Wijesooriya</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#about">About</a>
+        <a href="#experience">Experience</a>
+        <a href="#projects">Projects</a>
+        <a href="#skills">Capabilities</a>
+        <a href="#research">Research</a>
+        <a href="#code">GitHub</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" title="Toggle Dark / Light Theme" aria-label="Toggle Theme">◐</button>
+        <a href="#contact" class="btn btn-teal btn-sm">Get in Touch</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO SECTION WITH ANIMATED FLAT SYSTEMS ARCHITECTURE CANVAS -->
+    <section class="hero">
+      <canvas id="heroCanvas" class="hero-canvas" aria-hidden="true"></canvas>
+      <div class="container hero-inner">
+        <div class="hero-content reveal">
+          <div class="hero-eyebrow">
+            <span class="pulse-dot"></span>
+            <span>AI Architect, Platform Engineering · Sysco LABS Sri Lanka</span>
+          </div>
+
+          <h1 class="hero-title">Amila Wijesooriya</h1>
+          <p class="hero-headline">AI Architect | Enterprise and Solution Architecture | Technology Strategy</p>
+
+          <p class="hero-intro">
+            I design how organizations put AI to work, from enterprise context platforms and agentic systems to the governance and adoption that make them last.
+          </p>
+          <p class="hero-sub">
+            Over ten years across artificial intelligence, enterprise platforms, systems integration and telecommunications.
+          </p>
+
+          <div class="hero-cta">
+            <a href="#projects" class="btn btn-teal">View Case Studies</a>
+            <a href="https://www.linkedin.com/in/amilawijesooriya/" target="_blank" rel="noopener" class="btn btn-outline">LinkedIn</a>
+            <a href="https://github.com/amilawjsr" target="_blank" rel="noopener" class="btn btn-outline">GitHub</a>
+            <a href="mailto:amila.wijesooriya@outlook.com" class="btn btn-ghost">Email</a>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal">
+          <div class="avatar-card">
+            <div class="avatar-ring">
+              <img
+                id="profileAvatar"
+                src="./assets/profile.jpg"
+                alt="Amila Wijesooriya"
+                class="avatar-img"
+              />
+            </div>
+            <div class="avatar-meta">
+              <span class="mono-tag">COLOMBO, SRI LANKA</span>
+              <div class="arc-pill">Networks → Platforms → AI Architecture</div>
+            </div>
+            <!-- Minimal Animated Flat Signal Bars -->
+            <div class="flat-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Three Focus Tiles -->
+      <div class="container">
+        <div class="focus-grid" id="focusGrid"></div>
+      </div>
+    </section>
+
+    <!-- ABOUT & PRINCIPLES -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="mono-kicker">01 / ABOUT &amp; APPROACH</span>
+          <h2>First principles, evidence, and adoption that lasts</h2>
+        </div>
+
+        <div class="about-layout">
+          <div class="about-story reveal" id="storyContainer"></div>
+          <div class="about-sidebar reveal">
+            <div class="bring-stack" id="bringContainer"></div>
+          </div>
+        </div>
+
+        <div class="sub-head reveal">
+          <h3>Architecture Principles</h3>
+          <p>Eight principles guiding every design, evaluation and roadmap.</p>
+        </div>
+        <div class="principles-grid" id="principlesGrid"></div>
+      </div>
+    </section>
+
+    <!-- CAREER ARC & EXPERIENCE -->
+    <section class="section section-alt" id="experience">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="mono-kicker">02 / CAREER JOURNEY</span>
+          <h2>Networks, then Platforms and Practice, then AI Architecture</h2>
+        </div>
+
+        <!-- Flat Horizontal Career Arc -->
+        <div class="timeline-strip reveal" id="timelineStrip"></div>
+
+        <!-- Full Experience Cards -->
+        <div class="experience-list" id="experienceList"></div>
+      </div>
+    </section>
+
+    <!-- PROJECTS & CASE STUDIES -->
+    <section class="section" id="projects">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="mono-kicker">03 / PROJECTS &amp; CASE STUDIES</span>
+          <h2>Architecture in practice across AI, cloud platforms and telecom</h2>
+          <p class="section-sub">Public-safe case studies covering problem, approach, architecture and outcomes. Click any card to inspect the full case study.</p>
+        </div>
+
+        <div class="filter-bar reveal" id="projectFilters"></div>
+        <div class="projects-grid" id="projectsGrid"></div>
+      </div>
+    </section>
+
+    <!-- CAPABILITIES & BREADTH MATRIX -->
+    <section class="section section-alt" id="skills">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="mono-kicker">04 / CAPABILITIES &amp; BREADTH</span>
+          <h2>Full-spectrum depth from neural models to enterprise networks</h2>
+        </div>
+
+        <div class="skills-grid" id="skillsGrid"></div>
+      </div>
+    </section>
+
+    <!-- EDUCATION, RESEARCH & CREDENTIALS -->
+    <section class="section" id="research">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="mono-kicker">05 / EDUCATION, RESEARCH &amp; SPEAKING</span>
+          <h2>Academic rigour and industry leadership</h2>
+        </div>
+
+        <div class="research-grid">
+          <article class="flat-card highlight-teal reveal">
+            <span class="mono-tag">2024 TO 2027 · CGPA 3.85 / 4.00</span>
+            <h3>MSc in Data Science and Artificial Intelligence</h3>
+            <p class="card-org">University of Moratuwa, Department of Computer Science and Engineering</p>
+            <p class="card-body">
+              Coursework completed across Advanced Machine Learning, Deep Learning, NLP, Big Data Analytics, Statistical Inference and Game Theory. Research focuses on the Mamba state space architecture for real-time object detection in autonomous driving and zero-shot cross-dataset generalization.
+            </p>
+          </article>
+
+          <article class="flat-card reveal">
+            <span class="mono-tag">GRADUATED 2016</span>
+            <h3>BSc Engineering (Hons), Electrical and Electronic Engineering</h3>
+            <p class="card-org">University of Peradeniya, Faculty of Engineering</p>
+            <p class="card-body">
+              Specialized in Data Communication and Telecommunication, building the systems-engineering foundation behind six years in carrier transport networks and enterprise architecture.
+            </p>
+          </article>
+
+          <article class="flat-card reveal">
+            <span class="mono-tag">SPEAKING &amp; CREDENTIALS</span>
+            <h3>Leadership, Training &amp; Professional Memberships</h3>
+            <ul class="clean-list">
+              <li>Public speaker and trainer on AI strategy and digital transformation for business leaders, Wisdom Training Academy (2024).</li>
+              <li>Host of public webinars and workshops on AI, telecom and emerging technology.</li>
+              <li>HCIP, Huawei Certified Internetworking Professional (2019, Hangzhou, China).</li>
+              <li>Associate Member, Institution of Engineers Sri Lanka (IESL), since 2017.</li>
+              <li>Languages: English (Professional) and Sinhala (Native).</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- GITHUB & OPEN SOURCE (FEATURING MUSICA) -->
+    <section class="section section-alt" id="code">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="mono-kicker">06 / GITHUB &amp; OPEN SOURCE</span>
+          <h2>Public projects, tools and experiments</h2>
+          <p class="section-sub">
+            Most of my professional architecture work lives in private enterprise repositories. Here you will find my public builds, install packages and open-source experiments.
+          </p>
+        </div>
+
+        <div class="repos-grid" id="reposGrid"></div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="contact-box reveal">
+          <div class="contact-left">
+            <span class="mono-kicker">07 / CONTACT</span>
+            <h2>Let's talk architecture, AI platforms and adoption</h2>
+            <p>
+              I am always happy to talk about AI architecture, enterprise platforms and how teams can adopt AI with confidence. Open to Senior AI Architect, Principal Architect and technology leadership roles, in Sri Lanka or abroad.
+            </p>
+          </div>
+          <div class="contact-actions">
+            <a href="mailto:amila.wijesooriya@outlook.com" class="btn btn-teal btn-lg">amila.wijesooriya@outlook.com</a>
+            <div class="contact-row">
+              <a href="https://www.linkedin.com/in/amilawijesooriya/" target="_blank" rel="noopener" class="btn btn-outline">LinkedIn Profile ↗</a>
+              <a href="https://github.com/amilawjsr" target="_blank" rel="noopener" class="btn btn-outline">GitHub (@amilawjsr) ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>© 2026 Amila Wijesooriya. Built with minimal flat architecture.</span>
+      <div class="footer-links">
+        <a href="https://amilawjsr.github.io/musica/" target="_blank" rel="noopener">MUSICA Studio</a>
+        <a href="https://www.linkedin.com/in/amilawijesooriya/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/amilawjsr" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Case Study Modal -->
+  <div class="modal-backdrop hidden" id="projectModal" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <button class="modal-close" id="closeModalBtn" aria-label="Close">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
