@@ -1,12 +1,24 @@
 /**
  * Amila Wijesooriya View-Based Hierarchical Architecture Portfolio
- * Home Overview -> Click Any Domain -> Live Domain Animation + Hierarchical Tree -> Blueprint Reader
+ * Home Overview -> Click Any Domain -> Interactive Live Architecture Simulation + Tailored Breakdown
  */
 
-import { DOMAINS, CAREER_ARC, PRINCIPLES, CAPABILITIES } from './data.js';
+import {
+  DOMAINS,
+  CAREER_ARC,
+  PRINCIPLES,
+  CAPABILITIES,
+  ACTIVE_RESEARCH,
+  ACADEMIC_DEGREES,
+  PROFESSIONAL_MEMBERSHIPS,
+  TECHNICAL_CERTIFICATIONS,
+  SPEAKING_AND_TRAINING,
+  LANGUAGES,
+} from './data.js';
 import { ICONS } from './icons.js';
 import { initNeuralCanvas } from './neural-bg.js';
-import { DomainVisualizer } from './domain-visuals.js';
+import { DomainVisualizer, DOMAIN_MODES } from './domain-visuals.js';
+import { initPortraitFX } from './portrait-fx.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -17,9 +29,10 @@ const backHomeBtn = $('backHomeBtn');
 
 const neural = initNeuralCanvas('neuralCanvas');
 const domainViz = new DomainVisualizer($('domainCanvas'));
+initPortraitFX($('portraitCard'), $('portraitCanvas'));
 
 /* =========================================================================
-   THEME TOGGLE & SPOTLIGHT ENGINE
+   THEME TOGGLE & MAGNETIC SPOTLIGHT ENGINE
    ========================================================================= */
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
@@ -39,7 +52,18 @@ function attachSpotlights(root = document) {
       const rect = card.getBoundingClientRect();
       card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
       card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+
+      if (card.classList.contains('hub-card')) {
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(850px) rotateX(${(-ny * 7).toFixed(2)}deg) rotateY(${(nx * 8).toFixed(2)}deg) translateY(-6px)`;
+      }
     });
+    if (card.classList.contains('hub-card')) {
+      card.addEventListener('pointerleave', () => {
+        card.style.transform = 'perspective(850px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+      });
+    }
   });
 }
 
@@ -51,42 +75,42 @@ const HUB_DOMAINS = [
     id: 'ai-engineering',
     title: 'AI Engineering and Agents',
     summary: 'Enterprise context platforms, multi-agent FinOps, AI SRE, LLM gateways and AI-native delivery.',
-    visualCaption: 'Live Simulation: Context Engineering, Graph and Vector Index and MCP Agent Swarm',
+    visualCaption: 'Interactive Architecture: Dual-Path Context Platform, 3D Graph and Vector Index and MCP Swarm',
     countLabel: '8 programmes',
   },
   {
     id: 'enterprise-strategy',
     title: 'Enterprise Strategy and Governance',
     summary: 'Token economics, STRIDE threat modelling, AI Fluency enablement and architecture principles.',
-    visualCaption: 'Live Simulation: OAuth RFC 8693 Identity, STRIDE Policy Gate and FinOps Metering',
+    visualCaption: 'Interactive Architecture: OAuth RFC 8693, Hexagonal STRIDE Policy Shield and FinOps Metering',
     countLabel: '5 programmes',
   },
   {
     id: 'telecom-networks',
     title: 'Telecom and 5G Networks',
     summary: '5G RAN and Open RAN, GPON passive optical access, SR-MPLS, SRv6, 5G core, L2 to L7 test and TRCSL.',
-    visualCaption: 'Live Simulation: 5G RAN, GPON Optical Splitter, SR-MPLS and SRv6 Transport, 5G Core and L2 to L7 Test',
+    visualCaption: 'Interactive Topology: 5G Open RAN, GPON Optical Splitter, SR-MPLS and SRv6 Mesh, 5G Core and L2 to L7 Test',
     countLabel: '7 programmes',
   },
   {
     id: 'research-education',
-    title: 'Research and Vision AI',
-    summary: 'Mamba-YOLO autonomous driving object detection research, postgraduate AI studies and industry speaking.',
-    visualCaption: 'Live Simulation: Mamba-YOLO Selective State-Space Real-Time Object Detection Scanner',
-    countLabel: '3 areas',
+    title: 'Research, Education and Credentials',
+    summary: 'Active MSc Mamba-YOLO autonomous driving research, academic degrees, IESL membership, HCIP certification and speaking.',
+    visualCaption: 'Interactive Simulation: Mamba-YOLO Selective State-Space Autonomous Driving HUD',
+    countLabel: 'MSc in progress',
   },
   {
     id: 'career-journey',
     title: 'Career Journey and Capabilities',
     summary: 'Progression from Dialog Axiata and Just In Time Technologies to Sysco LABS, plus 8 principles and full skills tree.',
-    visualCaption: 'Live Simulation: Evolution from Carrier Networks to Platforms and Enterprise AI Architecture',
+    visualCaption: 'Interactive Constellation: 10-Year Evolution from Carrier Networks to Enterprise AI Architecture',
     countLabel: '3 stages',
   },
   {
     id: 'github-code',
     title: 'Live GitHub and Open Source',
     summary: 'Public builds including MUSICA Studio, automatically synchronized whenever new code is pushed to GitHub.',
-    visualCaption: 'Live Simulation: Automated GitHub Push to Portfolio Live Sync Pipeline',
+    visualCaption: 'Interactive Pipeline: Automated GitHub Push to Live Portfolio Synchronization',
     countLabel: 'Auto-synced',
   },
 ];
@@ -106,7 +130,7 @@ function renderHomeHub() {
           <h2 style="margin-top:16px">${d.title}</h2>
           <p>${d.summary}</p>
         </div>
-        <span class="hub-enter">Open domain breakdown →</span>
+        <span class="hub-enter">Explore interactive domain →</span>
       </button>`
   ).join('');
 
@@ -128,6 +152,25 @@ function goHome() {
   breadcrumb.innerHTML = '<span class="crumb active">Overview</span>';
   window.scrollTo({ top: 0, behavior: 'smooth' });
   neural.triggerPulse();
+}
+
+function renderModeTabs(domainId) {
+  const modes = DOMAIN_MODES[domainId] || [];
+  const tabsEl = $('dvModeTabs');
+  tabsEl.innerHTML = modes
+    .map(
+      (m, idx) =>
+        `<button class="mode-tab-btn${idx === 0 ? ' active' : ''}" data-mode="${m.id}">${m.label}</button>`
+    )
+    .join('');
+
+  tabsEl.querySelectorAll('.mode-tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tabsEl.querySelectorAll('.mode-tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      domainViz.setMode(btn.dataset.mode);
+    });
+  });
 }
 
 function openDomainView(domainId) {
@@ -152,6 +195,7 @@ function openDomainView(domainId) {
   $('dvSummary').textContent = hub.summary;
   $('dvVisualCaption').textContent = hub.visualCaption;
 
+  renderModeTabs(domainId);
   domainViz.setDomain(domainId);
   domainViz.start();
 
@@ -159,10 +203,147 @@ function openDomainView(domainId) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+/* =========================================================================
+   TAILORED HIERARCHICAL TREE RENDERERS FOR EACH DOMAIN
+   ========================================================================= */
 function renderDomainTree(domainId) {
   const container = $('dvTreeContainer');
 
-  // 1. Career Journey, Capabilities & Principles Tree
+  // 1. RESEARCH, EDUCATION, IESL MEMBERSHIP, HCIP CERTIFICATION & SPEAKING (STRICTLY SEPARATED)
+  if (domainId === 'research-education') {
+    container.innerHTML = `
+      <div class="tree-branch">
+        <h2 class="tree-branch-title">Active MSc Research (Currently In Progress)</h2>
+        <article class="research-feature-card spotlight-card">
+          <div class="node-top">
+            <span class="mono">${ACTIVE_RESEARCH.institution}</span>
+            <span class="status-pill">${ACTIVE_RESEARCH.stage}</span>
+          </div>
+          <h3 style="font-size:24px">${ACTIVE_RESEARCH.title}</h3>
+          <div class="research-meta-grid">
+            <div class="research-meta-box">
+              <h4>Research Question</h4>
+              <p>${ACTIVE_RESEARCH.researchQuestion}</p>
+            </div>
+            <div class="research-meta-box">
+              <h4>Methodology</h4>
+              <p>${ACTIVE_RESEARCH.methodology}</p>
+            </div>
+            <div class="research-meta-box">
+              <h4>Foundation (PGDip Report)</h4>
+              <p>${ACTIVE_RESEARCH.background}</p>
+            </div>
+            <div class="research-meta-box">
+              <h4>Research Focus</h4>
+              <p>${ACTIVE_RESEARCH.focusArea}</p>
+            </div>
+          </div>
+          <div class="chip-row">
+            ${ACTIVE_RESEARCH.tags.map((t) => `<span class="chip">${t}</span>`).join('')}
+          </div>
+        </article>
+      </div>
+
+      <div class="tree-branch">
+        <h2 class="tree-branch-title">Academic Education</h2>
+        <div class="tree-nodes-grid">
+          ${ACADEMIC_DEGREES.map(
+            (deg) => `
+            <article class="tree-node-card spotlight-card" style="cursor:default">
+              <div>
+                <div class="node-top">
+                  <span class="mono">${deg.period}</span>
+                  <span class="status-pill">${deg.status}</span>
+                </div>
+                <h3>${deg.degree}</h3>
+                <p style="color:var(--accent-cyan);font-weight:600;margin:6px 0 10px">${deg.institution}</p>
+                <p>${deg.details}</p>
+                <div class="chip-row" style="margin-top:14px">
+                  ${deg.coursework.map((c) => `<span class="chip">${c}</span>`).join('')}
+                </div>
+              </div>
+            </article>`
+          ).join('')}
+        </div>
+      </div>
+
+      <div class="tree-branch">
+        <h2 class="tree-branch-title">Professional Membership (IESL)</h2>
+        <div class="tree-nodes-grid">
+          ${PROFESSIONAL_MEMBERSHIPS.map(
+            (m) => `
+            <article class="tree-node-card spotlight-card" style="cursor:default">
+              <div>
+                <div class="node-top">
+                  <span class="mono">${m.since}</span>
+                  <span class="status-pill">Professional Body</span>
+                </div>
+                <h3>${m.organization}</h3>
+                <p style="color:var(--accent-cyan);font-weight:600;margin:6px 0 8px">${m.title}</p>
+                <p>${m.description}</p>
+              </div>
+            </article>`
+          ).join('')}
+        </div>
+      </div>
+
+      <div class="tree-branch">
+        <h2 class="tree-branch-title">Technical Certification (Huawei HCIP)</h2>
+        <div class="tree-nodes-grid">
+          ${TECHNICAL_CERTIFICATIONS.map(
+            (c) => `
+            <article class="tree-node-card spotlight-card" style="cursor:default">
+              <div>
+                <div class="node-top">
+                  <span class="mono">${c.year} (${c.location})</span>
+                  <span class="status-pill">Vendor Certification</span>
+                </div>
+                <h3>${c.credential}</h3>
+                <p style="color:var(--accent-cyan);font-weight:600;margin:6px 0 8px">${c.issuer}</p>
+                <p>${c.description}</p>
+              </div>
+            </article>`
+          ).join('')}
+        </div>
+      </div>
+
+      <div class="tree-branch">
+        <h2 class="tree-branch-title">Speaking, Training and Languages</h2>
+        <div class="tree-nodes-grid">
+          ${SPEAKING_AND_TRAINING.map(
+            (s) => `
+            <article class="tree-node-card spotlight-card" style="cursor:default">
+              <div>
+                <div class="node-top">
+                  <span class="mono">${s.year}</span>
+                  <span class="status-pill">${s.role}</span>
+                </div>
+                <h3>${s.title}</h3>
+                <p style="color:var(--accent-cyan);font-weight:600;margin:6px 0 8px">${s.venue}</p>
+                <p>${s.description}</p>
+              </div>
+            </article>`
+          ).join('')}
+          <article class="tree-node-card spotlight-card" style="cursor:default">
+            <div>
+              <div class="node-top">
+                <span class="mono">Communication</span>
+                <span class="status-pill">Languages</span>
+              </div>
+              <h3>Languages</h3>
+              <div class="chip-row" style="margin-top:12px">
+                ${LANGUAGES.map((l) => `<span class="chip">${l.name} (${l.level})</span>`).join('')}
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    `;
+    attachSpotlights(container);
+    return;
+  }
+
+  // 2. CAREER JOURNEY, CAPABILITIES & PRINCIPLES TREE
   if (domainId === 'career-journey') {
     container.innerHTML = `
       <div class="tree-branch">
@@ -222,7 +403,7 @@ function renderDomainTree(domainId) {
     return;
   }
 
-  // 2. Live Auto-Synced GitHub Repositories Tree
+  // 3. LIVE AUTO-SYNCED GITHUB REPOSITORIES TREE
   if (domainId === 'github-code') {
     const originals = cachedRepos.filter((r) => !r.fork);
     const list = originals.length > 0 ? originals : cachedRepos;
@@ -266,7 +447,7 @@ function renderDomainTree(domainId) {
     return;
   }
 
-  // 3. Case Study Architecture Domains (AI, Strategy, Telecom, Research)
+  // 4. ENGINEERING & STRATEGY CASE STUDY DOMAINS (AI, STRATEGY, TELECOM)
   const dom = DOMAINS.find((d) => d.id === domainId);
   if (!dom) return;
 

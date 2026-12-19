@@ -63,10 +63,14 @@
             </div>
           </div>
 
-          <!-- Executive Name Tile with Authentic Expertise Domains -->
-          <div class="portrait-frame spotlight-card">
-            <div class="portrait-halo">
-              <img src="./assets/profile.jpg" alt="Amila Wijesooriya" class="portrait-img" />
+          <!-- Executive Name Tile with Holographic Hover Aura & 3D Magnetic Tilt -->
+          <div class="portrait-frame spotlight-card" id="portraitCard">
+            <div class="portrait-stage">
+              <canvas id="portraitCanvas" class="portrait-aura-canvas" aria-hidden="true"></canvas>
+              <div class="portrait-halo">
+                <img src="./assets/profile.jpg" alt="Amila Wijesooriya" class="portrait-img" />
+                <div class="portrait-scan-sweep" aria-hidden="true"></div>
+              </div>
             </div>
             <div class="portrait-info">
               <div class="portrait-name">Amila Wijesooriya</div>
@@ -107,11 +111,15 @@
 
         <!-- Dedicated Live Interactive Visual Explaining How This Domain Works -->
         <div class="visual-stage-card spotlight-card">
-          <div class="visual-stage-label">
-            <span class="status-dot"></span>
-            <span id="dvVisualCaption">Live Architecture Visualization</span>
+          <div class="visual-stage-header">
+            <div class="visual-stage-label">
+              <span class="status-dot"></span>
+              <span id="dvVisualCaption">Live Architecture Visualization</span>
+            </div>
+            <div class="visual-mode-tabs" id="dvModeTabs"></div>
           </div>
           <canvas id="domainCanvas" class="domain-canvas"></canvas>
+          <div class="visual-stage-hint mono">Hover any node for technical details, click anywhere to fire a live signal pulse</div>
         </div>
 
         <!-- Hierarchical Tree Breakdown -->

@@ -1,7 +1,7 @@
 /**
- * Artistic Agentic Neural Architecture & Forward-Pass Canvas
- * Renders delicate multi-layer neural columns with smooth gradient activation pulses
- * and interactive cursor proximity lighting.
+ * Interactive Cursor-Reactive Neural Flow Backdrop
+ * Subtle, luminous living network across the Overview screen that attracts to the pointer
+ * and fires cascading signal pulses on navigation.
  */
 
 export function initNeuralCanvas(canvasId) {
@@ -9,169 +9,121 @@ export function initNeuralCanvas(canvasId) {
   if (!canvas) return { triggerPulse: () => {} };
   const ctx = canvas.getContext('2d');
 
-  let w = 0;
-  let h = 0;
-  let mouseX = -999;
-  let mouseY = -999;
-  let pulseWave = 0;
+  let w = 1200;
+  let h = 760;
+  const mouse = { x: -999, y: -999, active: false };
+  const pulses = [];
 
-  const layersSpec = [4, 6, 7, 6, 4];
-  let nodes = [];
-  let edges = [];
-  let signals = [];
-
-  function buildNetwork() {
-    nodes = [];
-    edges = [];
-    signals = [];
-
-    const padX = Math.max(40, w * 0.08);
-    const usableW = Math.max(200, w - padX * 2);
-    const padY = Math.max(50, h * 0.14);
-    const usableH = Math.max(160, h - padY * 2);
-
-    const layerGroups = [];
-    layersSpec.forEach((count, li) => {
-      const col = [];
-      const x = padX + (li / (layersSpec.length - 1)) * usableW;
-      for (let ni = 0; ni < count; ni++) {
-        const y = padY + ((ni + 0.5) / count) * usableH + Math.sin(li * 1.4 + ni) * 14;
-        const node = {
-          x,
-          y,
-          baseY: y,
-          layer: li,
-          phase: Math.random() * Math.PI * 2,
-          act: 0.15,
-        };
-        nodes.push(node);
-        col.push(node);
-      }
-      layerGroups.push(col);
-    });
-
-    // Sparse, architectural connections between adjacent layers
-    for (let li = 0; li < layerGroups.length - 1; li++) {
-      const aCol = layerGroups[li];
-      const bCol = layerGroups[li + 1];
-      aCol.forEach((a, ai) => {
-        bCol.forEach((b, bi) => {
-          if (Math.abs(ai / aCol.length - bi / bCol.length) < 0.42) {
-            edges.push({ a, b });
-          }
-        });
-      });
-    }
-
-    // Traveling forward-pass activation signals
-    for (let i = 0; i < 24; i++) {
-      const e = edges[Math.floor(Math.random() * edges.length)];
-      if (!e) continue;
-      signals.push({
-        edge: e,
-        t: Math.random(),
-        speed: 0.004 + Math.random() * 0.005,
-        hue: i % 3, // 0: indigo, 1: cyan, 2: orchid
-      });
-    }
-  }
+  const nodes = Array.from({ length: 58 }, (_, i) => ({
+    x: Math.random() * 1400,
+    y: Math.random() * 820,
+    vx: (Math.random() - 0.5) * 0.42,
+    vy: (Math.random() - 0.5) * 0.42,
+    r: 1.6 + (i % 3) * 0.7,
+    col: i % 3 === 0 ? '#38BDF8' : i % 3 === 1 ? '#818CF8' : '#E879F9',
+  }));
 
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = canvas.clientWidth || window.innerWidth;
-    h = canvas.clientHeight || 560;
+    h = canvas.clientHeight || window.innerHeight;
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    buildNetwork();
   }
-
   resize();
   window.addEventListener('resize', resize);
 
   window.addEventListener('pointermove', (e) => {
     const rect = canvas.getBoundingClientRect();
-    mouseX = e.clientX - rect.left;
-    mouseY = e.clientY - rect.top;
+    mouse.x = e.clientX - rect.left;
+    mouse.y = e.clientY - rect.top;
+    mouse.active = mouse.y >= 0 && mouse.y <= h;
   });
 
-  const colorsDark = ['rgba(129, 140, 248, 0.85)', 'rgba(56, 189, 248, 0.85)', 'rgba(232, 121, 249, 0.8)'];
-  const colorsLight = ['rgba(79, 70, 229, 0.55)', 'rgba(2, 132, 199, 0.55)', 'rgba(192, 38, 211, 0.5)'];
+  function triggerPulse() {
+    pulses.push({ x: w * 0.5, y: h * 0.35, r: 20, alpha: 0.55 });
+  }
 
-  let tNow = 0;
-  function frame() {
-    tNow += 0.012;
-    if (pulseWave > 0) pulseWave = Math.max(0, pulseWave - 0.02);
-
-    ctx.clearRect(0, 0, w, h);
+  function render() {
     const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
-    const palette = isDark ? colorsDark : colorsLight;
+    ctx.clearRect(0, 0, w, h);
 
-    // Gentle organic float on nodes
+    // Update & draw nodes
     for (const n of nodes) {
-      n.y = n.baseY + Math.sin(tNow + n.phase) * 6;
-      const dMouse = Math.hypot(n.x - mouseX, n.y - mouseY);
-      const prox = Math.max(0, 1 - dMouse / 190);
-      n.act = 0.18 + prox * 0.72 + pulseWave * 0.45;
+      n.x += n.vx;
+      n.y += n.vy;
+      if (n.x < 0 || n.x > w) n.vx *= -1;
+      if (n.y < 0 || n.y > h) n.vy *= -1;
+
+      if (mouse.active) {
+        const dx = mouse.x - n.x;
+        const dy = mouse.y - n.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 190 && d > 1) {
+          n.x += (dx / d) * 0.55;
+          n.y += (dy / d) * 0.55;
+        }
+      }
     }
 
-    // Draw hairline neural synapses
-    ctx.lineWidth = 1;
-    for (const e of edges) {
-      const alpha = (isDark ? 0.075 : 0.08) + (e.a.act + e.b.act) * 0.07;
-      ctx.strokeStyle = isDark
-        ? `rgba(148, 163, 184, ${alpha.toFixed(3)})`
-        : `rgba(79, 70, 229, ${alpha.toFixed(3)})`;
+    // Connections
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < 150) {
+          ctx.strokeStyle = isDark
+            ? `rgba(129, 140, 248, ${(1 - d / 150) * 0.24})`
+            : `rgba(79, 70, 229, ${(1 - d / 150) * 0.16})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+
+      if (mouse.active) {
+        const dm = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+        if (dm < 175) {
+          ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dm / 175) * 0.55})`;
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = a.col;
+      ctx.globalAlpha = isDark ? 0.65 : 0.45;
       ctx.beginPath();
-      ctx.moveTo(e.a.x, e.a.y);
-      const midX = (e.a.x + e.b.x) * 0.5;
-      ctx.bezierCurveTo(midX, e.a.y, midX, e.b.y, e.b.x, e.b.y);
+      ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // Navigation pulses
+    for (let i = pulses.length - 1; i >= 0; i--) {
+      const p = pulses[i];
+      p.r += 9;
+      p.alpha -= 0.014;
+      if (p.alpha <= 0) {
+        pulses.splice(i, 1);
+        continue;
+      }
+      ctx.strokeStyle = `rgba(56, 189, 248, ${p.alpha})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    // Draw smooth forward-pass activation pulses
-    for (const s of signals) {
-      s.t += s.speed * (1 + pulseWave * 2.2);
-      if (s.t >= 1) {
-        s.t = 0;
-        s.edge = edges[Math.floor(Math.random() * edges.length)] || s.edge;
-      }
-      const { a, b } = s.edge;
-      const t = s.t;
-      const inv = 1 - t;
-      const midX = (a.x + b.x) * 0.5;
-      // Cubic bezier evaluation
-      const px = inv * inv * inv * a.x + 3 * inv * inv * t * midX + 3 * inv * t * t * midX + t * t * t * b.x;
-      const py = inv * inv * inv * a.y + 3 * inv * inv * t * a.y + 3 * inv * t * t * b.y + t * t * t * b.y;
-
-      const grad = ctx.createRadialGradient(px, py, 0, px, py, 10);
-      grad.addColorStop(0, palette[s.hue]);
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(px, py, 10, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Draw refined neural nodes
-    for (const n of nodes) {
-      const r = 2.4 + n.act * 2.2;
-      ctx.fillStyle = isDark
-        ? `rgba(226, 232, 240, ${(0.28 + n.act * 0.55).toFixed(2)})`
-        : `rgba(30, 41, 59, ${(0.22 + n.act * 0.45).toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    requestAnimationFrame(frame);
+    requestAnimationFrame(render);
   }
 
-  requestAnimationFrame(frame);
-
-  return {
-    triggerPulse() {
-      pulseWave = 1.0;
-    },
-  };
+  requestAnimationFrame(render);
+  return { triggerPulse };
 }

@@ -1,6 +1,7 @@
 /**
  * Amila Wijesooriya Portfolio Data
  * Clean, evidence-led copy with zero em dashes, en dashes, semicolons, or dot separators.
+ * Academic degrees, active MSc research, IESL membership, HCIP certification, and speaking are kept strictly separate.
  */
 
 export const SITE = {
@@ -23,24 +24,6 @@ export const SITE = {
     musicaLive: 'https://amilawjsr.github.io/musica/',
   },
 };
-
-export const FOCUS_PILLARS = [
-  {
-    index: '01',
-    title: 'Agentic AI and Context Engineering',
-    description: 'Designing enterprise context platforms that give AI agents trusted, governed and cited organizational knowledge.',
-  },
-  {
-    index: '02',
-    title: 'AI-Native Software Delivery',
-    description: 'Building developer platforms, ephemeral agent sandboxes and governance controls that help engineering teams ship safely with AI.',
-  },
-  {
-    index: '03',
-    title: 'Technology Strategy and Adoption',
-    description: 'Grounding architecture decisions in proofs of concept, token economics, threat modelling and practical team enablement.',
-  },
-];
 
 export const CAREER_ARC = [
   {
@@ -69,6 +52,99 @@ export const CAREER_ARC = [
   },
 ];
 
+/* =========================================================================
+   DEDICATED RESEARCH, EDUCATION, CREDENTIALS AND SPEAKING STRUCTURES
+   (Each presented in its own authentic format, never mixed or forced into case study templates)
+   ========================================================================= */
+export const ACTIVE_RESEARCH = {
+  title: 'Mamba-YOLO: Real-Time Object Detection for Autonomous Driving',
+  institution: 'University of Moratuwa, Department of Computer Science and Engineering',
+  period: '2024 to 2027',
+  stage: 'MSc Research In Progress',
+  researchQuestion:
+    'Can Mamba-based selective state space model detectors improve real-time object detection for autonomous driving, and how well do they generalize zero-shot across road datasets they were never trained on?',
+  background:
+    'Builds directly on my Postgraduate Diploma report: Mamba-YOLO: Enhancing Real-Time Object Detection for Autonomous Driving Using Public Datasets.',
+  methodology:
+    'Training and evaluating YOLO-family baselines (such as YOLOv8) alongside Mamba-YOLO on public driving datasets including KITTI, then testing zero-shot across unseen driving datasets to quantify domain shift.',
+  focusArea:
+    'Cross-dataset generalization and selective state space feature dynamics rather than hardware edge deployment.',
+  tags: ['Mamba SSM', 'YOLO Baselines', 'Autonomous Driving', 'KITTI', 'Zero-Shot Domain Shift', 'PyTorch'],
+};
+
+export const ACADEMIC_DEGREES = [
+  {
+    degree: 'MSc in Data Science and Artificial Intelligence',
+    institution: 'University of Moratuwa, Department of Computer Science and Engineering',
+    period: '2024 to Present (Expected 2027)',
+    status: 'Research In Progress',
+    details: 'Coursework completed, currently conducting MSc thesis research on Mamba-based real-time object detection.',
+    coursework: [
+      'Advanced Machine Learning',
+      'Advanced Deep Learning',
+      'Advanced Natural Language Processing',
+      'Big Data Analytics',
+      'Data Mining',
+      'Statistical Inference',
+      'Game Theory',
+    ],
+  },
+  {
+    degree: 'BSc Engineering (Hons), Electrical and Electronic Engineering',
+    institution: 'University of Peradeniya, Faculty of Engineering',
+    period: 'Graduated 2016',
+    status: 'Completed',
+    details: 'Four-year honours engineering degree specializing in Data Communication and Telecommunication.',
+    coursework: [
+      'Data Communication',
+      'Telecommunication Systems',
+      'Digital Signal Processing',
+      'Control and Systems Engineering',
+    ],
+  },
+];
+
+export const PROFESSIONAL_MEMBERSHIPS = [
+  {
+    organization: 'Institution of Engineers Sri Lanka (IESL)',
+    title: 'Associate Member',
+    since: 'Since 2017',
+    description: 'National apex body for professional engineers in Sri Lanka, recognizing engineering qualifications and ethical practice.',
+  },
+];
+
+export const TECHNICAL_CERTIFICATIONS = [
+  {
+    credential: 'HCIP (Huawei Certified Internetworking Professional)',
+    issuer: 'Huawei Technologies',
+    location: 'Hangzhou, China',
+    year: '2019',
+    description: 'Advanced carrier and enterprise routing, switching, IP/MPLS and network architecture certification.',
+  },
+];
+
+export const SPEAKING_AND_TRAINING = [
+  {
+    title: 'AI Strategy and Digital Transformation for Business Leaders',
+    venue: 'Wisdom Training Academy',
+    year: '2024',
+    role: 'Public Speaker and Trainer',
+    description: 'Executive training sessions translating AI architecture, governance and adoption into practical decisions for business leaders.',
+  },
+  {
+    title: 'Public Webinars and Technical Workshops',
+    venue: 'Industry and Community Sessions',
+    year: 'Ongoing',
+    role: 'Host and Presenter',
+    description: 'Interactive workshops and webinars covering AI engineering, telecommunications strategy and emerging technology.',
+  },
+];
+
+export const LANGUAGES = [
+  { name: 'English', level: 'Professional Proficiency' },
+  { name: 'Sinhala', level: 'Native Proficiency' },
+];
+
 export const DOMAINS = [
   {
     id: 'ai-engineering',
@@ -86,7 +162,6 @@ export const DOMAINS = [
         architecture: 'Kubernetes on AWS, PostgreSQL with pgvector, Kafka queues, managed cache, enterprise LLM gateway, Model Context Protocol (MCP), REST and CLI interfaces and enterprise identity.',
         outcome: 'Guided from design and AWS versus Google Cloud placement evaluation through enterprise architecture approval into production, now onboarding multiple business units.',
         tags: ['Agentic AI', 'Context Engineering', 'Knowledge Graph', 'pgvector', 'MCP'],
-        hasContextFlow: true,
       },
       {
         id: 'agentic-finops',
@@ -243,8 +318,8 @@ export const DOMAINS = [
   },
   {
     id: 'telecom-networks',
-    title: 'Telecom and Networks',
-    summary: 'Eight years across carrier transport, 5G, Open RAN, OSS and BSS, SD-WAN, uCPE, L2 to L7 testing and national regulation.',
+    title: 'Telecom and 5G Networks',
+    summary: 'Eight years across carrier transport, 5G, Open RAN, GPON, SR-MPLS, SRv6, OSS and BSS, SD-WAN, L2 to L7 testing and national regulation.',
     items: [
       {
         id: 'telco-solutions-portfolio',
@@ -329,49 +404,6 @@ export const DOMAINS = [
         architecture: 'Carrier-grade Gigabit Passive Optical Network.',
         outcome: 'Built the evidence-first evaluation habit carried across every architecture role since.',
         tags: ['GPON', 'Nokia', 'Huawei', 'ZTE', 'Proof of Concept'],
-      },
-    ],
-  },
-  {
-    id: 'research-education',
-    title: 'Research, Education and Speaking',
-    summary: 'MSc in Data Science and AI (CGPA 3.85), Mamba-YOLO autonomous driving research, BSc Peradeniya and industry speaking.',
-    items: [
-      {
-        id: 'mamba-yolo',
-        title: 'Mamba-YOLO Real-Time Object Detection Research',
-        period: '2024 to 2027',
-        status: 'In Progress',
-        role: 'MSc Researcher, University of Moratuwa',
-        problem: 'Autonomous driving object detectors often degrade when evaluated on unseen road datasets due to domain shift.',
-        approach: 'Trains and benchmarks YOLO baselines (such as YOLOv8) against Mamba-YOLO state space model detectors on public driving datasets like KITTI, measuring zero-shot cross-dataset generalization.',
-        architecture: 'PyTorch deep learning training and cross-dataset evaluation pipelines, building on my Postgraduate Diploma report.',
-        outcome: 'MSc coursework completed with CGPA 3.85 / 4.00 and empirical cross-dataset evaluation underway.',
-        tags: ['Mamba', 'YOLO', 'State Space Models', 'Computer Vision', 'Autonomous Driving'],
-      },
-      {
-        id: 'education-degrees',
-        title: 'Academic Foundation (Moratuwa and Peradeniya)',
-        period: '2013 to 2027',
-        status: 'MSc and BSc (Hons)',
-        role: 'Engineering and AI Scholar',
-        problem: 'Combining rigorous electrical engineering foundations with modern postgraduate AI and statistical theory.',
-        approach: 'MSc in Data Science and AI at the University of Moratuwa (CGPA 3.85 / 4.00 across Advanced ML, Deep Learning, NLP, Big Data Analytics, Statistical Inference and Game Theory) and BSc Engineering (Hons) in Electrical and Electronic Engineering from the University of Peradeniya (2016).',
-        architecture: 'Data communication, telecommunication, deep learning and statistical inference.',
-        outcome: 'Strong first-principles foundation spanning physical networks to neural architectures.',
-        tags: ['University of Moratuwa', 'University of Peradeniya', 'CGPA 3.85'],
-      },
-      {
-        id: 'speaking-credentials',
-        title: 'Speaking, Training and Professional Credentials',
-        period: '2017 to Present',
-        status: 'Active',
-        role: 'Speaker, Trainer and IESL Member',
-        problem: 'Helping business leaders and engineering teams understand AI strategy clearly without hype.',
-        approach: 'Public speaker and trainer on AI strategy and digital transformation for business leaders at Wisdom Training Academy (2024), host of public webinars and workshops, HCIP certified (Hangzhou, China, 2019) and Associate Member of the Institution of Engineers Sri Lanka (IESL) since 2017.',
-        architecture: 'Languages: English (Professional) and Sinhala (Native).',
-        outcome: 'Trusted voice translating technical architecture into clear executive direction.',
-        tags: ['AI Strategy Speaker', 'Wisdom Training Academy', 'HCIP', 'IESL'],
       },
     ],
   },
