@@ -1,428 +1,562 @@
 /**
- * Amila Wijesooriya Portfolio — Interactive Animations & Renderer
+ * Amila Wijesooriya — Interactive 3D Spatial Architecture Universe
+ * True 3D perspective projection, drag-to-orbit rotation, smooth hierarchical zoom,
+ * Level 0 (Universe) -> Level 1 (Domain Constellation) -> Level 2 (Blueprint Drawer).
  */
 
-import {
-  SITE,
-  FOCUS_TILES,
-  WHAT_I_BRING,
-  STORY_PARAGRAPHS,
-  TIMELINE,
-  EXPERIENCE,
-  PROJECTS,
-  PRINCIPLES,
-  SKILLS_MATRIX,
-  GITHUB_REPOS,
-} from './data.js';
+import { SITE, UNIVERSE_DOMAINS } from './data.js';
 
 const $ = (id) => document.getElementById(id);
 
-/* =========================================================================
-   1. PROFILE AVATAR WITH CLEAN FALLBACK (LINKEDIN LOCAL -> GITHUB AVATAR)
-   ========================================================================= */
-const avatarImg = $('profileAvatar');
-avatarImg.addEventListener('error', () => {
-  if (avatarImg.src !== SITE.avatarFallback) {
-    avatarImg.src = SITE.avatarFallback;
-  }
-});
+const stage = $('universeStage');
+const canvas = $('spaceCanvas');
+const ctx = canvas.getContext('2d');
+const nodesLayer = $('nodesLayer');
+const breadcrumbEl = $('breadcrumb');
+const backLevelBtn = $('backLevelBtn');
+const domainDock = $('domainDock');
+const stageHint = $('stageHint');
+
+const blueprintDrawer = $('blueprintDrawer');
+const drawerBody = $('drawerBody');
+const prevSiblingBtn = $('prevSiblingBtn');
+const nextSiblingBtn = $('nextSiblingBtn');
+
+const classicView = $('classicView');
+const classicContent = $('classicContent');
+const viewModeBtn = $('viewModeBtn');
+const contactModal = $('contactModal');
 
 /* =========================================================================
-   2. DARK / LIGHT FLAT THEME TOGGLE
+   STATE & 3D CAMERA
    ========================================================================= */
-const themeToggle = $('themeToggle');
+const state = {
+  activeDomainId: null, // null = Level 0 Universe, string = Level 1 Domain
+  activeChildId: null,  // string = Level 2 Blueprint Drawer open
+  classicMode: false,
+
+  // 3D Orbital Camera (radians)
+  yaw: 0.25,
+  pitch: 0.24,
+  targetYaw: 0.25,
+  targetPitch: 0.24,
+  zoom: 1.0,
+  targetZoom: 1.0,
+  autoSpin: true,
+
+  // Pointer drag state
+  dragging: false,
+  dragMoved: false,
+  lastX: 0,
+  lastY: 0,
+};
+
+let width = window.innerWidth;
+let height = window.innerHeight;
+let activeNodes = []; // { id, kind, data, x, y, z, el }
+let packets = [];     // Traveling 3D data pulses along links
+
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  width = window.innerWidth;
+  height = window.innerHeight;
+  canvas.width = Math.floor(width * dpr);
+  canvas.height = Math.floor(height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+resize();
+window.addEventListener('resize', resize);
+
+/* =========================================================================
+   THEME TOGGLE & CONTACT MODAL
+   ========================================================================= */
 const savedTheme = localStorage.getItem('aw_theme') || 'dark';
 document.documentElement.setAttribute('data-theme', savedTheme);
-themeToggle.addEventListener('click', () => {
-  const cur = document.documentElement.getAttribute('data-theme');
-  const next = cur === 'dark' ? 'light' : 'dark';
+$('themeToggleBtn').addEventListener('click', () => {
+  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', next);
   localStorage.setItem('aw_theme', next);
 });
 
+$('contactBtn').addEventListener('click', () => contactModal.classList.remove('hidden'));
+$('closeContactBtn').addEventListener('click', () => contactModal.classList.add('hidden'));
+contactModal.addEventListener('click', (e) => {
+  if (e.target === contactModal) contactModal.classList.add('hidden');
+});
+
 /* =========================================================================
-   3. ANIMATED FLAT SYSTEMS-ARCHITECTURE HERO CANVAS
+   BUILD 3D SCENE GRAPH FOR LEVEL 0 (UNIVERSE) OR LEVEL 1 (DOMAIN)
    ========================================================================= */
-function initHeroCanvas() {
-  const canvas = $('heroCanvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  let w = 0, h = 0;
-  let mouseX = 0.5, mouseY = 0.5;
+function buildScene() {
+  nodesLayer.innerHTML = '';
+  activeNodes = [];
+  packets = [];
 
-  const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = canvas.clientWidth;
-    h = canvas.clientHeight;
-    canvas.width = Math.max(1, Math.floor(w * dpr));
-    canvas.height = Math.max(1, Math.floor(h * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-  resize();
-  window.addEventListener('resize', resize);
+  const isMobile = width < 680;
+  const radius = Math.min(width, height) * (isMobile ? 0.34 : 0.36);
 
-  window.addEventListener('pointermove', (e) => {
-    mouseX = e.clientX / Math.max(1, window.innerWidth);
-    mouseY = e.clientY / Math.max(1, window.innerHeight);
-  });
+  if (!state.activeDomainId) {
+    // LEVEL 0: Amila Core at (0,0,0) + 7 Orbiting Domain Spheres in 3D
+    const coreEl = document.createElement('div');
+    coreEl.className = 'node-3d core-hub';
+    coreEl.innerHTML = `
+      <img src="${SITE.avatar}" alt="${SITE.fullName}" class="core-hub-avatar" />
+      <span class="core-hub-pill">AI ARCHITECT · SYSCO LABS</span>
+      <h1>${SITE.fullName}</h1>
+      <p>Click any orbiting domain to explore my architecture, 22 projects &amp; breadth.</p>
+    `;
+    coreEl.addEventListener('click', (e) => {
+      if (state.dragMoved) return;
+      e.stopPropagation();
+      contactModal.classList.remove('hidden');
+    });
+    nodesLayer.appendChild(coreEl);
+    activeNodes.push({ id: 'core', kind: 'core', x: 0, y: 0, z: 0, color: '#0F8B8D', el: coreEl });
 
-  // Flat geometric architecture nodes
-  const nodes = Array.from({ length: 26 }, (_, i) => ({
-    x: Math.random(),
-    y: Math.random(),
-    vx: (Math.random() - 0.5) * 0.00028,
-    vy: (Math.random() - 0.5) * 0.00028,
-    shape: i % 3, // 0: circle, 1: square, 2: diamond
-    size: 4 + (i % 3) * 2.5,
-    isTeal: i % 2 === 0,
-  }));
+    const count = UNIVERSE_DOMAINS.length;
+    UNIVERSE_DOMAINS.forEach((dom, i) => {
+      const theta = (i / count) * Math.PI * 2 - Math.PI / 2;
+      const elev = Math.sin(i * 1.7) * 0.42; // Varied 3D elevation!
+      const x = Math.cos(theta) * radius;
+      const y = elev * radius * 0.62;
+      const z = Math.sin(theta) * radius;
 
-  // Traveling flat data packets along edges
-  const packets = Array.from({ length: 14 }, (_, i) => ({
-    a: i % nodes.length,
-    b: (i * 3 + 5) % nodes.length,
-    t: Math.random(),
-    speed: 0.003 + Math.random() * 0.004,
-  }));
+      const el = document.createElement('button');
+      el.className = 'node-3d orbit-node';
+      el.style.setProperty('--node-color', dom.color);
+      el.style.setProperty('--node-accent', dom.accent);
+      el.innerHTML = `
+        <div class="orbit-head">
+          <span class="orbit-icon">${dom.icon}</span>
+          <span class="orbit-badge">${dom.children.length} nodes →</span>
+        </div>
+        <div class="orbit-title">${dom.title}</div>
+        <div class="orbit-sub">${dom.tagline}</div>
+      `;
+      el.addEventListener('click', (e) => {
+        if (state.dragMoved) return;
+        e.stopPropagation();
+        enterDomain(dom.id);
+      });
+      nodesLayer.appendChild(el);
+      activeNodes.push({ id: dom.id, kind: 'domain', data: dom, x, y, z, color: dom.color, el });
+      packets.push({ nodeIdx: i + 1, t: Math.random(), speed: 0.005 + Math.random() * 0.004, color: dom.accent });
+    });
 
-  function draw() {
-    ctx.clearRect(0, 0, w, h);
-    const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
-    const lineCol = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(31, 56, 100, 0.12)';
-    const tealCol = isDark ? '#14B8A6' : '#0F8B8D';
-    const navyCol = isDark ? '#3B5998' : '#1F3864';
+    stageHint.textContent = 'Drag to orbit 3D space · Click any domain to dive inside';
+  } else {
+    // LEVEL 1: Selected Domain Hub at (0,0,0) + Child Projects Orbiting in 3D
+    const dom = UNIVERSE_DOMAINS.find((d) => d.id === state.activeDomainId);
+    if (!dom) return enterUniverse();
 
-    const pxOff = (mouseX - 0.5) * 18;
-    const pyOff = (mouseY - 0.5) * 14;
+    const hubEl = document.createElement('div');
+    hubEl.className = 'node-3d domain-center-hub';
+    hubEl.style.setProperty('--node-color', dom.color);
+    hubEl.innerHTML = `
+      <div class="domain-center-icon">${dom.icon}</div>
+      <h2>${dom.title}</h2>
+      <p>${dom.tagline}</p>
+      <span class="core-hub-pill">← Click to Zoom Out</span>
+    `;
+    hubEl.addEventListener('click', (e) => {
+      if (state.dragMoved) return;
+      e.stopPropagation();
+      enterUniverse();
+    });
+    nodesLayer.appendChild(hubEl);
+    activeNodes.push({ id: dom.id, kind: 'hub', data: dom, x: 0, y: 0, z: 0, color: dom.color, el: hubEl });
 
-    // Move nodes softly
-    for (const n of nodes) {
-      n.x += n.vx;
-      n.y += n.vy;
-      if (n.x < 0.03 || n.x > 0.97) n.vx *= -1;
-      if (n.y < 0.05 || n.y > 0.95) n.vy *= -1;
-    }
+    const kids = dom.children;
+    const count = kids.length;
+    kids.forEach((child, i) => {
+      const theta = (i / count) * Math.PI * 2 - Math.PI / 2;
+      const elev = Math.sin(i * 1.9 + 0.5) * 0.48;
+      const rScale = count > 6 ? 1.08 : 0.96;
+      const x = Math.cos(theta) * radius * rScale;
+      const y = elev * radius * 0.65;
+      const z = Math.sin(theta) * radius * rScale;
 
-    // Draw flat architectural links
-    const maxDist = Math.min(w, h) * 0.34;
-    ctx.strokeStyle = lineCol;
-    ctx.lineWidth = 1;
-    for (let i = 0; i < nodes.length; i++) {
-      const ax = nodes[i].x * w + pxOff;
-      const ay = nodes[i].y * h + pyOff;
-      for (let j = i + 1; j < nodes.length; j++) {
-        const bx = nodes[j].x * w + pxOff;
-        const by = nodes[j].y * h + pyOff;
-        if (Math.hypot(ax - bx, ay - by) < maxDist) {
-          ctx.beginPath();
-          ctx.moveTo(ax, ay);
-          ctx.lineTo(bx, by);
-          ctx.stroke();
-        }
-      }
-    }
+      const el = document.createElement('button');
+      el.className = `node-3d orbit-node${child.id === state.activeChildId ? ' selected' : ''}`;
+      el.style.setProperty('--node-color', dom.color);
+      el.style.setProperty('--node-accent', dom.accent);
+      el.innerHTML = `
+        <div class="orbit-head">
+          <span class="orbit-icon">${dom.icon}</span>
+          <span class="orbit-badge">${child.badge}</span>
+        </div>
+        <div class="orbit-title">${child.title}</div>
+        <div class="orbit-sub">${child.subtitle}</div>
+      `;
+      el.addEventListener('click', (e) => {
+        if (state.dragMoved) return;
+        e.stopPropagation();
+        openBlueprint(dom, child);
+      });
+      nodesLayer.appendChild(el);
+      activeNodes.push({ id: child.id, kind: 'child', data: child, x, y, z, color: dom.accent, el });
+      packets.push({ nodeIdx: i + 1, t: Math.random(), speed: 0.006 + Math.random() * 0.004, color: dom.accent });
+    });
 
-    // Draw moving data packets
-    for (const p of packets) {
-      p.t += p.speed;
-      if (p.t >= 1) {
-        p.t = 0;
-        p.a = p.b;
-        p.b = Math.floor(Math.random() * nodes.length);
-      }
-      const na = nodes[p.a], nb = nodes[p.b];
-      const x = (na.x + (nb.x - na.x) * p.t) * w + pxOff;
-      const y = (na.y + (nb.y - na.y) * p.t) * h + pyOff;
-      ctx.fillStyle = tealCol;
-      ctx.beginPath();
-      ctx.arc(x, y, 2.4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Draw flat geometric nodes
-    for (const n of nodes) {
-      const x = n.x * w + pxOff;
-      const y = n.y * h + pyOff;
-      ctx.fillStyle = n.isTeal ? tealCol : navyCol;
-      if (n.shape === 0) {
-        ctx.beginPath();
-        ctx.arc(x, y, n.size * 0.6, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (n.shape === 1) {
-        ctx.fillRect(x - n.size * 0.5, y - n.size * 0.5, n.size, n.size);
-      } else {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(Math.PI / 4);
-        ctx.fillRect(-n.size * 0.45, -n.size * 0.45, n.size * 0.9, n.size * 0.9);
-        ctx.restore();
-      }
-    }
-
-    requestAnimationFrame(draw);
+    stageHint.textContent = `${dom.title} · Click any node to open its architecture blueprint`;
   }
-  requestAnimationFrame(draw);
+
+  updateHUD();
 }
 
 /* =========================================================================
-   4. RENDER ALL PORTFOLIO SECTIONS
+   HIERARCHY NAVIGATION (LEVEL 0 <-> LEVEL 1 <-> LEVEL 2)
    ========================================================================= */
-function renderSections() {
-  // Focus tiles
-  $('focusGrid').innerHTML = FOCUS_TILES.map(
-    (t) => `
-      <div class="focus-tile reveal">
-        <span class="focus-num">${t.num} · ${t.tag.toUpperCase()}</span>
-        <h3>${t.title}</h3>
-        <p>${t.text}</p>
-      </div>`
-  ).join('');
-
-  // Story & What I Bring
-  $('storyContainer').innerHTML = STORY_PARAGRAPHS.map((p) => `<p>${p}</p>`).join('');
-  $('bringContainer').innerHTML = WHAT_I_BRING.map(
-    (b) => `
-      <div class="bring-card">
-        <h4>${b.title}</h4>
-        <p>${b.text}</p>
-      </div>`
-  ).join('');
-
-  // Principles
-  $('principlesGrid').innerHTML = PRINCIPLES.map(
-    (p) => `
-      <div class="principle-card reveal">
-        <span class="principle-num">${p.num}</span>
-        <h4>${p.title}</h4>
-        <p>${p.text}</p>
-      </div>`
-  ).join('');
-
-  // Timeline
-  $('timelineStrip').innerHTML = TIMELINE.map(
-    (t) => `
-      <div class="tl-node">
-        <span class="tl-period">${t.period}</span>
-        <div class="tl-org">${t.org}</div>
-        <div class="tl-role">${t.role}</div>
-      </div>`
-  ).join('');
-
-  // Experience
-  $('experienceList').innerHTML = EXPERIENCE.map(
-    (e) => `
-      <article class="exp-card reveal">
-        <div class="exp-head">
-          <div>
-            <h3>${e.role}</h3>
-            <div class="exp-org">${e.org} · ${e.subtitle}</div>
-          </div>
-          <div class="exp-meta">${e.period}<br/>${e.location}</div>
-        </div>
-        <p class="exp-summary">${e.summary}</p>
-        ${e.groups
-          .map(
-            (g) => `
-          <div class="exp-group">
-            <h4>${g.title}</h4>
-            <ul class="clean-list">
-              ${g.items.map((item) => `<li>${item}</li>`).join('')}
-            </ul>
-          </div>`
-          )
-          .join('')}
-        <div class="chip-row">
-          ${e.stack.map((s) => `<span class="chip">${s}</span>`).join('')}
-        </div>
-      </article>`
-  ).join('');
-
-  // Skills Matrix
-  $('skillsGrid').innerHTML = SKILLS_MATRIX.map(
-    (s) => `
-      <div class="skill-card reveal">
-        <h3>${s.area}</h3>
-        <div class="chip-row" style="margin-top:0">
-          ${s.items.map((i) => `<span class="chip">${i}</span>`).join('')}
-        </div>
-      </div>`
-  ).join('');
-
-  // GitHub Repos
-  $('reposGrid').innerHTML = GITHUB_REPOS.map(
-    (r) => `
-      <article class="repo-card reveal">
-        <div>
-          <div class="repo-head">
-            <h3>${r.name}</h3>
-            <span class="status-badge">${r.badge}</span>
-          </div>
-          <p class="card-body" style="margin-top:10px">${r.description}</p>
-          <div class="chip-row">
-            ${r.tags.map((t) => `<span class="chip">${t}</span>`).join('')}
-          </div>
-        </div>
-        <div class="repo-links">
-          <a href="${r.url}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">View Repository ↗</a>
-          ${r.liveUrl ? `<a href="${r.liveUrl}" target="_blank" rel="noopener" class="btn btn-teal btn-sm">Launch Live ↗</a>` : ''}
-        </div>
-      </article>`
-  ).join('');
+function enterUniverse() {
+  state.activeDomainId = null;
+  state.activeChildId = null;
+  blueprintDrawer.classList.add('hidden');
+  state.zoom = 0.72; // Smooth zoom-in pop animation
+  state.targetZoom = 1.0;
+  state.targetPitch = 0.22;
+  buildScene();
 }
 
-/* =========================================================================
-   5. FILTERABLE CASE STUDIES & MODAL
-   ========================================================================= */
-let activeCategory = 'All';
+function enterDomain(domainId) {
+  state.activeDomainId = domainId;
+  state.activeChildId = null;
+  blueprintDrawer.classList.add('hidden');
+  state.zoom = 0.58; // Dramatic 3D dive-in bloom
+  state.targetZoom = 1.0;
+  state.targetPitch = 0.18;
+  buildScene();
+}
 
-function renderProjectFilters() {
-  const cats = ['All', ...new Set(PROJECTS.map((p) => p.category))];
-  $('projectFilters').innerHTML = cats
-    .map(
-      (c) => `<button class="filter-btn${c === activeCategory ? ' active' : ''}" data-cat="${c}">${c}</button>`
-    )
-    .join('');
-
-  $('projectFilters').querySelectorAll('.filter-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeCategory = btn.dataset.cat;
-      renderProjectFilters();
-      renderProjects();
-    });
+function openBlueprint(dom, child) {
+  state.activeChildId = child.id;
+  activeNodes.forEach((n) => {
+    if (n.kind === 'child') n.el.classList.toggle('selected', n.id === child.id);
   });
-}
 
-function renderProjects() {
-  const list = activeCategory === 'All' ? PROJECTS : PROJECTS.filter((p) => p.category === activeCategory);
-  $('projectsGrid').innerHTML = list
-    .map(
-      (p) => `
-      <article class="project-card${p.featured ? ' featured' : ''}" data-slug="${p.slug}">
-        <div>
-          <div class="project-top">
-            <span class="mono-tag">${p.period}</span>
-            <span class="status-badge">${p.status}</span>
-          </div>
-          <h3>${p.title}</h3>
-          <p style="margin-top:8px">${p.summary}</p>
-          <div class="chip-row">
-            ${p.tags.slice(0, 4).map((t) => `<span class="chip">${t}</span>`).join('')}
-          </div>
-        </div>
-        <div class="project-foot">
-          <span>${p.role}</span>
-          <span>Read case study →</span>
-        </div>
-      </article>`
-    )
-    .join('');
+  const idx = dom.children.findIndex((c) => c.id === child.id);
+  prevSiblingBtn.disabled = idx <= 0;
+  nextSiblingBtn.disabled = idx >= dom.children.length - 1;
+  prevSiblingBtn.onclick = () => idx > 0 && openBlueprint(dom, dom.children[idx - 1]);
+  nextSiblingBtn.onclick = () => idx < dom.children.length - 1 && openBlueprint(dom, dom.children[idx + 1]);
 
-  $('projectsGrid').querySelectorAll('.project-card').forEach((card) => {
-    card.addEventListener('click', () => {
-      const proj = PROJECTS.find((p) => p.slug === card.dataset.slug);
-      if (proj) openProjectModal(proj);
-    });
-  });
-}
-
-function openProjectModal(proj) {
-  const diagramHtml = proj.hasDiagram
+  const diagramHtml = child.hasDiagram
     ? `
-      <div class="context-diagram">
-        <span class="mono-tag" style="display:block;margin-bottom:10px">ARCHITECTURE: WRITE PATH → GIT SYSTEM OF RECORD → READ PATH</span>
-        <svg viewBox="0 0 680 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="8" y="28" width="140" height="64" rx="8" fill="#1F3864" stroke="#0F8B8D" stroke-width="1.5"/>
-          <text x="78" y="55" text-anchor="middle" fill="#FFF" font-size="12" font-weight="600" font-family="Inter,sans-serif">Source Systems</text>
-          <text x="78" y="74" text-anchor="middle" fill="#94A3B8" font-size="10" font-family="Inter,sans-serif">Git · Jira · Docs</text>
-
-          <line x1="148" y1="60" x2="218" y2="60" stroke="#14B8A6" stroke-width="2" stroke-dasharray="4 4"/>
-          <rect x="218" y="22" width="196" height="76" rx="8" fill="#0F8B8D"/>
-          <text x="316" y="53" text-anchor="middle" fill="#FFF" font-size="13" font-weight="700" font-family="Inter,sans-serif">Git System of Record</text>
-          <text x="316" y="72" text-anchor="middle" fill="#E2E8F0" font-size="10.5" font-family="Inter,sans-serif">PR Reviewed · Veracity Tiers</text>
-
-          <line x1="414" y1="60" x2="484" y2="60" stroke="#14B8A6" stroke-width="2" stroke-dasharray="4 4"/>
-          <rect x="484" y="28" width="188" height="64" rx="8" fill="#1F3864" stroke="#14B8A6" stroke-width="1.5"/>
-          <text x="578" y="55" text-anchor="middle" fill="#FFF" font-size="12" font-weight="600" font-family="Inter,sans-serif">Graph + Vector Index</text>
-          <text x="578" y="74" text-anchor="middle" fill="#94A3B8" font-size="10" font-family="Inter,sans-serif">MCP · Cited Agent Context</text>
+      <div class="context-svg-box">
+        <span class="mono-kicker" style="display:block;margin-bottom:8px">WRITE PATH → GIT RECORD → READ PATH</span>
+        <svg viewBox="0 0 640 105" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="22" width="136" height="60" rx="8" fill="#1F3864" stroke="#0F8B8D" stroke-width="1.5"/>
+          <text x="74" y="48" text-anchor="middle" fill="#FFF" font-size="11.5" font-weight="600" font-family="Inter,sans-serif">Source Systems</text>
+          <text x="74" y="65" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-family="Inter,sans-serif">Git · Jira · Docs</text>
+          <line x1="142" y1="52" x2="206" y2="52" stroke="#14B8A6" stroke-width="2" stroke-dasharray="4 4"/>
+          <rect x="206" y="16" width="192" height="72" rx="8" fill="#0F8B8D"/>
+          <text x="302" y="46" text-anchor="middle" fill="#FFF" font-size="12.5" font-weight="700" font-family="Inter,sans-serif">Git System of Record</text>
+          <text x="302" y="64" text-anchor="middle" fill="#E2E8F0" font-size="10" font-family="Inter,sans-serif">PR Reviewed · Veracity Tiers</text>
+          <line x1="398" y1="52" x2="462" y2="52" stroke="#14B8A6" stroke-width="2" stroke-dasharray="4 4"/>
+          <rect x="462" y="22" width="172" height="60" rx="8" fill="#1F3864" stroke="#14B8A6" stroke-width="1.5"/>
+          <text x="548" y="48" text-anchor="middle" fill="#FFF" font-size="11.5" font-weight="600" font-family="Inter,sans-serif">Graph + Vector Index</text>
+          <text x="548" y="65" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-family="Inter,sans-serif">MCP · Cited Context</text>
         </svg>
       </div>`
     : '';
 
-  $('modalBody').innerHTML = `
-    <span class="mono-tag">${proj.category} · ${proj.period} · ${proj.status}</span>
-    <h2 style="margin-top:8px;font-size:28px">${proj.title}</h2>
-    <p style="margin-top:6px;color:var(--teal-bright);font-weight:600;font-size:14px">${proj.role}</p>
+  drawerBody.innerHTML = `
+    <span class="mono-kicker">${dom.title} · ${child.subtitle}</span>
+    <h2 class="drawer-title">${child.title}</h2>
+    <div class="drawer-role">${child.role}</div>
 
-    <div class="modal-section"><h4>The Problem</h4><p>${proj.problem}</p></div>
-    <div class="modal-section"><h4>Approach</h4><p>${proj.approach}</p></div>
-    <div class="modal-section"><h4>Architecture &amp; Choices</h4><p>${proj.architecture}</p></div>
-    <div class="modal-section"><h4>Outcome</h4><p>${proj.outcome}</p></div>
+    <div class="bp-block"><h4>Context &amp; Problem</h4><p>${child.problem}</p></div>
+    <div class="bp-block"><h4>Approach &amp; Design</h4><p>${child.approach}</p></div>
+    <div class="bp-block"><h4>Architecture &amp; Stack</h4><p>${child.architecture}</p></div>
+    <div class="bp-block"><h4>Outcome</h4><p>${child.outcome}</p></div>
     ${diagramHtml}
 
-    <div class="chip-row" style="margin-top:20px">
-      ${proj.tags.map((t) => `<span class="chip">${t}</span>`).join('')}
+    <div class="chip-row">
+      ${child.tags.map((t) => `<span class="chip">${t}</span>`).join('')}
     </div>
 
     ${
-      proj.liveUrl || proj.repoUrl
-        ? `<div class="repo-links" style="margin-top:22px">
-            ${proj.liveUrl ? `<a href="${proj.liveUrl}" target="_blank" rel="noopener" class="btn btn-teal btn-sm">Launch Live App ↗</a>` : ''}
-            ${proj.repoUrl ? `<a href="${proj.repoUrl}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">GitHub Repository ↗</a>` : ''}
+      child.liveUrl || child.repoUrl
+        ? `<div class="drawer-links">
+            ${child.liveUrl ? `<a href="${child.liveUrl}" target="_blank" rel="noopener" class="hud-btn hud-btn-teal">Launch Live App ↗</a>` : ''}
+            ${child.repoUrl ? `<a href="${child.repoUrl}" target="_blank" rel="noopener" class="hud-btn">View on GitHub ↗</a>` : ''}
           </div>`
         : ''
     }
   `;
-  $('projectModal').classList.remove('hidden');
+  blueprintDrawer.classList.remove('hidden');
+  updateHUD();
 }
 
-$('closeModalBtn').addEventListener('click', () => $('projectModal').classList.add('hidden'));
-$('projectModal').addEventListener('click', (e) => {
-  if (e.target === $('projectModal')) $('projectModal').classList.add('hidden');
+function updateHUD() {
+  backLevelBtn.classList.toggle('hidden', !state.activeDomainId && !state.activeChildId);
+
+  // Update Breadcrumb
+  const dom = UNIVERSE_DOMAINS.find((d) => d.id === state.activeDomainId);
+  const child = dom?.children.find((c) => c.id === state.activeChildId);
+  let html = `<button class="crumb${!dom ? ' active' : ''}" id="crumbRoot">✦ Universe</button>`;
+  if (dom) {
+    html += `<span class="crumb-sep">/</span><button class="crumb${!child ? ' active' : ''}" id="crumbDom">${dom.short}</button>`;
+  }
+  if (child) {
+    html += `<span class="crumb-sep">/</span><span class="crumb active">${child.title}</span>`;
+  }
+  breadcrumbEl.innerHTML = html;
+
+  $('crumbRoot')?.addEventListener('click', enterUniverse);
+  $('crumbDom')?.addEventListener('click', () => {
+    state.activeChildId = null;
+    blueprintDrawer.classList.add('hidden');
+    updateHUD();
+  });
+
+  // Update Bottom Dock active state
+  domainDock.querySelectorAll('.dock-item').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.dom === (state.activeDomainId || ''));
+  });
+}
+
+function initDock() {
+  domainDock.innerHTML = UNIVERSE_DOMAINS.map(
+    (d) => `
+      <button class="dock-item" data-dom="${d.id}" style="--dock-color:${d.color}">
+        <span class="dock-dot"></span>
+        <span>${d.short}</span>
+      </button>`
+  ).join('');
+  domainDock.querySelectorAll('.dock-item').forEach((btn) => {
+    btn.addEventListener('click', () => enterDomain(btn.dataset.dom));
+  });
+}
+
+$('homeResetBtn').addEventListener('click', () => {
+  if (state.classicMode) toggleClassicMode();
+  enterUniverse();
 });
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') $('projectModal').classList.add('hidden');
+backLevelBtn.addEventListener('click', () => {
+  if (state.activeChildId) {
+    state.activeChildId = null;
+    blueprintDrawer.classList.add('hidden');
+    updateHUD();
+  } else {
+    enterUniverse();
+  }
+});
+$('closeDrawerBtn').addEventListener('click', () => {
+  state.activeChildId = null;
+  blueprintDrawer.classList.add('hidden');
+  updateHUD();
 });
 
 /* =========================================================================
-   6. SCROLL REVEAL, PROGRESS BAR & NAV SCROLL-SPY
+   CLASSIC OVERVIEW MODE (LINEAR ACCESSIBILITY / FAST SCAN)
    ========================================================================= */
-function initScrollChoreography() {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.1 }
-  );
+function renderClassicOverview() {
+  classicContent.innerHTML = `
+    <div class="classic-hero">
+      <img src="${SITE.avatar}" alt="${SITE.fullName}" class="classic-avatar" />
+      <div style="flex:1;min-width:240px">
+        <span class="mono-kicker">AI ARCHITECT · SYSCO LABS · COLOMBO, SRI LANKA</span>
+        <h1 style="font-size:32px;margin:6px 0">${SITE.fullName}</h1>
+        <p style="font-size:14.5px;color:var(--text-muted);max-width:680px">${SITE.intro}</p>
+        <div class="drawer-links" style="margin-top:12px">
+          <a href="mailto:${SITE.contact.email}" class="hud-btn hud-btn-teal">${SITE.contact.email}</a>
+          <a href="${SITE.contact.linkedin}" target="_blank" rel="noopener" class="hud-btn">LinkedIn ↗</a>
+          <a href="${SITE.contact.github}" target="_blank" rel="noopener" class="hud-btn">GitHub ↗</a>
+          <a href="${SITE.contact.musicaLive}" target="_blank" rel="noopener" class="hud-btn">MUSICA Studio ↗</a>
+        </div>
+      </div>
+    </div>
+    ${UNIVERSE_DOMAINS.map(
+      (dom) => `
+      <section>
+        <span class="mono-kicker" style="color:${dom.accent}">${dom.icon} ${dom.title}</span>
+        <p style="font-size:13.5px;color:var(--text-muted);margin-top:4px">${dom.tagline}</p>
+        <div class="classic-domain-grid">
+          ${dom.children
+            .map(
+              (c) => `
+            <article class="classic-item" data-dom="${dom.id}" data-child="${c.id}" style="border-left-color:${dom.color}">
+              <span class="mono-kicker">${c.badge} · ${c.subtitle}</span>
+              <h4>${c.title}</h4>
+              <p>${c.problem}</p>
+            </article>`
+            )
+            .join('')}
+        </div>
+      </section>`
+    ).join('')}
+  `;
 
-  document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
-
-  const sections = ['about', 'experience', 'projects', 'skills', 'research', 'code', 'contact'];
-  const navLinks = [...document.querySelectorAll('.nav-links a')];
-
-  window.addEventListener('scroll', () => {
-    const scrollTop = window.scrollY;
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    $('scrollProgress').style.width = `${Math.min(100, (scrollTop / maxScroll) * 100)}%`;
-
-    let current = '';
-    for (const id of sections) {
-      const el = $(id);
-      if (el && el.getBoundingClientRect().top <= 140) current = id;
-    }
-    navLinks.forEach((a) => {
-      a.classList.toggle('active', a.getAttribute('href') === `#${current}`);
+  classicContent.querySelectorAll('.classic-item').forEach((card) => {
+    card.addEventListener('click', () => {
+      const dom = UNIVERSE_DOMAINS.find((d) => d.id === card.dataset.dom);
+      const child = dom?.children.find((c) => c.id === card.dataset.child);
+      if (dom && child) openBlueprint(dom, child);
     });
   });
 }
 
+function toggleClassicMode() {
+  state.classicMode = !state.classicMode;
+  classicView.classList.toggle('hidden', !state.classicMode);
+  viewModeBtn.textContent = state.classicMode ? '✦ 3D Universe' : '☰ Overview';
+  if (state.classicMode) renderClassicOverview();
+}
+viewModeBtn.addEventListener('click', toggleClassicMode);
+
+/* =========================================================================
+   3D ORBIT POINTER DRAG + KEYBOARD SHORTCUTS
+   ========================================================================= */
+stage.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.domain-dock')) return;
+  state.dragging = true;
+  state.dragMoved = false;
+  state.autoSpin = false;
+  state.lastX = e.clientX;
+  state.lastY = e.clientY;
+});
+
+window.addEventListener('pointermove', (e) => {
+  if (!state.dragging) return;
+  const dx = e.clientX - state.lastX;
+  const dy = e.clientY - state.lastY;
+  if (Math.hypot(dx, dy) > 4) state.dragMoved = true;
+  state.targetYaw += dx * 0.0055;
+  state.targetPitch = Math.max(-0.68, Math.min(0.68, state.targetPitch + dy * 0.0045));
+  state.lastX = e.clientX;
+  state.lastY = e.clientY;
+});
+
+window.addEventListener('pointerup', () => {
+  state.dragging = false;
+  setTimeout(() => {
+    state.dragMoved = false;
+    state.autoSpin = true;
+  }, 120);
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (!contactModal.classList.contains('hidden')) contactModal.classList.add('hidden');
+    else if (state.activeChildId) {
+      state.activeChildId = null;
+      blueprintDrawer.classList.add('hidden');
+      updateHUD();
+    } else if (state.activeDomainId) {
+      enterUniverse();
+    }
+  }
+});
+
+/* =========================================================================
+   60FPS 3D PROJECTION & RENDERING LOOP
+   ========================================================================= */
+function project3D(x, y, z) {
+  const cosY = Math.cos(state.yaw), sinY = Math.sin(state.yaw);
+  const cosP = Math.cos(state.pitch), sinP = Math.sin(state.pitch);
+
+  // Rotate around Y (yaw)
+  const x1 = x * cosY - z * sinY;
+  const z1 = x * sinY + z * cosY;
+  // Rotate around X (pitch)
+  const y2 = y * cosP - z1 * sinP;
+  const z2 = y * sinP + z1 * cosP;
+
+  const fov = 860;
+  const persp = (fov / (fov + z2 + 220)) * state.zoom;
+  const cx = state.activeChildId && width > 900 ? width * 0.36 : width * 0.5;
+  const cy = height * 0.5;
+
+  return {
+    sx: cx + x1 * persp,
+    sy: cy + y2 * persp,
+    scale: persp,
+    depth: z2,
+  };
+}
+
+function animate() {
+  if (!state.classicMode) {
+    if (state.autoSpin && !state.dragging) {
+      state.targetYaw += 0.0018;
+    }
+    state.yaw += (state.targetYaw - state.yaw) * 0.09;
+    state.pitch += (state.targetPitch - state.pitch) * 0.09;
+    state.zoom += (state.targetZoom - state.zoom) * 0.1;
+
+    ctx.clearRect(0, 0, width, height);
+    const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+
+    // 1. Subtle 3D orbital guide rings
+    const ringR = Math.min(width, height) * 0.36;
+    ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.10)' : 'rgba(31, 56, 100, 0.10)';
+    ctx.lineWidth = 1;
+    for (const mult of [0.65, 1.0, 1.32]) {
+      ctx.beginPath();
+      for (let i = 0; i <= 72; i++) {
+        const a = (i / 72) * Math.PI * 2;
+        const p = project3D(Math.cos(a) * ringR * mult, 0, Math.sin(a) * ringR * mult);
+        if (i === 0) ctx.moveTo(p.sx, p.sy);
+        else ctx.lineTo(p.sx, p.sy);
+      }
+      ctx.stroke();
+    }
+
+    // 2. Project all active 3D nodes
+    const projected = activeNodes.map((n) => ({
+      node: n,
+      proj: project3D(n.x, n.y, n.z),
+    }));
+
+    const centerProj = projected[0]?.proj;
+
+    // 3. Draw 3D architectural connection lines from center to orbiting nodes
+    if (centerProj) {
+      for (let i = 1; i < projected.length; i++) {
+        const p = projected[i].proj;
+        const col = projected[i].node.color || '#0F8B8D';
+        ctx.strokeStyle = isDark ? 'rgba(20, 184, 166, 0.24)' : 'rgba(15, 139, 141, 0.28)';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(centerProj.sx, centerProj.sy);
+        ctx.lineTo(p.sx, p.sy);
+        ctx.stroke();
+
+        // Small crisp anchor dot
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, 3 * p.scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 4. Draw animated flat data packets streaming along 3D edges
+      for (const pkt of packets) {
+        const target = projected[pkt.nodeIdx];
+        if (!target) continue;
+        pkt.t = (pkt.t + pkt.speed) % 1;
+        const px = centerProj.sx + (target.proj.sx - centerProj.sx) * pkt.t;
+        const py = centerProj.sy + (target.proj.sy - centerProj.sy) * pkt.t;
+        ctx.fillStyle = pkt.color;
+        ctx.beginPath();
+        ctx.arc(px, py, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 5. Depth-sort & transform DOM nodes in 3D perspective
+    for (const { node, proj } of projected) {
+      const zIndex = Math.round(500 - proj.depth);
+      const alpha = Math.max(0.42, Math.min(1, 0.72 + (proj.scale - 0.75) * 1.1));
+      node.el.style.zIndex = String(node.kind === 'core' || node.kind === 'hub' ? 520 : zIndex);
+      node.el.style.opacity = String(node.kind === 'core' || node.kind === 'hub' ? 1 : alpha);
+      node.el.style.transform = `translate3d(${proj.sx}px, ${proj.sy}px, 0) translate(-50%, -50%) scale(${proj.scale.toFixed(3)})`;
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
 // Boot
-renderSections();
-renderProjectFilters();
-renderProjects();
-initHeroCanvas();
-initScrollChoreography();
+initDock();
+buildScene();
+requestAnimationFrame(animate);
