@@ -1,56 +1,46 @@
 /**
- * Bespoke Minimal Futuristic SVG Icon Set for Amila Wijesooriya Portfolio
- * 1.5px precision geometric strokes with delicate gradient accents.
+ * Tailor-Made Minimal Futuristic SVG Icon Set for Amila Wijesooriya
+ * Clean 1.75px duotone geometric strokes designed for large executive UI tiles.
  */
 
 export const ICONS = {
   'ai-engineering': `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="3.2"/>
-      <circle cx="4.5" cy="6.5" r="1.6"/>
-      <circle cx="19.5" cy="6.5" r="1.6"/>
-      <circle cx="4.5" cy="17.5" r="1.6"/>
-      <circle cx="19.5" cy="17.5" r="1.6"/>
-      <path d="M6 7.5L9.4 10.1M18 7.5L14.6 10.1M6 16.5L9.4 13.9M18 16.5L14.6 13.9"/>
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="16" cy="16" r="4.5" fill="currentColor" fill-opacity="0.14"/>
+      <circle cx="6.5" cy="8.5" r="2.2"/>
+      <circle cx="25.5" cy="8.5" r="2.2"/>
+      <circle cx="6.5" cy="23.5" r="2.2"/>
+      <circle cx="25.5" cy="23.5" r="2.2"/>
+      <path d="M8.5 10L12.5 13.2M23.5 10L19.5 13.2M8.5 22L12.5 18.8M23.5 22L19.5 18.8"/>
+      <path d="M16 4.5V11.5M16 20.5V27.5" stroke-opacity="0.55"/>
     </svg>`,
   'enterprise-strategy': `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 3L20 7.2V12.5C20 17.1 16.6 20.5 12 21.8C7.4 20.5 4 17.1 4 12.5V7.2L12 3Z"/>
-      <path d="M9 12.2L11.2 14.4L15.4 9.8"/>
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 4L27 9.5V16.5C27 22.8 22.2 27.2 16 29C9.8 27.2 5 22.8 5 16.5V9.5L16 4Z" fill="currentColor" fill-opacity="0.1"/>
+      <path d="M11.5 16.5L14.8 19.8L21 13.2"/>
+      <path d="M16 4V11" stroke-opacity="0.45"/>
     </svg>`,
   'telecom-networks': `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="2"/>
-      <path d="M8.5 8.5A5 5 0 0 0 8.5 15.5M15.5 8.5A5 5 0 0 1 15.5 15.5"/>
-      <path d="M5.2 5.2A9.6 9.6 0 0 0 5.2 18.8M18.8 5.2A9.6 9.6 0 0 1 18.8 18.8"/>
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="16" cy="14" r="2.6" fill="currentColor" fill-opacity="0.25"/>
+      <path d="M11.2 9.2A6.8 6.8 0 0 0 11.2 18.8M20.8 9.2A6.8 6.8 0 0 1 20.8 18.8"/>
+      <path d="M7.2 5.4A12.4 12.4 0 0 0 7.2 22.6M24.8 5.4A12.4 12.4 0 0 1 24.8 22.6" stroke-opacity="0.55"/>
+      <path d="M16 16.8V27.5M11.5 27.5H20.5"/>
     </svg>`,
   'research-education': `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M2.5 12C5.2 7.4 8.4 5.5 12 5.5C15.6 5.5 18.8 7.4 21.5 12C18.8 16.6 15.6 18.5 12 18.5C8.4 18.5 5.2 16.6 2.5 12Z"/>
-      <circle cx="12" cy="12" r="2.8"/>
-      <path d="M12 3V5.5M12 18.5V21"/>
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="6" width="24" height="20" rx="4" stroke-opacity="0.4"/>
+      <path d="M9 12V9H12M23 12V9H20M9 20V23H12M23 20V23H20"/>
+      <circle cx="16" cy="16" r="3.5" fill="currentColor" fill-opacity="0.18"/>
     </svg>`,
-  'pillar-0': `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <polygon points="12 2.8 20.5 7.5 20.5 16.5 12 21.2 3.5 16.5 3.5 7.5"/>
-      <circle cx="12" cy="12" r="2.6"/>
+  'career-journey': `
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="20" width="7" height="7" rx="1.8" fill="currentColor" fill-opacity="0.14"/>
+      <rect x="12.5" y="13" width="7" height="14" rx="1.8" fill="currentColor" fill-opacity="0.18"/>
+      <rect x="21" y="5" width="7" height="22" rx="1.8" fill="currentColor" fill-opacity="0.24"/>
     </svg>`,
-  'pillar-1': `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="3.5" y="4.5" width="17" height="15" rx="3"/>
-      <path d="M8 10L10.5 12L8 14M12.5 14H16"/>
-    </svg>`,
-  'pillar-2': `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M4 17L9.5 11.5L13.5 15L20 7.5"/>
-      <path d="M15.5 7.5H20V12"/>
-    </svg>`,
-  github: `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M9 19c-4.5 1.4-4.5-2.3-6.3-2.8m12.6 5.6v-3.5c0-1 .1-1.4-.5-2 2.6-.3 5.4-1.3 5.4-5.9 0-1.3-.5-2.4-1.2-3.2.1-.3.5-1.5-.1-3.1 0 0-1-.3-3.3 1.2a11.3 11.3 0 0 0-6 0C7.3 3.8 6.3 4.1 6.3 4.1c-.6 1.6-.2 2.8-.1 3.1-.8.8-1.2 1.9-1.2 3.2 0 4.6 2.8 5.6 5.4 5.9-.5.5-.6 1.1-.5 2v3.5"/>
-    </svg>`,
-  spark: `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 3L14.4 9.6L21 12L14.4 14.4L12 21L9.6 14.4L3 12L9.6 9.6L12 3Z"/>
+  'github-code': `
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11.5 11L6 16L11.5 21M20.5 11L26 16L20.5 21M18 8L14 24"/>
     </svg>`,
 };
