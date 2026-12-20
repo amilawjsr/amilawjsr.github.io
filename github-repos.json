@@ -1,5 +1,16 @@
 [
   {
+    "name": "lk-books",
+    "description": "LK Books \u2014 Sri Lanka's Architectural Monochrome Book Marketplace",
+    "html_url": "https://github.com/amilawjsr/lk-books",
+    "homepage": null,
+    "language": "TypeScript",
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": false,
+    "pushed_at": "2026-12-20T10:45:59Z"
+  },
+  {
     "name": "amilawjsr.github.io",
     "description": "Personal portfolio of Amila Wijesooriya \u2014 AI Architect, Enterprise Architecture & Technology Strategy",
     "html_url": "https://github.com/amilawjsr/amilawjsr.github.io",
@@ -8,7 +19,7 @@
     "stargazers_count": 0,
     "fork": false,
     "has_pages": true,
-    "pushed_at": "2026-12-19T20:44:49Z"
+    "pushed_at": "2026-12-20T08:25:45Z"
   },
   {
     "name": "musica",
@@ -19,7 +30,29 @@
     "stargazers_count": 1,
     "fork": false,
     "has_pages": true,
-    "pushed_at": "2026-12-19T17:00:48Z"
+    "pushed_at": "2026-12-20T08:20:36Z"
+  },
+  {
+    "name": "context-layer",
+    "description": "Personal GitHub Context Layer: automated atomic knowledge repo, Supabase Graph+Vector GraphRAG, Cloudflare Workers Knowledge Server, and IDE plugins",
+    "html_url": "https://github.com/amilawjsr/context-layer",
+    "homepage": null,
+    "language": "TypeScript",
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": false,
+    "pushed_at": "2026-12-19T17:06:05Z"
+  },
+  {
+    "name": "knowledge-repo",
+    "description": "Personal atomic knowledge repository auto-maintained by Context Layer Authoring Agent",
+    "html_url": "https://github.com/amilawjsr/knowledge-repo",
+    "homepage": null,
+    "language": null,
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": false,
+    "pushed_at": "2026-12-19T17:03:43Z"
   },
   {
     "name": "scoop-musica",
