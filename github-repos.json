@@ -1,14 +1,14 @@
 [
   {
-    "name": "lk-books",
-    "description": "LK Books \u2014 Sri Lanka's Architectural Monochrome Book Marketplace",
-    "html_url": "https://github.com/amilawjsr/lk-books",
+    "name": "lk-tax-calculator",
+    "description": "Minimalist monochrome Sri Lanka APIT, EPF/ETF & Career Salary Canvas (FY 2025/26, Budget 2027, Foreign 15%)",
+    "html_url": "https://github.com/amilawjsr/lk-tax-calculator",
     "homepage": null,
     "language": "TypeScript",
     "stargazers_count": 0,
     "fork": false,
-    "has_pages": false,
-    "pushed_at": "2026-12-20T10:45:59Z"
+    "has_pages": true,
+    "pushed_at": "2026-12-20T16:25:24Z"
   },
   {
     "name": "amilawjsr.github.io",
@@ -19,7 +19,18 @@
     "stargazers_count": 0,
     "fork": false,
     "has_pages": true,
-    "pushed_at": "2026-12-20T08:25:45Z"
+    "pushed_at": "2026-12-20T11:25:49Z"
+  },
+  {
+    "name": "lk-books",
+    "description": "LK Books \u2014 Sri Lanka's Architectural Monochrome Book Marketplace",
+    "html_url": "https://github.com/amilawjsr/lk-books",
+    "homepage": null,
+    "language": "TypeScript",
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": false,
+    "pushed_at": "2026-12-20T10:45:59Z"
   },
   {
     "name": "musica",
