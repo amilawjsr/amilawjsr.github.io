@@ -1,26 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="prism-a" x1="12" y1="14" x2="68" y2="66" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F8FAFC"/>
-      <stop offset="45%" stop-color="#818CF8"/>
-      <stop offset="100%" stop-color="#38BDF8"/>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#18181B"/>
+      <stop offset="100%" stop-color="#050506"/>
     </linearGradient>
-    <linearGradient id="prism-b" x1="68" y1="14" x2="12" y2="66" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38BDF8"/>
-      <stop offset="55%" stop-color="#C084FC"/>
-      <stop offset="100%" stop-color="#F472B6"/>
-    </linearGradient>
-    <linearGradient id="tile-bg" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#141622"/>
-      <stop offset="100%" stop-color="#07080D"/>
+    <linearGradient id="inkGrad" x1="10" y1="14" x2="54" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#E4E4E7"/>
+      <stop offset="100%" stop-color="#A1A1AA"/>
     </linearGradient>
   </defs>
-  <rect width="80" height="80" rx="20" fill="url(#tile-bg)"/>
-  <rect x="1.5" y="1.5" width="77" height="77" rx="18.5" stroke="url(#prism-a)" stroke-opacity="0.35" stroke-width="1.5"/>
-  <!-- Architectural Minimalist Geometric Ribbon AW -->
-  <path d="M16 56L29.5 22L40 46" stroke="url(#prism-a)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M40 46L50.5 22L64 56" stroke="url(#prism-b)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M22.5 43H36.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M40 46L40 58" stroke="url(#prism-b)" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.75"/>
-  <circle cx="40" cy="17" r="2.8" fill="#38BDF8"/>
+  <!-- Sharp Swiss Architectural Square Monolith -->
+  <rect x="2" y="2" width="60" height="60" rx="6" fill="url(#bgGrad)" stroke="#3F3F46" stroke-width="1.5"/>
+  <!-- Precision Hairline Inner Frame -->
+  <rect x="6.5" y="6.5" width="51" height="51" rx="3" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="0.9"/>
+  <!-- Continuous Interlocking Geometric AW Monogram -->
+  <path d="M12.5 46 L22 18 L31 45 L38.5 23 L46 45 L52 18" stroke="url(#inkGrad)" stroke-width="4.2" stroke-linecap="square" stroke-linejoin="miter"/>
+  <!-- Minimalist Architectural Crossbar for A -->
+  <line x1="16.5" y1="36.5" x2="26.5" y2="36.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="square"/>
+  <!-- Precision Corner Registration Mark -->
+  <rect x="49.5" y="47.5" width="3.5" height="3.5" fill="#FFFFFF"/>
 </svg>

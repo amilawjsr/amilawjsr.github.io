@@ -1,6 +1,6 @@
 /**
- * Amila Wijesooriya View-Based Hierarchical Architecture Portfolio
- * Home Overview -> Click Any Domain -> Interactive Live Architecture Simulation + Tailored Breakdown
+ * Amila Wijesooriya Gallery-Monochrome Editorial Architecture Portfolio
+ * Home Overview -> Click Any Domain -> Interactive Monochrome Simulation + Varied Editorial Layouts
  */
 
 import {
@@ -32,18 +32,36 @@ const domainViz = new DomainVisualizer($('domainCanvas'));
 initPortraitFX($('portraitCard'), $('portraitCanvas'));
 
 /* =========================================================================
-   THEME TOGGLE & MAGNETIC SPOTLIGHT ENGINE
+   GALLERY WHITE (DEFAULT) <-> OBSIDIAN BLACK THEME TOGGLE
    ========================================================================= */
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
-  $('themeLabel').textContent = theme === 'dark' ? 'Light' : 'Dark';
-  localStorage.setItem('aw_luxe_theme', theme);
+  $('themeLabel').textContent = theme === 'light' ? 'Obsidian' : 'Gallery White';
+  localStorage.setItem('aw_monochrome_theme', theme);
 }
-applyTheme(localStorage.getItem('aw_luxe_theme') || 'dark');
+applyTheme(localStorage.getItem('aw_monochrome_theme') || 'light');
 $('themeToggle').addEventListener('click', () => {
-  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
 });
 
+/* =========================================================================
+   AWWWARDS INVERTED ARCHITECTURAL CURSOR RING (DESKTOP)
+   ========================================================================= */
+const cursorRing = $('cursorRing');
+if (cursorRing && window.matchMedia('(hover: hover)').matches) {
+  window.addEventListener('pointermove', (e) => {
+    cursorRing.style.left = `${e.clientX}px`;
+    cursorRing.style.top = `${e.clientY}px`;
+    cursorRing.classList.add('visible');
+    const interactive = e.target.closest('button, a, .portrait-frame, .tree-node-card, .hub-card');
+    cursorRing.classList.toggle('active', Boolean(interactive));
+  });
+  document.addEventListener('pointerleave', () => cursorRing.classList.remove('visible'));
+}
+
+/* =========================================================================
+   MAGNETIC SPOTLIGHT & 3D TILT ENGINE
+   ========================================================================= */
 function attachSpotlights(root = document) {
   root.querySelectorAll('.spotlight-card').forEach((card) => {
     if (card.dataset.spotBound) return;
@@ -56,7 +74,7 @@ function attachSpotlights(root = document) {
       if (card.classList.contains('hub-card')) {
         const nx = (e.clientX - rect.left) / rect.width - 0.5;
         const ny = (e.clientY - rect.top) / rect.height - 0.5;
-        card.style.transform = `perspective(850px) rotateX(${(-ny * 7).toFixed(2)}deg) rotateY(${(nx * 8).toFixed(2)}deg) translateY(-6px)`;
+        card.style.transform = `perspective(850px) rotateX(${(-ny * 6.5).toFixed(2)}deg) rotateY(${(nx * 7.5).toFixed(2)}deg) translateY(-5px)`;
       }
     });
     if (card.classList.contains('hub-card')) {
@@ -73,27 +91,31 @@ function attachSpotlights(root = document) {
 const HUB_DOMAINS = [
   {
     id: 'ai-engineering',
+    index: '01',
     title: 'AI Engineering and Agents',
     summary: 'Enterprise context platforms, multi-agent FinOps, AI SRE, LLM gateways and AI-native delivery.',
     visualCaption: 'Interactive Architecture: Dual-Path Context Platform, 3D Graph and Vector Index and MCP Swarm',
-    countLabel: '8 programmes',
+    countLabel: '08 systems',
   },
   {
     id: 'enterprise-strategy',
+    index: '02',
     title: 'Enterprise Strategy and Governance',
     summary: 'Token economics, STRIDE threat modelling, AI Fluency enablement and architecture principles.',
     visualCaption: 'Interactive Architecture: OAuth RFC 8693, Hexagonal STRIDE Policy Shield and FinOps Metering',
-    countLabel: '5 programmes',
+    countLabel: '05 briefs',
   },
   {
     id: 'telecom-networks',
+    index: '03',
     title: 'Telecom and 5G Networks',
     summary: '5G RAN and Open RAN, GPON passive optical access, SR-MPLS, SRv6, 5G core, L2 to L7 test and TRCSL.',
     visualCaption: 'Interactive Topology: 5G Open RAN, GPON Optical Splitter, SR-MPLS and SRv6 Mesh, 5G Core and L2 to L7 Test',
-    countLabel: '7 programmes',
+    countLabel: '07 dossiers',
   },
   {
     id: 'research-education',
+    index: '04',
     title: 'Research, Education and Credentials',
     summary: 'Active MSc Mamba-YOLO autonomous driving research, academic degrees, IESL membership, HCIP certification and speaking.',
     visualCaption: 'Interactive Simulation: Mamba-YOLO Selective State-Space Autonomous Driving HUD',
@@ -101,13 +123,15 @@ const HUB_DOMAINS = [
   },
   {
     id: 'career-journey',
+    index: '05',
     title: 'Career Journey and Capabilities',
     summary: 'Progression from Dialog Axiata and Just In Time Technologies to Sysco LABS, plus 8 principles and full skills tree.',
     visualCaption: 'Interactive Constellation: 10-Year Evolution from Carrier Networks to Enterprise AI Architecture',
-    countLabel: '3 stages',
+    countLabel: '03 stages',
   },
   {
     id: 'github-code',
+    index: '06',
     title: 'Live GitHub and Open Source',
     summary: 'Public builds including MUSICA Studio, automatically synchronized whenever new code is pushed to GitHub.',
     visualCaption: 'Interactive Pipeline: Automated GitHub Push to Live Portfolio Synchronization',
@@ -125,12 +149,12 @@ function renderHomeHub() {
         <div>
           <div class="hub-card-top">
             <div class="hub-icon-box">${ICONS[d.id]}</div>
-            <span class="hub-count">${d.countLabel}</span>
+            <span class="hub-count">${d.index} / ${d.countLabel}</span>
           </div>
-          <h2 style="margin-top:16px">${d.title}</h2>
+          <h2 style="margin-top:18px">${d.title}</h2>
           <p>${d.summary}</p>
         </div>
-        <span class="hub-enter">Explore interactive domain →</span>
+        <span class="hub-enter">ENTER DOMAIN →</span>
       </button>`
   ).join('');
 
@@ -190,7 +214,7 @@ function openDomainView(domainId) {
   $('crumbHomeBtn').addEventListener('click', goHome);
 
   $('dvIcon').innerHTML = ICONS[hub.id];
-  $('dvKicker').textContent = 'INTERACTIVE ARCHITECTURE TREE';
+  $('dvKicker').textContent = `${hub.index} / ARCHITECTURE DOMAIN`;
   $('dvTitle').textContent = hub.title;
   $('dvSummary').textContent = hub.summary;
   $('dvVisualCaption').textContent = hub.visualCaption;
@@ -209,7 +233,7 @@ function openDomainView(domainId) {
 function renderDomainTree(domainId) {
   const container = $('dvTreeContainer');
 
-  // 1. RESEARCH, EDUCATION, IESL MEMBERSHIP, HCIP CERTIFICATION & SPEAKING (STRICTLY SEPARATED)
+  // 1. RESEARCH, EDUCATION, IESL MEMBERSHIP, HCIP CERTIFICATION & SPEAKING
   if (domainId === 'research-education') {
     container.innerHTML = `
       <div class="tree-branch">
@@ -219,7 +243,7 @@ function renderDomainTree(domainId) {
             <span class="mono">${ACTIVE_RESEARCH.institution}</span>
             <span class="status-pill">${ACTIVE_RESEARCH.stage}</span>
           </div>
-          <h3 style="font-size:24px">${ACTIVE_RESEARCH.title}</h3>
+          <h3 style="font-size:25px">${ACTIVE_RESEARCH.title}</h3>
           <div class="research-meta-grid">
             <div class="research-meta-box">
               <h4>Research Question</h4>
@@ -256,7 +280,7 @@ function renderDomainTree(domainId) {
                   <span class="status-pill">${deg.status}</span>
                 </div>
                 <h3>${deg.degree}</h3>
-                <p style="color:var(--accent-cyan);font-weight:600;margin:6px 0 10px">${deg.institution}</p>
+                <p style="font-weight:600;color:var(--text);margin:6px 0 10px">${deg.institution}</p>
                 <p>${deg.details}</p>
                 <div class="chip-row" style="margin-top:14px">
                   ${deg.coursework.map((c) => `<span class="chip">${c}</span>`).join('')}
@@ -279,7 +303,7 @@ function renderDomainTree(domainId) {
                   <span class="status-pill">Professional Body</span>
                 </div>
                 <h3>${m.organization}</h3>
-                <p style="color:var(--accent-cyan);font-weight:600;margin:6px 0 8px">${m.title}</p>
+                <p style="font-weight:600;color:var(--text);margin:6px 0 8px">${m.title}</p>
                 <p>${m.description}</p>
               </div>
             </article>`
@@ -299,7 +323,7 @@ function renderDomainTree(domainId) {
                   <span class="status-pill">Vendor Certification</span>
                 </div>
                 <h3>${c.credential}</h3>
-                <p style="color:var(--accent-cyan);font-weight:600;margin:6px 0 8px">${c.issuer}</p>
+                <p style="font-weight:600;color:var(--text);margin:6px 0 8px">${c.issuer}</p>
                 <p>${c.description}</p>
               </div>
             </article>`
@@ -319,7 +343,7 @@ function renderDomainTree(domainId) {
                   <span class="status-pill">${s.role}</span>
                 </div>
                 <h3>${s.title}</h3>
-                <p style="color:var(--accent-cyan);font-weight:600;margin:6px 0 8px">${s.venue}</p>
+                <p style="font-weight:600;color:var(--text);margin:6px 0 8px">${s.venue}</p>
                 <p>${s.description}</p>
               </div>
             </article>`
@@ -358,7 +382,7 @@ function renderDomainTree(domainId) {
                   <span class="status-pill">${c.phase}</span>
                 </div>
                 <h3>${c.org}</h3>
-                <p style="color:var(--accent-cyan);font-weight:600;margin:4px 0 8px">${c.role}</p>
+                <p style="font-weight:600;color:var(--text);margin:4px 0 8px">${c.role}</p>
                 <p>${c.summary}</p>
               </div>
             </article>`
@@ -434,8 +458,8 @@ function renderDomainTree(domainId) {
                     <p style="margin-top:8px">${desc}</p>
                   </div>
                   <div class="drawer-nav" style="margin-top:12px">
-                    <a href="${repo.html_url}" target="_blank" rel="noopener" class="btn btn-glass btn-sm">Repository</a>
-                    ${liveUrl ? `<a href="${liveUrl}" target="_blank" rel="noopener" class="btn btn-gradient btn-sm">Open Live</a>` : ''}
+                    <a href="${repo.html_url}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Repository</a>
+                    ${liveUrl ? `<a href="${liveUrl}" target="_blank" rel="noopener" class="btn btn-ink btn-sm">Open Live</a>` : ''}
                   </div>
                 </article>`;
             })
@@ -447,32 +471,50 @@ function renderDomainTree(domainId) {
     return;
   }
 
-  // 4. ENGINEERING & STRATEGY CASE STUDY DOMAINS (AI, STRATEGY, TELECOM)
+  // 4. VARIED EDITORIAL DOMAIN TREES (SYSTEM BLUEPRINTS, STRATEGY BRIEFS, CARRIER DOSSIERS)
   const dom = DOMAINS.find((d) => d.id === domainId);
   if (!dom) return;
 
+  const branchLabel =
+    domainId === 'enterprise-strategy'
+      ? `Executive Strategy Briefs (${dom.items.length})`
+      : domainId === 'telecom-networks'
+      ? `Carrier Engineering Dossiers (${dom.items.length})`
+      : `Enterprise AI Systems (${dom.items.length})`;
+
+  const ctaLabel =
+    domainId === 'enterprise-strategy'
+      ? 'READ BRIEF →'
+      : domainId === 'telecom-networks'
+      ? 'OPEN DOSSIER →'
+      : 'INSPECT SYSTEM →';
+
   container.innerHTML = `
     <div class="tree-branch">
-      <h2 class="tree-branch-title">Programmes and Architecture Case Studies (${dom.items.length})</h2>
+      <h2 class="tree-branch-title">${branchLabel}</h2>
       <div class="tree-nodes-grid">
         ${dom.items
           .map(
-            (item) => `
+            (item, idx) => `
           <button class="tree-node-card spotlight-card" data-item="${item.id}">
             <div>
               <div class="node-top">
-                <span class="mono">${item.period}</span>
+                <span class="mono">${String(idx + 1).padStart(2, '0')} / ${item.period}</span>
                 <span class="status-pill">${item.status}</span>
               </div>
               <h3>${item.title}</h3>
-              <p style="margin-top:8px">${item.problem}</p>
+              ${
+                domainId === 'enterprise-strategy'
+                  ? `<p class="node-quote">"${item.problem}"</p>`
+                  : `<p style="margin-top:8px">${item.approach}</p>`
+              }
               <div class="chip-row">
                 ${item.tags.slice(0, 4).map((t) => `<span class="chip">${t}</span>`).join('')}
               </div>
             </div>
             <div class="node-foot">
               <span>${item.role}</span>
-              <span>Open blueprint →</span>
+              <span>${ctaLabel}</span>
             </div>
           </button>`
           )
@@ -491,7 +533,7 @@ function renderDomainTree(domainId) {
 }
 
 /* =========================================================================
-   CASE STUDY BLUEPRINT DRAWER & CONTACT MODAL
+   VARIED EDITORIAL DOSSIER READER DRAWER (DISTINCT PER DOMAIN)
    ========================================================================= */
 function openCaseDrawer(dom, item) {
   const idx = dom.items.findIndex((i) => i.id === item.id);
@@ -500,17 +542,50 @@ function openCaseDrawer(dom, item) {
   $('prevCaseBtn').onclick = () => idx > 0 && openCaseDrawer(dom, dom.items[idx - 1]);
   $('nextCaseBtn').onclick = () => idx < dom.items.length - 1 && openCaseDrawer(dom, dom.items[idx + 1]);
 
+  let bodyHtml = '';
+
+  if (dom.id === 'enterprise-strategy') {
+    // Executive Strategy Brief Layout
+    bodyHtml = `
+      <div class="drawer-pullquote">"${item.problem}"</div>
+      <div class="detail-block"><h4>Strategic Direction</h4><p>${item.approach}</p></div>
+      <div class="detail-block"><h4>Governance Foundation</h4><p>${item.architecture}</p></div>
+      <div class="detail-block"><h4>Organizational Shift</h4><p>${item.outcome}</p></div>
+    `;
+  } else if (dom.id === 'telecom-networks') {
+    // Carrier Engineering Dossier Layout
+    bodyHtml = `
+      <div class="drawer-pullquote">${item.problem}</div>
+      <div class="detail-block"><h4>Vendor and Technology Evaluation</h4><p>${item.approach}</p></div>
+      <div class="detail-block"><h4>Network Architecture</h4><p>${item.architecture}</p></div>
+      <div class="detail-block"><h4>Carrier Milestone</h4><p>${item.outcome}</p></div>
+    `;
+  } else {
+    // System Architecture Blueprint Layout (AI Engineering)
+    bodyHtml = `
+      <div class="drawer-pullquote">${item.problem}</div>
+      <div class="detail-block"><h4>How the System Works</h4><p>${item.approach}</p></div>
+      <div class="detail-block">
+        <h4>Platform Stack and Components</h4>
+        <p>${item.architecture}</p>
+        <div class="flow-steps-row">
+          ${item.tags.map((t) => `<span class="flow-step-pill">${t}</span>`).join('')}
+        </div>
+      </div>
+      <div class="detail-block"><h4>Production Impact</h4><p>${item.outcome}</p></div>
+    `;
+  }
+
   $('drawerContent').innerHTML = `
     <span class="mono kicker">${dom.title} (${item.period})</span>
     <h2>${item.title}</h2>
     <div class="drawer-role">${item.role} (${item.status})</div>
-    <div class="detail-block"><h4>The Problem</h4><p>${item.problem}</p></div>
-    <div class="detail-block"><h4>Approach</h4><p>${item.approach}</p></div>
-    <div class="detail-block"><h4>Architecture</h4><p>${item.architecture}</p></div>
-    <div class="detail-block"><h4>Outcome</h4><p>${item.outcome}</p></div>
-    <div class="chip-row" style="margin-top:20px">
-      ${item.tags.map((t) => `<span class="chip">${t}</span>`).join('')}
-    </div>
+    ${bodyHtml}
+    ${
+      dom.id !== 'ai-engineering'
+        ? `<div class="chip-row" style="margin-top:20px">${item.tags.map((t) => `<span class="chip">${t}</span>`).join('')}</div>`
+        : ''
+    }
   `;
   $('drawerBackdrop').classList.remove('hidden');
 }

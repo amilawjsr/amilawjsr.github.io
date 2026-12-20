@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,19 +7,21 @@
   <meta name="description" content="AI Architect at Sysco LABS. Agentic AI, context engineering, AI-native software delivery and enterprise architecture." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div class="ambient-aura" aria-hidden="true"></div>
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="ambient-veil" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
-  <!-- Top App Bar with Spatial Breadcrumb -->
+  <!-- Top Editorial Navigation Bar -->
   <header class="navbar">
     <div class="container nav-inner">
       <div class="nav-left">
-        <button class="nav-brand" id="goHomeBtn" title="Return to Home Overview">
-          <img src="./favicon.svg" alt="AW Logo" class="brand-svg" />
+        <button class="nav-brand" id="goHomeBtn" title="Return to Overview">
+          <img src="./favicon.svg" alt="AW Monogram" class="brand-svg" />
           <div class="brand-stack">
             <span class="brand-name">Amila Wijesooriya</span>
             <span class="brand-tag">AI Architect</span>
@@ -33,37 +35,38 @@
 
       <div class="nav-actions">
         <button class="pill-btn hidden" id="backHomeBtn">← All Domains</button>
-        <button class="pill-btn" id="themeToggle" aria-label="Switch Light and Dark Mode">
-          <span id="themeLabel">Light</span>
+        <button class="pill-btn" id="themeToggle" aria-label="Switch Monochrome Mode">
+          <span id="themeLabel">Obsidian</span>
         </button>
-        <button class="btn btn-gradient btn-sm" id="openContactBtn">Contact</button>
+        <button class="btn btn-ink btn-sm" id="openContactBtn">Contact</button>
       </div>
     </div>
   </header>
 
   <main class="app-main">
-    <!-- VIEW 1: HIGH-LEVEL EXECUTIVE OVERVIEW (NO ENDLESS SCROLLING) -->
+    <!-- VIEW 1: EDITORIAL MONOCHROME OVERVIEW -->
     <section class="view-screen" id="homeView">
       <canvas id="neuralCanvas" class="neural-canvas" aria-hidden="true"></canvas>
 
       <div class="container home-container">
         <div class="hero-grid">
           <div class="hero-copy">
+            <span class="mono hero-index">COLOMBO, SRI LANKA (EDITION 2026)</span>
             <h1 class="hero-title">
-              Architecting <span class="gradient-text">Agentic AI</span> and Enterprise Platforms
+              Architecting <span class="editorial-italic">Agentic AI</span> and Enterprise Systems
             </h1>
             <p class="hero-lead">
               I design how organizations put AI to work, from enterprise context platforms and multi-agent systems to the governance and adoption that make them endure.
             </p>
             <div class="hero-cta">
-              <a href="https://www.linkedin.com/in/amilawijesooriya/" target="_blank" rel="noopener" class="btn btn-glass">LinkedIn</a>
-              <a href="https://github.com/amilawjsr" target="_blank" rel="noopener" class="btn btn-glass">GitHub</a>
-              <a href="mailto:amila.wijesooriya@outlook.com" class="btn btn-glass">Email</a>
-              <a href="https://amilawjsr.github.io/musica/" target="_blank" rel="noopener" class="btn btn-gradient">MUSICA Studio</a>
+              <a href="https://www.linkedin.com/in/amilawijesooriya/" target="_blank" rel="noopener" class="btn btn-outline">LinkedIn</a>
+              <a href="https://github.com/amilawjsr" target="_blank" rel="noopener" class="btn btn-outline">GitHub</a>
+              <a href="mailto:amila.wijesooriya@outlook.com" class="btn btn-outline">Email</a>
+              <a href="https://amilawjsr.github.io/musica/" target="_blank" rel="noopener" class="btn btn-ink">MUSICA Studio</a>
             </div>
           </div>
 
-          <!-- Executive Name Tile with Holographic Hover Aura & 3D Magnetic Tilt -->
+          <!-- Executive Portrait Name Tile with Monochrome Constellation Hover Aura -->
           <div class="portrait-frame spotlight-card" id="portraitCard">
             <div class="portrait-stage">
               <canvas id="portraitCanvas" class="portrait-aura-canvas" aria-hidden="true"></canvas>
@@ -85,16 +88,21 @@
           </div>
         </div>
 
-        <!-- High-Level Categorized Domain Hub (Click Any Domain to Open Its Deep View) -->
+        <!-- Categorized Domain Hub -->
         <div class="hub-header">
-          <span class="mono kicker">EXPLORE ARCHITECTURE DOMAINS</span>
-          <p class="hub-sub">Select any domain below to open its interactive live animation and hierarchical breakdown.</p>
+          <div class="hub-header-row">
+            <div>
+              <span class="mono kicker">01 / ARCHITECTURE DOMAINS</span>
+              <p class="hub-sub">Select any domain to open its live interactive simulation and tailored breakdown.</p>
+            </div>
+            <span class="mono hub-meta">06 DOMAINS</span>
+          </div>
         </div>
         <div class="domain-hub-grid" id="domainHubGrid"></div>
       </div>
     </section>
 
-    <!-- VIEW 2: DOMAIN DEEP-DIVE VIEW (LIVE ANIMATION + HIERARCHICAL TREE) -->
+    <!-- VIEW 2: DOMAIN DEEP-DIVE VIEW -->
     <section class="view-screen hidden" id="domainView">
       <div class="container domain-container">
         <div class="domain-hero-bar">
@@ -106,10 +114,10 @@
               <p class="domain-hero-summary" id="dvSummary"></p>
             </div>
           </div>
-          <button class="btn btn-glass" id="dvBackBtn">← Back to Overview</button>
+          <button class="btn btn-outline" id="dvBackBtn">← Overview</button>
         </div>
 
-        <!-- Dedicated Live Interactive Visual Explaining How This Domain Works -->
+        <!-- Dedicated Live Interactive Monochrome Visual Stage -->
         <div class="visual-stage-card spotlight-card">
           <div class="visual-stage-header">
             <div class="visual-stage-label">
@@ -119,22 +127,22 @@
             <div class="visual-mode-tabs" id="dvModeTabs"></div>
           </div>
           <canvas id="domainCanvas" class="domain-canvas"></canvas>
-          <div class="visual-stage-hint mono">Hover any node for technical details, click anywhere to fire a live signal pulse</div>
+          <div class="visual-stage-hint mono">Hover any node to inspect, click anywhere to fire a live signal pulse</div>
         </div>
 
-        <!-- Hierarchical Tree Breakdown -->
+        <!-- Tailored Editorial Tree Breakdown -->
         <div class="tree-section" id="dvTreeContainer"></div>
       </div>
     </section>
   </main>
 
-  <!-- CASE STUDY BLUEPRINT READER DRAWER -->
+  <!-- EDITORIAL DOSSIER READER DRAWER -->
   <div class="drawer-backdrop hidden" id="drawerBackdrop">
-    <aside class="case-drawer" id="caseDrawer" role="dialog" aria-modal="true" aria-label="Architecture Blueprint">
+    <aside class="case-drawer" id="caseDrawer" role="dialog" aria-modal="true" aria-label="Architecture Dossier">
       <div class="drawer-top">
         <div class="drawer-nav">
-          <button class="btn btn-glass btn-sm" id="prevCaseBtn">Previous</button>
-          <button class="btn btn-glass btn-sm" id="nextCaseBtn">Next</button>
+          <button class="btn btn-outline btn-sm" id="prevCaseBtn">Previous</button>
+          <button class="btn btn-outline btn-sm" id="nextCaseBtn">Next</button>
         </div>
         <button class="close-btn" id="closeDrawerBtn" aria-label="Close">×</button>
       </div>
@@ -158,11 +166,11 @@
         I am always happy to discuss AI architecture, enterprise platforms and how teams adopt AI with confidence. Open to Senior AI Architect, Principal Architect and technology leadership roles in Sri Lanka or abroad.
       </p>
       <div class="contact-links">
-        <a href="mailto:amila.wijesooriya@outlook.com" class="btn btn-gradient btn-lg">amila.wijesooriya@outlook.com</a>
+        <a href="mailto:amila.wijesooriya@outlook.com" class="btn btn-ink btn-lg">amila.wijesooriya@outlook.com</a>
         <div class="contact-row">
-          <a href="https://www.linkedin.com/in/amilawijesooriya/" target="_blank" rel="noopener" class="btn btn-glass">LinkedIn</a>
-          <a href="https://github.com/amilawjsr" target="_blank" rel="noopener" class="btn btn-glass">GitHub</a>
-          <a href="https://amilawjsr.github.io/musica/" target="_blank" rel="noopener" class="btn btn-glass">MUSICA Studio</a>
+          <a href="https://www.linkedin.com/in/amilawijesooriya/" target="_blank" rel="noopener" class="btn btn-outline">LinkedIn</a>
+          <a href="https://github.com/amilawjsr" target="_blank" rel="noopener" class="btn btn-outline">GitHub</a>
+          <a href="https://amilawjsr.github.io/musica/" target="_blank" rel="noopener" class="btn btn-outline">MUSICA Studio</a>
         </div>
       </div>
     </div>

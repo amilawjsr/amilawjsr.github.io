@@ -1,7 +1,6 @@
 /**
- * Interactive Cursor-Reactive Neural Flow Backdrop
- * Subtle, luminous living network across the Overview screen that attracts to the pointer
- * and fires cascading signal pulses on navigation.
+ * Pure Monochrome Cursor-Reactive Architectural Flow Mesh
+ * Subtle white-to-black / black-to-white living network across the Overview screen.
  */
 
 export function initNeuralCanvas(canvasId) {
@@ -14,13 +13,13 @@ export function initNeuralCanvas(canvasId) {
   const mouse = { x: -999, y: -999, active: false };
   const pulses = [];
 
-  const nodes = Array.from({ length: 58 }, (_, i) => ({
+  const nodes = Array.from({ length: 56 }, (_, i) => ({
     x: Math.random() * 1400,
     y: Math.random() * 820,
-    vx: (Math.random() - 0.5) * 0.42,
-    vy: (Math.random() - 0.5) * 0.42,
-    r: 1.6 + (i % 3) * 0.7,
-    col: i % 3 === 0 ? '#38BDF8' : i % 3 === 1 ? '#818CF8' : '#E879F9',
+    vx: (Math.random() - 0.5) * 0.38,
+    vy: (Math.random() - 0.5) * 0.38,
+    r: 1.4 + (i % 3) * 0.65,
+    shade: i % 3 === 0 ? 0.85 : i % 3 === 1 ? 0.55 : 0.35,
   }));
 
   function resize() {
@@ -42,14 +41,14 @@ export function initNeuralCanvas(canvasId) {
   });
 
   function triggerPulse() {
-    pulses.push({ x: w * 0.5, y: h * 0.35, r: 20, alpha: 0.55 });
+    pulses.push({ x: w * 0.5, y: h * 0.35, r: 20, alpha: 0.45 });
   }
 
   function render() {
-    const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const rgb = isDark ? '245, 245, 244' : '9, 9, 11';
     ctx.clearRect(0, 0, w, h);
 
-    // Update & draw nodes
     for (const n of nodes) {
       n.x += n.vx;
       n.y += n.vy;
@@ -60,23 +59,20 @@ export function initNeuralCanvas(canvasId) {
         const dx = mouse.x - n.x;
         const dy = mouse.y - n.y;
         const d = Math.hypot(dx, dy);
-        if (d < 190 && d > 1) {
-          n.x += (dx / d) * 0.55;
-          n.y += (dy / d) * 0.55;
+        if (d < 185 && d > 1) {
+          n.x += (dx / d) * 0.48;
+          n.y += (dy / d) * 0.48;
         }
       }
     }
 
-    // Connections
     for (let i = 0; i < nodes.length; i++) {
       const a = nodes[i];
       for (let j = i + 1; j < nodes.length; j++) {
         const b = nodes[j];
         const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < 150) {
-          ctx.strokeStyle = isDark
-            ? `rgba(129, 140, 248, ${(1 - d / 150) * 0.24})`
-            : `rgba(79, 70, 229, ${(1 - d / 150) * 0.16})`;
+        if (d < 145) {
+          ctx.strokeStyle = `rgba(${rgb}, ${(1 - d / 145) * (isDark ? 0.16 : 0.12)})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
@@ -87,9 +83,9 @@ export function initNeuralCanvas(canvasId) {
 
       if (mouse.active) {
         const dm = Math.hypot(a.x - mouse.x, a.y - mouse.y);
-        if (dm < 175) {
-          ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dm / 175) * 0.55})`;
-          ctx.lineWidth = 1.3;
+        if (dm < 170) {
+          ctx.strokeStyle = `rgba(${rgb}, ${(1 - dm / 170) * (isDark ? 0.42 : 0.32)})`;
+          ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(mouse.x, mouse.y);
@@ -97,25 +93,22 @@ export function initNeuralCanvas(canvasId) {
         }
       }
 
-      ctx.fillStyle = a.col;
-      ctx.globalAlpha = isDark ? 0.65 : 0.45;
+      ctx.fillStyle = `rgba(${rgb}, ${a.shade * (isDark ? 0.55 : 0.42)})`;
       ctx.beginPath();
       ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.globalAlpha = 1;
     }
 
-    // Navigation pulses
     for (let i = pulses.length - 1; i >= 0; i--) {
       const p = pulses[i];
       p.r += 9;
-      p.alpha -= 0.014;
+      p.alpha -= 0.013;
       if (p.alpha <= 0) {
         pulses.splice(i, 1);
         continue;
       }
-      ctx.strokeStyle = `rgba(56, 189, 248, ${p.alpha})`;
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = `rgba(${rgb}, ${p.alpha})`;
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.stroke();
