@@ -1,5 +1,16 @@
 [
   {
+    "name": "amilawjsr.github.io",
+    "description": "Personal portfolio of Amila Wijesooriya \u2014 AI Architect, Enterprise Architecture & Technology Strategy",
+    "html_url": "https://github.com/amilawjsr/amilawjsr.github.io",
+    "homepage": null,
+    "language": "JavaScript",
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": true,
+    "pushed_at": "2026-12-20T20:56:52Z"
+  },
+  {
     "name": "lk-tax-calculator",
     "description": "Minimalist monochrome Sri Lanka APIT, EPF/ETF & Career Salary Canvas (FY 2025/26, Budget 2027, Foreign 15%)",
     "html_url": "https://github.com/amilawjsr/lk-tax-calculator",
@@ -9,17 +20,6 @@
     "fork": false,
     "has_pages": true,
     "pushed_at": "2026-12-20T17:05:51Z"
-  },
-  {
-    "name": "amilawjsr.github.io",
-    "description": "Personal portfolio of Amila Wijesooriya \u2014 AI Architect, Enterprise Architecture & Technology Strategy",
-    "html_url": "https://github.com/amilawjsr/amilawjsr.github.io",
-    "homepage": null,
-    "language": "JavaScript",
-    "stargazers_count": 0,
-    "fork": false,
-    "has_pages": true,
-    "pushed_at": "2026-12-20T16:34:44Z"
   },
   {
     "name": "lk-books",
