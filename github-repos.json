@@ -1,5 +1,27 @@
 [
   {
+    "name": "amilawjsr.github.io",
+    "description": "Personal portfolio of Amila Wijesooriya \u2014 AI Architect, Enterprise Architecture & Technology Strategy",
+    "html_url": "https://github.com/amilawjsr/amilawjsr.github.io",
+    "homepage": null,
+    "language": "JavaScript",
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": true,
+    "pushed_at": "2026-12-25T19:56:46Z"
+  },
+  {
+    "name": "musica",
+    "description": "Surreal audio-reactive music visualization studio and social-media video generator",
+    "html_url": "https://github.com/amilawjsr/musica",
+    "homepage": null,
+    "language": "JavaScript",
+    "stargazers_count": 1,
+    "fork": false,
+    "has_pages": true,
+    "pushed_at": "2026-12-25T19:54:17Z"
+  },
+  {
     "name": "autonomous-networks-atlas",
     "description": "A visual, installable walk through Autonomous Networks, from first principles to Level 4. Works offline on iPhone.",
     "html_url": "https://github.com/amilawjsr/autonomous-networks-atlas",
@@ -8,7 +30,18 @@
     "stargazers_count": 0,
     "fork": false,
     "has_pages": true,
-    "pushed_at": "2026-12-25T09:49:14Z"
+    "pushed_at": "2026-12-25T19:48:09Z"
+  },
+  {
+    "name": "mcp-a2a-mastery",
+    "description": "Learn MCP and A2A in three days: a visual, offline iPhone study app. Unofficial.",
+    "html_url": "https://github.com/amilawjsr/mcp-a2a-mastery",
+    "homepage": "https://amilawjsr.github.io/mcp-a2a-mastery/",
+    "language": "JavaScript",
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": true,
+    "pushed_at": "2026-12-25T17:35:56Z"
   },
   {
     "name": "an-visual-atlas",
@@ -53,28 +86,6 @@
     "fork": false,
     "has_pages": true,
     "pushed_at": "2026-12-25T08:06:33Z"
-  },
-  {
-    "name": "musica",
-    "description": "Surreal audio-reactive music visualization studio and social-media video generator",
-    "html_url": "https://github.com/amilawjsr/musica",
-    "homepage": null,
-    "language": "JavaScript",
-    "stargazers_count": 1,
-    "fork": false,
-    "has_pages": true,
-    "pushed_at": "2026-12-25T06:44:23Z"
-  },
-  {
-    "name": "amilawjsr.github.io",
-    "description": "Personal portfolio of Amila Wijesooriya \u2014 AI Architect, Enterprise Architecture & Technology Strategy",
-    "html_url": "https://github.com/amilawjsr/amilawjsr.github.io",
-    "homepage": null,
-    "language": "JavaScript",
-    "stargazers_count": 0,
-    "fork": false,
-    "has_pages": true,
-    "pushed_at": "2026-12-25T03:58:22Z"
   },
   {
     "name": "lk-tax-calculator",
