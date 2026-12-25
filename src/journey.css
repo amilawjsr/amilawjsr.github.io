@@ -1,0 +1,59 @@
+html, body.space { height: 100%; }
+body.space { overflow: hidden; background: #04061a; color: #fff; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+#space { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; opacity: 0; transition: opacity 2.4s ease; -webkit-touch-callout: none; }
+.ready #space { opacity: 1; }
+.bar { position: fixed; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: max(14px, env(safe-area-inset-top)) clamp(16px, 3vw, 40px) 0; pointer-events: none; }
+.bar > * { pointer-events: auto; }
+.bar .name { margin-right: auto; display: flex; align-items: center; min-height: 44px; }
+.bar .mark { width: 26px; }
+.bar .read { display: flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: .9375rem; opacity: .8; }
+.bar .read:hover { opacity: 1; text-decoration: underline; text-underline-offset: .3em; }
+.bar .sound { margin: 0; }
+
+#text { position: fixed; z-index: 1; left: 0; right: 0; bottom: max(84px, calc(env(safe-area-inset-bottom) + 72px)); padding: 0 24px; text-align: center; pointer-events: none; }
+#word { font-size: clamp(2rem, 5vw, 4.25rem); font-weight: 250; font-stretch: 118%; letter-spacing: .01em; line-height: 1.1; text-shadow: 0 0 40px rgb(0 0 0 / .55); }
+#word span { display: inline-block; opacity: 0; }
+#line { margin: 12px auto 0; max-width: 34em; font-size: clamp(1rem, 1.4vw, 1.1875rem); color: rgb(255 255 255 / .84); opacity: 0; text-shadow: 0 0 18px rgb(0 0 0 / .8); }
+#more { margin-top: 16px; min-height: 44px; padding: 0 22px; border: 1px solid rgb(255 255 255 / .38); border-radius: 99px; background: rgb(0 0 0 / .22); color: #fff; font: inherit; font-size: 1rem; font-weight: 500; cursor: pointer; pointer-events: none; opacity: 0; transition: background .3s, border-color .3s; }
+#more:hover { background: rgb(255 255 255 / .16); border-color: #fff; }
+#more[hidden] { display: none; }
+.in #word span { opacity: 1; transition: opacity 1.4s ease calc(var(--i) * 45ms), transform 1.6s cubic-bezier(.16,1,.3,1) calc(var(--i) * 45ms), filter 1.4s ease calc(var(--i) * 45ms); }
+.in #line { opacity: 1; transition: opacity 1.8s ease .8s; }
+.in #more { opacity: 1; pointer-events: auto; transition: opacity 1.6s ease 1.5s, background .3s, border-color .3s; }
+#text:not(.in) :is(#word span, #line, #more) { transition: opacity .6s ease; }
+@media (prefers-reduced-motion: no-preference) { #text:not(.in) #word span { transform: translateY(14px); filter: blur(10px); } }
+
+#stars { position: fixed; z-index: 2; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; pointer-events: none; }
+#stars > * { pointer-events: auto; }
+#stars a { display: grid; place-items: center; width: clamp(28px, 7vw, 38px); height: 44px; }
+#stars a::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: .5; transition: transform .8s cubic-bezier(.16,1,.3,1), opacity .4s, box-shadow .8s; }
+#stars a:hover::before { opacity: 1; transform: scale(1.5); }
+#stars a[aria-current]::before { opacity: 1; transform: scale(1.9); box-shadow: 0 0 14px 4px rgb(255 255 255 / .5); }
+#next { width: 44px; height: 44px; padding: 11px; border: 0; background: none; color: #fff; cursor: pointer; }
+#next svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+#sheet { width: min(100%, 860px); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; overflow-y: auto; overscroll-behavior: contain; background: rgb(8 11 20 / .96); color: var(--ink); -webkit-user-select: text; user-select: text; }
+body:has(#sheet[open]) #text { visibility: hidden; }
+#sheet::backdrop { background: rgb(0 0 0 / .35); }
+#sheet .tools { position: sticky; z-index: 2; top: 0; display: flex; justify-content: space-between; padding: max(10px, env(safe-area-inset-top)) clamp(12px, 3vw, 28px) 10px; background: rgb(8 11 20); }
+#sheet .tools button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+#close { margin-left: auto; }
+#sheet-body { --gut: clamp(20px, 5vw, 56px); --sea: transparent; padding-bottom: 48px; }
+#sheet-body > section { padding: 24px var(--gut); }
+#sheet-body > section > h2 { font-size: clamp(1.875rem, 4vw, 2.75rem); font-weight: 350; margin-bottom: 28px; }
+#sheet-body > section > p { color: var(--mute); max-width: 56ch; margin-bottom: 28px; }
+#sheet-body .items li { border-top: 1px solid var(--line); }
+#sheet-body .items li > a:first-child { display: block; padding: 18px 0; }
+#sheet-body .items strong { display: block; font-size: 1.1875rem; font-weight: 550; } #sheet-body .items span { color: var(--mute); }
+#sheet-body .items li > a:hover strong { text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: 1px; }
+#sheet-body .items .src { display: inline-flex; align-items: center; min-height: 44px; margin: -14px 0 8px; font-weight: 600; text-decoration: underline; text-underline-offset: .22em; }
+#sheet-body .case-head { padding: 16px var(--gut) 24px; } #sheet-body .case-head h1 { font-size: clamp(1.875rem, 4.4vw, 3rem); } #sheet-body .case .band { padding-block: 24px; }
+#sheet-body .flow .wide { display: none; } #sheet-body .flow .tall { display: block; }
+#sheet-body .story { grid-template-columns: 1fr; margin-top: 56px; } #sheet-body .story p { font-size: 1.125rem; margin-bottom: 24px; }
+#sheet-body .mail { font-size: clamp(1.25rem, 4vw, 1.875rem); }
+@media (prefers-reduced-motion: no-preference) {
+  #sheet { transition: transform .6s cubic-bezier(.16,1,.3,1), opacity .4s, display .6s allow-discrete, overlay .6s allow-discrete; transform: translateX(60px); opacity: 0; }
+  #sheet[open] { transform: none; opacity: 1; } @starting-style { #sheet[open] { transform: translateX(60px); opacity: 0; } }
+  #sheet-body * { animation-timeline: auto !important; } #sheet-body :is(.flow, .story > *) { animation: none; }
+}
+@media (max-height: 520px) { #text { bottom: 56px; } #word { font-size: 1.75rem; } #line { margin-top: 4px; } #more { margin-top: 6px; } }

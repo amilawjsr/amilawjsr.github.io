@@ -4,6 +4,8 @@ Live site: **https://amilawjsr.github.io/**
 
 A static site with no dependencies. One script turns the content files into HTML, and GitHub Pages serves the result.
 
+The home page is a journey through nine particle worlds, moved by the music. The same work in words is at `/read/`.
+
 ## Run it
 
 ```bash
@@ -18,13 +20,17 @@ npx serve dist
 
 | To change | Edit |
 |---|---|
+| The nine worlds: words, colours and which work each one holds | `content/journey.js` |
+| The shape of each world | `src/worlds.js` |
+| How particles move, travel and answer the music | `src/journey.js` |
 | Headline, layers, career, education, principles, contact | `content/site.js` |
 | Architecture work, one page each, with its diagram | `content/work.js` |
 | GitHub projects | `content/projects.js` |
 | Colours (three gemstone themes), type and layout | `src/styles.css` |
 | The 3D architecture model | `src/stack.js` |
 | Background music | `assets/audio/` and `music` in `content/site.js` |
-| Portrait | `assets/profile.webp` and `assets/profile.jpg` |
+| Energy of the music (make it again if you change the track) | `assets/audio/aethelgard.json` |
+| Portrait | `assets/profile.webp`, `assets/profile.jpg` and `assets/portrait-points.webp` for the particles |
 
 Push to `main` and GitHub Actions builds and deploys the site.
 

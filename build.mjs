@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import { SITE, LAYERS, CAREER, RESEARCH, CREDENTIALS, PRINCIPLES } from './content/site.js';
 import { WORK } from './content/work.js';
+import { JOURNEY } from './content/journey.js';
 import { CONTEXT_LAYER, APPS, LEARNING, SOURCE_NOTES } from './content/projects.js';
 
 const OUT = 'dist';
@@ -49,6 +50,7 @@ function flowSvg(stages, wide) {
 const flow = (stages) => `<figure class="flow" role="img" aria-label="Flow: ${esc(stages.map((s) => s.join(' and ')).join(', then '))}">${flowSvg(stages, true)}${flowSvg(stages, false)}</figure>`;
 
 /* ---------- Page shell ---------- */
+const sound = `<button class="sound" id="sound" type="button" hidden data-src="${SITE.music.file}" data-title="${esc(SITE.music.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6.2" cy="18" r="2.8"/><circle cx="17.2" cy="16" r="2.8"/></svg><i></i><i></i><i></i><i></i></button>`;
 const mark = '<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 8 12 13 2 8Z"/><path d="m2 12 10 5 10-5M2 16l10 5 10-5"/></svg>';
 function page({ title, description, path, body, cls = '', jsonld = '' }) {
   return `<!doctype html>
@@ -73,8 +75,8 @@ ${jsonld}
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav">
   <a class="brand" href="/">${mark}<span>${SITE.name}</span></a>
-  <nav aria-label="Main"><a href="/#work">Work</a><a href="/#projects">Projects</a><a class="extra" href="/#path">Path</a><a href="/#contact">Contact</a></nav>
-  <button class="sound" id="sound" type="button" hidden data-src="${SITE.music.file}" data-title="${esc(SITE.music.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6.2" cy="18" r="2.8"/><circle cx="17.2" cy="16" r="2.8"/></svg><i></i><i></i><i></i><i></i></button>
+  <nav aria-label="Main"><a href="/read/#work">Work</a><a href="/read/#projects">Projects</a><a class="extra" href="/read/#path">Path</a><a href="/read/#contact">Contact</a></nav>
+  ${sound}
   <button class="gem" id="gem" type="button" aria-label="Change colour theme" title="Change colour theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l5 6-10 11L2 10Z"/><path d="M2 10h20M7 4l5 6 5-6M12 10v11"/></svg></button>
 </header>
 ${body}
@@ -165,11 +167,56 @@ const jsonld = `<script type="application/ld+json">${JSON.stringify({
   knowsAbout: ['AI architecture', 'Enterprise architecture', 'Agentic AI', 'Context engineering', 'Model Context Protocol', 'AI governance', 'FinOps', 'Telecommunications'],
 }).replace(/</g, '\\u003c')}</script>`;
 
+/* ---------- The journey ---------- */
+const link = (href, title, text, src) => `<li><a href="${href}"${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}><strong>${esc(title)}</strong><span>${esc(text)}</span></a>${src ? `<a class="src" href="${src}" target="_blank" rel="noopener" aria-label="${esc(title)} source">Source</a>` : ''}</li>`;
+function sheetFor(s) {
+  let h = `<section><h2>${esc(s.label)}</h2>`;
+  if (s.contact) h += `<p>About AI architecture, enterprise strategy or anything you felt on the way here.</p><a class="mail" href="mailto:${SITE.email}">${SITE.email}</a><ul class="links"><li><a href="${SITE.linkedin}">LinkedIn</a></li><li><a href="${SITE.github}">GitHub</a></li><li><a href="/read/">All my work</a></li></ul>`;
+  if (s.work) h += `<ul class="items">${s.work.map((id) => link(caseUrl(id), byId[id].title, byId[id].outcome)).join('')}</ul>`;
+  if (s.path) h += `</section><section><h2>The path here</h2><ul class="items">${CAREER.map((c) => `<li><a href="/read/#path"><strong>${esc(c.org)}, ${esc(c.period)}</strong><span>${esc(c.role)}</span></a></li>`).join('')}</ul>`;
+  if (s.projects) h += `<ul class="items">${[...APPS, ...LEARNING.items].map((a) => link(a.live, a.title, a.text, repoUrl(a.repo))).join('')}${link(repoUrl(CONTEXT_LAYER.repo), CONTEXT_LAYER.title, CONTEXT_LAYER.text)}${link(`${SITE.github}?tab=repositories`, 'Everything on GitHub', 'All my public repositories.')}</ul>`;
+  return `<template id="for-${s.id}">${h}</section></template>`;
+}
+{ // every piece of work must be reachable from the journey
+  const seen = JOURNEY.flatMap((s) => s.work ?? []), missing = cases.filter((c) => !seen.includes(c.id));
+  if (missing.length) throw new Error(`Not in the journey: ${missing.map((c) => c.id)}`);
+}
+const journeyPage = () => `<!doctype html>
+<html lang="en" data-gem="moonstone">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${SITE.name}, ${SITE.role}</title>
+<meta name="description" content="${esc(SITE.description)}">
+<link rel="canonical" href="${SITE.url}/">
+<meta property="og:type" content="website"><meta property="og:title" content="${SITE.name}, ${SITE.role}"><meta property="og:description" content="A journey through nine worlds of particles and music.">
+<meta property="og:url" content="${SITE.url}/"><meta property="og:image" content="${SITE.url}/assets/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#04061a">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css?v=${version}"><link rel="stylesheet" href="/journey.css?v=${version}">
+<script type="module" src="/journey.js?v=${version}"></script>
+${jsonld}
+</head>
+<body class="space">
+<header class="bar"><a class="name" href="/" aria-label="Back to the beginning">${mark}</a><a class="read" href="/read/">Read instead</a>${sound}</header>
+<main>
+<canvas id="space" role="img" aria-label="A field of particles that changes with the music. Click to travel, hold to bend space."></canvas>
+<div id="text" aria-live="polite"><h1 id="word"></h1><p id="line"></p><button id="more" type="button" hidden></button></div>
+<noscript><p style="position:fixed;inset:40% 20px auto;text-align:center">${esc(SITE.description)} <a href="/read/" style="text-decoration:underline">Read about the work</a></p></noscript>
+</main>
+<nav id="stars" aria-label="Worlds">${JOURNEY.map((s) => `<a href="#${s.id}" aria-label="${esc(s.word)}" title="${esc(s.word)}"></a>`).join('')}<button id="next" type="button" aria-label="Travel to the next world"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></nav>
+<dialog id="sheet" aria-label="Details"><div class="tools"><button id="back" type="button" hidden>Back</button><button id="close" type="button">Close</button></div><div id="sheet-body"></div></dialog>
+${JOURNEY.filter((s) => s.label).map(sheetFor).join('\n')}
+<script type="application/json" id="scenes">${JSON.stringify(JOURNEY.map(({ id, word, line, sky, label }) => ({ id, word, line, sky, label })))}</script>
+</body>
+</html>`;
+
 /* ---------- Case pages ---------- */
 const casePage = (c, i) => {
   const next = cases[(i + 1) % cases.length];
   return `<main id="main" class="case">
-<section class="sea case-head"><p class="crumb"><a href="/#work">${esc(c.group.title)}</a></p><h1>${esc(c.title)}</h1><p>${esc(c.outcome)}</p>
+<section class="sea case-head"><p class="crumb"><a href="/read/#work">${esc(c.group.title)}</a></p><h1>${esc(c.title)}</h1><p>${esc(c.outcome)}</p>
 <dl><div><dt>Role</dt><dd>${esc(c.role)}</dd></div><div><dt>When</dt><dd>${esc(c.period)}</dd></div><div><dt>Status</dt><dd>${esc(c.status)}</dd></div></dl></section>
 <section class="band">${flow(c.flow)}
 <div class="story"><h2>The problem</h2><p>${esc(c.problem)}</p><h2>The approach</h2><p>${esc(c.approach)}</p><h2>The architecture</h2><p>${esc(c.architecture)}</p></div>
@@ -181,13 +228,14 @@ const casePage = (c, i) => {
 /* ---------- Write ---------- */
 const write = (p, s) => { const f = `${OUT}/${p}`; fs.mkdirSync(f.slice(0, f.lastIndexOf('/')), { recursive: true }); fs.writeFileSync(f, s); };
 fs.rmSync(OUT, { recursive: true, force: true });
-write('index.html', page({ title: `${SITE.name}, ${SITE.role}`, description: SITE.description, path: '/', body: home, cls: 'home', jsonld }));
+write('index.html', journeyPage());
+write('read/index.html', page({ title: `${SITE.name}, ${SITE.role}: work and projects`, description: SITE.description, path: '/read/', body: home, cls: 'home', jsonld }));
 cases.forEach((c, i) => write(`work/${c.id}/index.html`, page({ title: `${c.title} | ${SITE.name}`, description: c.outcome, path: caseUrl(c.id), body: casePage(c, i) })));
 write('404.html', page({ title: `Page not found | ${SITE.name}`, description: 'This page does not exist.', path: '/404.html', body: '<main id="main" class="case"><section class="sea case-head"><h1>This page does not exist.</h1><p><a class="btn" href="/">Go to the home page</a></p></section></main>' }));
-write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', ...cases.map((c) => caseUrl(c.id))].map((u) => `<url><loc>${SITE.url}${u}</loc></url>`).join('')}</urlset>`);
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', '/read/', ...cases.map((c) => caseUrl(c.id))].map((u) => `<url><loc>${SITE.url}${u}</loc></url>`).join('')}</urlset>`);
 write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE.url}/sitemap.xml\n`);
 fs.cpSync('src', OUT, { recursive: true });
 fs.cpSync('assets', `${OUT}/assets`, { recursive: true });
 fs.copyFileSync('favicon.svg', `${OUT}/favicon.svg`);
-fs.writeFileSync(`${OUT}/main.js`, fs.readFileSync(`${OUT}/main.js`, 'utf8').replace("'./stack.js'", `'./stack.js?v=${version}'`));
-console.log(`Built ${cases.length + 2} pages, ${others.length} extra repositories listed.`);
+for (const f of ['main.js', 'journey.js']) fs.writeFileSync(`${OUT}/${f}`, fs.readFileSync(`${OUT}/${f}`, 'utf8').replace(/from '(\.\/[a-z]+\.js)'/g, `from '$1?v=${version}'`));
+console.log(`Built ${cases.length + 3} pages, ${others.length} extra repositories listed.`);
