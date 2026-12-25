@@ -4,7 +4,10 @@ Live site: **https://amilawjsr.github.io/**
 
 A static site with no dependencies. One script turns the content files into HTML, and GitHub Pages serves the result.
 
-The home page is a journey through nine particle worlds, moved by the music. The same work in words is at `/read/`.
+The site is a journey through particles, moved by music. Nine worlds, and inside them one artwork for every piece of work. A small figure stands in each of them, holding a thread of light. Everything begins in that figure's hand.
+
+- `/` begins in the dark. `/work/<id>/` begins at one artwork, with its words a touch away.
+- `/read/` holds the same work in words, for people in a hurry and browsers without WebGL.
 
 ## Run it
 
@@ -20,20 +23,22 @@ npx serve dist
 
 | To change | Edit |
 |---|---|
-| The nine worlds: words, colours and which work each one holds | `content/journey.js` |
-| The shape of each world | `src/worlds.js` |
-| How particles move, travel and answer the music | `src/journey.js` |
-| Headline, layers, career, education, principles, contact | `content/site.js` |
-| Architecture work, one page each, with its diagram | `content/work.js` |
+| Worlds, their words and what is inside each one | `content/journey.js` |
+| Architecture work, with its flow | `content/work.js` |
 | GitHub projects | `content/projects.js` |
-| Colours (three gemstone themes), type and layout | `src/styles.css` |
-| The 3D architecture model | `src/stack.js` |
-| Background music | `assets/audio/` and `music` in `content/site.js` |
-| Energy of the music (make it again if you change the track) | `assets/audio/aethelgard.json` |
-| Portrait | `assets/profile.webp`, `assets/profile.jpg` and `assets/portrait-points.webp` for the particles |
+| Career, education, contact | `content/site.js` |
+| Shape of the nine worlds | `src/worlds.js` |
+| Shape of each artwork | `src/sculptures.js` |
+| The figure, the thread and the shaping tools | `src/clay.js` |
+| How particles move, travel and answer the music | `src/engine.js` |
+| Clicks, keys and swipes | `src/journey.js` |
+| Background music, and its measured energy | `assets/audio/` |
+| Portrait | `assets/profile.jpg`, and `assets/portrait-points.webp` for the particles |
+
+A new piece of work needs an entry in `content/journey.js` and a shape in `src/sculptures.js`. The build stops if either is missing.
 
 Push to `main` and GitHub Actions builds and deploys the site.
 
-New public repositories appear under "More source code" on their own. A job refreshes `github-repos.json` every six hours and then deploys. To give a project a larger place, add it to `content/projects.js` with a screenshot in `assets/projects/`.
+New public repositories appear on `/read/` on their own. A job refreshes `github-repos.json` every six hours and then deploys. To give a project an artwork, add it to `content/projects.js` as well.
 
 The typeface is [Mona Sans](https://github.com/github/mona-sans), under the SIL Open Font License.

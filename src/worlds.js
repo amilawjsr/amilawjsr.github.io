@@ -1,29 +1,6 @@
 /* Where every particle rests in each world. A world is [x, y, z, kind] and [r, g, b, size] per particle.
-   The shader in journey.js gives each world its own way of moving. */
-const TAU = Math.PI * 2;
-let seed = 9;
-const R = () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
-const G = () => Math.sqrt(-2 * Math.log(R() + 1e-9)) * Math.cos(TAU * R());
-const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
-const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-const ramp = (list, t) => { const c = list, k = Math.min(0.9999, Math.max(0, t)) * (c.length - 1), i = Math.floor(k); return mix(c[i], c[i + 1], k - i); };
-const pal = (...h) => h.map(hex);
-
-function fill(n, fn, dust = 0.07) {
-  const p = new Float32Array(n * 4), c = new Uint8Array(n * 4);
-  for (let i = 0; i < n; i++) {
-    let o;
-    if (R() < dust) { // distant stars, kind 9
-      const a = R() * TAU, h = G() * 4, d = 5 + R() * 9;
-      const w = 0.25 + R() * R() * 0.75; o = [Math.cos(a) * d, h, -Math.abs(Math.sin(a) * d) - 1, 9, 0.7 * w, 0.8 * w, w, 0.15 + R() * 0.35];
-    } else o = fn(i, n);
-    p.set(o.slice(0, 4), i * 4);
-    for (let k = 0; k < 4; k++) c[i * 4 + k] = Math.max(0, Math.min(255, o[4 + k] * 255));
-  }
-  return { p, c };
-}
-const out = (x, y, z, kind, col, b, size) => [x, y, z, kind, col[0] * b, col[1] * b, col[2] * b, size];
-
+   The shader in engine.js gives each of the nine worlds its own way of moving. */
+import { TAU, R, G, hex, mix, ramp, pal, fill, out } from './clay.js';
 /* A spiral galaxy */
 function origin(n) {
   const P = pal('#fff1d8', '#ffc3a0', '#e07ab8', '#7c7cff', '#3f7dff', '#59d0ff');
@@ -150,4 +127,15 @@ function dawn(n) {
     return out(C[0] + Math.sin(x) * Math.cos(a) * B, C[1] + Math.cos(x) * Math.cos(a) * B, C[2] + Math.sin(a) * B, 1, ramp(P, 0.12 + lit), 0.2 + lit * 0.8, R() * 0.3);
   }, 0.12);
 }
-export const WORLDS = [origin, signal, season, mind, together, weight, bloom, human, dawn];
+/* cam: turn, tilt, distance, lift, sway. far: how much the camera steps back on a tall screen. */
+export const WORLDS = {
+  origin: { make: origin, sky: ['#04061a', '#2440c4', '#c05a9e'], cam: [0.3, 0.72, 6.6, 0.12, 0.2], fig: { x: -1.75, y: -1.32, to: [-0.3, 0, 0] } },
+  signal: { make: signal, sky: ['#010812', '#0b4f8c', '#46c8e6'], cam: [0, 0.07, 6, 0, 0.1], far: 0.12, fig: { x: -1.25, y: -1.02, z: 0.4, s: 0.46, to: [0.55, 1, -3] } },
+  season: { make: season, sky: ['#120604', '#8f3010', '#f0a040'], cam: [0.4, 0.05, 6.6, 0.16, 0.35], fig: { x: 1.35, y: -1.72, d: -1, to: [0.3, 0.7, 0] } },
+  mind: { make: mind, sky: ['#010e0d', '#08705c', '#6ff0c4'], cam: [1.05, 0.12, 5.9, 0.2, 0.4], fig: { x: -1.6, y: -1.45, to: [-0.4, -0.2, 0] } },
+  together: { make: together, sky: ['#010c14', '#127a56', '#4a9cff'], cam: [0, 0.1, 6.6, 0.16, 0.25], fig: { x: -1.5, y: -1.55, to: [0, 0.3, 0] } },
+  weight: { make: weight, sky: ['#020102', '#4a1606', '#ff9a40'], cam: [0, 0.17, 6, 0.2, 0.06], fig: { x: -1.7, y: -1.5, to: [-0.75, -0.55, 0] } },
+  bloom: { make: bloom, sky: ['#0d0418', '#7a2a90', '#ff86a8'], cam: [0.2, 0.78, 6.2, 0.2, 0.3], fig: { x: 1.75, y: -1.5, d: -1, to: [0.3, 0.1, 0] } },
+  human: { make: human, sky: ['#05070d', '#26385c', '#d79a68'], cam: [0, 0, 7.1, 0.12, 0.24], far: 0.62, fig: { x: 1.7, y: -1.75, d: -1, to: [0.75, 0.35, 0.5] } },
+  dawn: { make: dawn, sky: ['#050a1e', '#3450b4', '#ffb27a'], cam: [0, 0, 6, 0, 0.02], far: 0.12, fig: { x: -0.42, y: -0.27, z: -1.5, s: 0.42, still: true } },
+};

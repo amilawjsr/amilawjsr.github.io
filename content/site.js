@@ -6,7 +6,7 @@ export const SITE = {
     'Amila Wijesooriya is an AI Architect at Sysco LABS Sri Lanka, working on agentic systems, enterprise context platforms, AI governance and enterprise architecture.',
   headline: 'I design how organizations put AI to work.',
   intro:
-    'AI Architect in Platform Engineering at Sysco LABS Sri Lanka. Ten years across carrier networks, cloud platforms and agentic AI.',
+    'Ten years of listening to networks, clouds and now machines that reason. In Colombo, at Sysco LABS Sri Lanka.',
   email: 'amila.wijesooriya@outlook.com',
   linkedin: 'https://www.linkedin.com/in/amilawijesooriya/',
   github: 'https://github.com/amilawjsr',
