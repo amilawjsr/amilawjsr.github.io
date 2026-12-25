@@ -10,6 +10,7 @@ export const SITE = {
   email: 'amila.wijesooriya@outlook.com',
   linkedin: 'https://www.linkedin.com/in/amilawijesooriya/',
   github: 'https://github.com/amilawjsr',
+  music: { file: '/assets/audio/aethelgard.mp3', title: 'Aethelgard: Dawn of Humanity' },
 };
 
 /* The five layers of the 3D model, top to bottom. `work` lists case ids from work.js. */

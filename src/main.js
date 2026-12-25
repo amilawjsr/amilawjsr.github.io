@@ -31,3 +31,41 @@ if (stage && !startStack(stage, document.getElementById('stack'), stage.querySel
 /* Diagrams only animate while they are on screen */
 const watch = new IntersectionObserver((list) => list.forEach((e) => e.target.classList.toggle('on', e.isIntersecting)));
 document.querySelectorAll('.flow').forEach((f) => watch.observe(f));
+
+/* Background music: off until asked for, then remembered. Nothing downloads before the first play. */
+const sound = document.getElementById('sound'), track = new Audio();
+const recall = (store, key) => { try { return store.getItem(key); } catch { return null; } };
+const keep = (store, key, value) => { try { store.setItem(key, value); } catch { /* private mode */ } };
+let wanted = recall(localStorage, 'music') === 'on', begun = false;
+track.preload = 'none'; track.loop = true; track.volume = 0.55; track.src = sound.dataset.src;
+const show = () => {
+  const on = !track.paused;
+  sound.setAttribute('aria-pressed', on);
+  sound.setAttribute('aria-label', `Background music: ${sound.dataset.title}`);
+  sound.title = `${on ? 'Pause' : 'Play'} music: ${sound.dataset.title}`;
+};
+function play() {
+  if (!begun) { // carry on from where the previous page stopped
+    begun = true;
+    const at = Number(recall(sessionStorage, 'music-at')) || 0;
+    if (at) track.addEventListener('loadedmetadata', () => { track.currentTime = at; }, { once: true });
+  }
+  return track.play();
+}
+const GESTURES = ['click', 'keydown'];
+const resume = (e) => { if (sound.contains(e.target)) return; disarm(); if (wanted) play().catch(arm); };
+const arm = () => GESTURES.forEach((g) => addEventListener(g, resume));
+const disarm = () => GESTURES.forEach((g) => removeEventListener(g, resume));
+sound.addEventListener('click', () => {
+  disarm();
+  wanted = track.paused;
+  keep(localStorage, 'music', wanted ? 'on' : 'off');
+  if (wanted) play().catch(show); else track.pause();
+});
+['play', 'pause', 'error'].forEach((n) => track.addEventListener(n, show));
+addEventListener('pagehide', () => { if (begun) keep(sessionStorage, 'music-at', track.currentTime); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) track.pause(); else if (wanted) play().catch(arm);
+});
+show(); sound.hidden = false;
+if (wanted) play().catch(arm); // browsers may insist on a tap first

@@ -73,7 +73,8 @@ ${jsonld}
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav">
   <a class="brand" href="/">${mark}<span>${SITE.name}</span></a>
-  <nav aria-label="Main"><a href="/#work">Work</a><a href="/#projects">Projects</a><a href="/#path">Path</a><a href="/#contact">Contact</a></nav>
+  <nav aria-label="Main"><a href="/#work">Work</a><a href="/#projects">Projects</a><a class="extra" href="/#path">Path</a><a href="/#contact">Contact</a></nav>
+  <button class="sound" id="sound" type="button" hidden data-src="${SITE.music.file}" data-title="${esc(SITE.music.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6.2" cy="18" r="2.8"/><circle cx="17.2" cy="16" r="2.8"/></svg><i></i><i></i><i></i><i></i></button>
   <button class="gem" id="gem" type="button" aria-label="Change colour theme" title="Change colour theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l5 6-10 11L2 10Z"/><path d="M2 10h20M7 4l5 6 5-6M12 10v11"/></svg></button>
 </header>
 ${body}

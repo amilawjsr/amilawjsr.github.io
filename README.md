@@ -23,6 +23,7 @@ npx serve dist
 | GitHub projects | `content/projects.js` |
 | Colours (three gemstone themes), type and layout | `src/styles.css` |
 | The 3D architecture model | `src/stack.js` |
+| Background music | `assets/audio/` and `music` in `content/site.js` |
 | Portrait | `assets/profile.webp` and `assets/profile.jpg` |
 
 Push to `main` and GitHub Actions builds and deploys the site.
