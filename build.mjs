@@ -237,5 +237,7 @@ write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE.url}/sitemap.xml\n
 fs.cpSync('src', OUT, { recursive: true });
 fs.cpSync('assets', `${OUT}/assets`, { recursive: true });
 fs.copyFileSync('favicon.svg', `${OUT}/favicon.svg`);
+// Firebase sign-in helper for the Autonomous Networks Atlas, see auth-helper/README.md.
+for (const d of ['auth', 'firebase']) fs.cpSync(`auth-helper/${d}`, `${OUT}/__/${d}`, { recursive: true });
 for (const f of ['main.js', 'journey.js']) fs.writeFileSync(`${OUT}/${f}`, fs.readFileSync(`${OUT}/${f}`, 'utf8').replace(/from '(\.\/[a-z]+\.js)'/g, `from '$1?v=${version}'`));
 console.log(`Built ${cases.length + 3} pages, ${others.length} extra repositories listed.`);
