@@ -20,7 +20,7 @@ jobs:
           curl -fsSL \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-            "https://api.github.com/users/amilawjsr/repos?sort=pushed&per_page=30" \
+            "https://api.github.com/users/amilawjsr/repos?sort=pushed&per_page=100" \
             | python3 -c "
           import json, sys
           repos = json.load(sys.stdin)

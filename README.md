@@ -1,10 +1,32 @@
-# Amila Wijesooriya — Personal Portfolio
+# Amila Wijesooriya, portfolio
 
 Live site: **https://amilawjsr.github.io/**
 
-Built in minimal flat architectural design (`#1F3864` Navy + `#0F8B8D` Teal, `Source Serif 4` + `Inter`), with zero build dependencies and automatic GitHub Pages deployment on every push to `main`.
+A static site with no dependencies. One script turns the content files into HTML, and GitHub Pages serves the result.
 
-## Updating Your Profile Photo or Resume
+## Run it
 
-- **LinkedIn Profile Photo**: Save your LinkedIn headshot as `assets/profile.jpg` and push to `main` (falls back automatically to your GitHub avatar if not present).
-- **Content Updates**: Edit `data.js` and push to `main` — GitHub Actions redeploys `https://amilawjsr.github.io/` automatically in ~20 seconds.
+```bash
+node build.mjs
+```
+
+```bash
+npx serve dist
+```
+
+## Change it
+
+| To change | Edit |
+|---|---|
+| Headline, layers, career, education, principles, contact | `content/site.js` |
+| Architecture work, one page each, with its diagram | `content/work.js` |
+| GitHub projects | `content/projects.js` |
+| Colours (three gemstone themes), type and layout | `src/styles.css` |
+| The 3D architecture model | `src/stack.js` |
+| Portrait | `assets/profile.webp` and `assets/profile.jpg` |
+
+Push to `main` and GitHub Actions builds and deploys the site.
+
+New public repositories appear under "More source code" on their own. A job refreshes `github-repos.json` every six hours and then deploys. To give a project a larger place, add it to `content/projects.js` with a screenshot in `assets/projects/`.
+
+The typeface is [Mona Sans](https://github.com/github/mona-sans), under the SIL Open Font License.
