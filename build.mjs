@@ -3,6 +3,9 @@ import fs from 'node:fs';
 import { SITE, CAREER, RESEARCH, CREDENTIALS } from './content/site.js';
 import { WORK } from './content/work.js';
 import { JOURNEY } from './content/journey.js';
+import { SIGN, HOW, CAN, TIME } from './content/signs.js';
+import { SCULPTURES } from './src/sculptures.js';
+import { place } from './src/glyphs.js';
 import { CONTEXT_LAYER, APPS, LEARNING, SOURCE_NOTES } from './content/projects.js';
 
 const OUT = 'dist';
@@ -14,28 +17,6 @@ const caseUrl = (id) => { if (!byId[id]) throw new Error(`Unknown case: ${id}`);
 const repoUrl = (name) => `${SITE.github}/${name}`;
 const version = Date.now().toString(36);
 
-/* ---------- Flow diagrams ---------- */
-function wrap(text, max) {
-  const lines = [''];
-  for (const w of text.split(' ')) {
-    const last = lines.at(-1);
-    if (last && (last + ' ' + w).length > max) lines.push(w); else lines[lines.length - 1] = last ? `${last} ${w}` : w;
-  }
-  return lines;
-}
-/* A flow drawn as stars joined by dotted light */
-function flow(stages) {
-  const W = 360, step = 104, H = stages.length * step - 24;
-  const pos = stages.map((s, i) => s.map((label, j) => ({ label, x: (W * (j + 0.5)) / s.length, y: 16 + i * step, w: W / s.length })));
-  let lines = '', k = 0;
-  for (let i = 0; i < pos.length - 1; i++) for (const a of pos[i]) for (const b of pos[i + 1]) {
-    const y1 = a.y + 14 + wrap(a.label, Math.floor(a.w / 8)).length * 18, y2 = b.y - 13, m = (y1 + y2) / 2, d = `M${a.x} ${y1}C${a.x} ${m} ${b.x} ${m} ${b.x} ${y2}`;
-    lines += `<path class="g" d="${d}"/><path class="p" pathLength="100" style="--d:${(i * 0.5 + (k++ % 3) * 0.12).toFixed(2)}s" d="${d}"/>`;
-  }
-  const stars = pos.flatMap((row, i) => row.map((b) => `<circle class="halo" style="--d:${(i * 0.5).toFixed(2)}s" cx="${b.x}" cy="${b.y}" r="11"/><circle class="core" cx="${b.x}" cy="${b.y}" r="3.5"/><text>${wrap(b.label, Math.floor(b.w / 8)).map((l, n) => `<tspan x="${b.x}" y="${b.y + 26 + n * 18}">${esc(l)}</tspan>`).join('')}</text>`)).join('');
-  return `<figure class="flow" role="img" aria-label="Flow: ${esc(stages.map((s) => s.join(' and ')).join(', then '))}"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${lines}${stars}</svg></figure>`;
-}
-
 /* ---------- Page shell ---------- */
 const sound = `<button class="sound" id="sound" type="button" hidden data-src="${SITE.music.file}" data-title="${esc(SITE.music.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6.2" cy="18" r="2.8"/><circle cx="17.2" cy="16" r="2.8"/></svg><i></i><i></i><i></i><i></i></button>`;
 /* A small figure, holding up a star */
@@ -46,22 +27,44 @@ const PROJECTS = Object.fromEntries([...APPS, ...LEARNING.items, CONTEXT_LAYER].
 const PLACES = JOURNEY.map((w) => ({
   ...w, links: w.contact ? [['Email', `mailto:${SITE.email}`], ['LinkedIn', SITE.linkedin], ['GitHub', SITE.github]] : undefined,
   inside: w.inside?.map(([id, word]) => {
-    if (byId[id]) return { id, word, line: byId[id].title, page: caseUrl(id), sheet: 1 };
+    if (byId[id]) return { id, word, line: byId[id].title, page: caseUrl(id) };
     if (PROJECTS[id]) return { id, word, line: PROJECTS[id].title, live: PROJECTS[id].live, source: repoUrl(id) };
-    if (id === 'road') return { id, word, line: 'Three places, one direction', sheet: 1 };
+    if (id === 'road') return { id, word, line: 'Three places, one direction', more: ['Walk through time', 'time'] };
     throw new Error(`Nothing is called ${id}`);
   }),
 }));
-{ // every piece of work must have a place in the journey
-  const seen = PLACES.flatMap((w) => w.inside ?? []).map((a) => a.id), missing = [...cases.map((c) => c.id), ...Object.keys(PROJECTS)].filter((id) => !seen.includes(id));
-  if (missing.length) throw new Error(`Not in the journey: ${missing}`);
-  const { SCULPTURES } = await import(`data:text/javascript,${encodeURIComponent(fs.readFileSync('src/clay.js', 'utf8') + fs.readFileSync('src/sculptures.js', 'utf8').replace(/^import .*$/m, ''))}`);
-  const bare = seen.filter((id) => !SCULPTURES[id]);
-  if (bare.length) throw new Error(`No sculpture for: ${bare}`);
+
+/* Every place as one flat list: what is above it, inside it, beside it and after it. Pictures of signs carry their graph */
+const shade = (c, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')}`;
+const signs = (ids) => ids.map((id) => { if (!SIGN[id]) throw new Error(`No sign for ${id}`); return { g: SIGN[id][0], word: SIGN[id][1], to: id, c: SCULPTURES[id].colours[2] }; });
+const around = (v, ids) => ({ kind: 'cap', colours: [shade(v.c, 0.16), shade(v.c, 0.5), v.c, '#ffffff'], nodes: [{ g: v.g, word: '' }, ...signs(ids)] });
+const how = (id) => ({ kind: 'flow', colours: SCULPTURES[id].colours, nodes: HOW[id].split(' > ').flatMap((stage, s) => stage.split(' + ').map((x) => { const [g, word] = x.split(':'); return { g, word, s }; })) });
+const row1 = (list, o) => list.map((p, i) => ({ ...p, ...o, next: list[i + 1]?.id ?? o.last, prev: list[i - 1]?.id ?? o.up, beside: list.map((q) => q.id) }));
+const MAP = [
+  ...PLACES.flatMap((w, i) => {
+    const at = (k) => PLACES[(k + PLACES.length) % PLACES.length].id, all = w.inside ?? [];
+    return [{ id: w.id, word: w.word, line: w.line, links: w.links, next: at(i + 1), prev: at(i - 1), down: all[0]?.id, more: all.length ? ['Go closer', all[0].id] : undefined, beside: PLACES.map((p) => p.id) },
+      ...row1(all, { up: w.id, last: at(i + 1), deep: 1 }).flatMap((a) => HOW[a.id] ? [{ ...a, down: `how-${a.id}`, more: ['See inside', `how-${a.id}`] }, { id: `how-${a.id}`, word: a.word, line: a.line, up: a.id, prev: a.id, next: a.next, graph: how(a.id) }] : [a])];
+  }),
+  { id: 'within', word: 'Everything is connected', line: '', next: 'time', prev: 'origin', self: 1, down: 'time', more: ['Walk through time', 'time'],
+    graph: { kind: 'self', colours: ['#0a0f2e', '#4350a8', '#ffcf94', '#fff1dc'], nodes: CAN.map((v) => ({ g: v.g, c: v.c, word: v.word, to: `can-${v.id}`, n: Math.min(5, v.of.length) })) } },
+  ...row1(CAN.map((v) => ({ id: `can-${v.id}`, word: v.word, line: '', graph: around(v, v.of) })), { up: 'within', last: 'within', self: 1, deep: 1 }),
+  { id: 'time', word: 'One thread became many', line: '', up: 'within', prev: 'within', next: TIME[0].id, down: TIME[0].id, self: 1, graph: { kind: 'time', colours: ['#0a1238', '#3f58b8', '#ffcf94', '#ffffff'], nodes: TIME.map((v) => ({ g: v.g, c: v.c, word: v.word, to: v.id })) } },
+  ...row1(TIME, { up: 'time', last: 'within', self: 1, deep: 1 }).flatMap(({ g, c, grew, ...v }) => grew ? [{ ...v, down: `grew-${v.id}`, more: ['See what grew', `grew-${v.id}`] }, { id: `grew-${v.id}`, word: v.word, line: v.line, up: v.id, prev: v.id, next: v.next, self: 1, graph: around({ g, c }, grew) }] : [v]),
+];
+{ // every piece of work must have a place, a sculpture, a sign, an ability and, if it has a flow, a picture of the same shape
+  const ids = MAP.map((p) => p.id), fail = (why, list) => { if (list.length) throw new Error(`${why}: ${list}`); }, work = [...cases.map((c) => c.id), ...Object.keys(PROJECTS)];
+  fail('Not in the journey', work.filter((id) => !ids.includes(id)));
+  fail('Two places share a name', ids.filter((id, i) => ids.indexOf(id) !== i));
+  fail('No sculpture', [...PLACES.flatMap((w) => w.inside ?? []), ...TIME].map((a) => a.id).filter((id) => !SCULPTURES[id]));
+  fail('No ability uses', work.filter((id) => !CAN.some((v) => v.of.includes(id))));
+  fail('Not in any year', cases.map((c) => c.id).filter((id) => !TIME.some((v) => v.grew?.includes(id))));
+  fail('Leads nowhere', MAP.flatMap((p) => [p.next, p.prev, p.up, p.down, p.more?.[1], ...(p.graph?.nodes.map((v) => v.to) ?? [])]).filter((id) => id && !ids.includes(id)));
+  const form = (list) => list.map((s) => s.length).join();
+  fail('Picture and flow differ', [...cases, { ...CONTEXT_LAYER, id: CONTEXT_LAYER.repo }].filter((c) => form(c.flow) !== form(HOW[c.id].split(' > ').map((s) => s.split(' + ')))).map((c) => c.id));
+  for (const p of MAP) if (p.graph) for (const a of [0.5, 1.6]) place(p.graph, p.graph.colours, a); // throws when a drawing is missing
 }
-const career = `<ol>${CAREER.map((c) => `<li><small>${esc(c.period)}</small><strong>${esc(c.org)}</strong><span>${esc(c.role)}</span></li>`).join('')}</ol>`;
-const words = (c) => `<article class="words"><h2>${esc(c.title)}</h2><p class="lead">${esc(c.outcome)}</p><p class="meta">${esc(c.role)}, ${esc(c.period)}. ${esc(c.status)}.</p>${flow(c.flow)}
-<details><summary>The problem</summary><p>${esc(c.problem)}</p></details><details><summary>The approach</summary><p>${esc(c.approach)}</p></details><details><summary>The architecture</summary><p>${esc(c.architecture)}</p></details></article>`;
+const words = (c) => `<article class="words"><h2>${esc(c.title)}</h2><p class="lead">${esc(c.outcome)}</p><p class="meta">${esc(c.role)}, ${esc(c.period)}. ${esc(c.status)}.</p><p>${esc(c.problem)}</p><p>${esc(c.approach)}</p><p>${esc(c.architecture)}</p></article>`;
 
 /* ---------- Page shell ---------- */
 const jsonld = `<script type="application/ld+json">${JSON.stringify({
@@ -92,16 +95,17 @@ ${path === '/' || path === '/read/' ? jsonld : ''}
 /* ---------- The journey, which can begin at any piece of work ---------- */
 const journey = ({ title, description, path, start }) => `${head({ title, description, path, script: 'journey.js' })}
 <body class="journey">
-<header class="bar"><a class="name" href="/" aria-label="Back to the beginning">${mark}</a><a class="quiet" href="/read/">In words</a>${sound}</header>
+<a class="skip" href="${start ? '#words' : '/read/'}">In words</a>
+<header class="bar"><a class="name" href="/" aria-label="Back to the beginning">${mark}</a><button id="orb" type="button" aria-label="Everything, connected" title="Everything, connected"><svg viewBox="-50 -50 100 100" aria-hidden="true">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<g style="--i:${i}"><ellipse rx="${40 - (i % 3) * 5}" ry="${9 + (i % 4) * 5}" transform="rotate(${i * 26})"/></g>`).join('')}<circle r="8"/></svg></button>${sound}</header>
 <main>
 <canvas id="space" role="img" aria-label="Particles that form a new picture for every idea and move with the music. Click to travel, hold to bend space."></canvas>
+<div id="nodes"></div>
 <div id="text" aria-live="polite"><h1 id="word"></h1><p id="line"></p><div id="acts"></div></div>
 </main>
 <nav id="stars" aria-label="Places"></nav>
-<dialog id="sheet" aria-label="In words"><button id="close" type="button">Close</button><div id="sheet-body">${start ? words(start) : ''}</div></dialog>
-<template id="for-road"><article class="words"><h2>Road</h2>${career}</article></template>
-<script type="application/json" id="scenes">${JSON.stringify(PLACES.map(({ contact, ...w }) => w)).replace(/</g, '\\u003c')}</script>
-<noscript><style>#sheet{display:block;position:static;width:auto;height:auto;margin:80px auto 0;transform:none;opacity:1}#close{display:none}.journey{position:static;overflow:visible}</style><p style="padding:24px">${esc(SITE.description)} <a href="/read/" style="text-decoration:underline">Read about the work</a></p></noscript>
+${start ? `<div id="words" tabindex="-1">${words(start)}</div>` : ''}
+<script type="application/json" id="scenes">${JSON.stringify(MAP).replace(/</g, '\\u003c')}</script>
+<noscript><style>.journey{position:static!important;overflow:visible!important}.bar,#stars,#nodes,#text,#space{display:none!important}#words{position:static!important;width:auto!important;height:auto!important;clip-path:none!important}</style><p style="padding:24px">${esc(SITE.description)} <a href="/read/" style="text-decoration:underline">Read about the work</a></p></noscript>
 </body>
 </html>`;
 

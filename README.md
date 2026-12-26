@@ -6,7 +6,8 @@ A static site with no dependencies. One script turns the content files into HTML
 
 The site is a journey through particles, moved by music. Nine worlds, and inside them one artwork for every piece of work. A small figure stands in each of them, holding a thread of light. Everything begins in that figure's hand.
 
-- `/` begins in the dark. `/work/<id>/` begins at one artwork, with its words a touch away.
+- `/` begins in the dark. `/work/<id>/` begins at one artwork. "See inside" shows how it works, in signs and light.
+- The glowing heart at the top opens `/#within`: every ability, joined to the work made with it. `/#time` is the same life as a journey through time.
 - `/read/` holds the same work in words, for people in a hurry and browsers without WebGL.
 
 ## Run it
@@ -27,6 +28,8 @@ npx serve dist
 | Architecture work, with its flow | `content/work.js` |
 | GitHub projects | `content/projects.js` |
 | Career, education, contact | `content/site.js` |
+| Signs, picture diagrams, abilities and years | `content/signs.js` |
+| Drawing of each sign, and the threads between them | `src/glyphs.js` |
 | Shape of the nine worlds | `src/worlds.js` |
 | Shape of each artwork | `src/sculptures.js` |
 | The figure, the thread and the shaping tools | `src/clay.js` |
@@ -35,7 +38,7 @@ npx serve dist
 | Background music, and its measured energy | `assets/audio/` |
 | Portrait | `assets/profile.jpg`, and `assets/portrait-points.webp` for the particles |
 
-A new piece of work needs an entry in `content/journey.js` and a shape in `src/sculptures.js`. The build stops if either is missing.
+A new piece of work needs an entry in `content/journey.js`, a shape in `src/sculptures.js`, and a sign and an ability in `content/signs.js`. The build stops if any is missing.
 
 Push to `main` and GitHub Actions builds and deploys the site.
 

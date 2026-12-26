@@ -2,16 +2,17 @@
    Touch bends it, music moves it, and a pointer leaves light behind. */
 import { WORLDS } from './worlds.js';
 import { SCULPTURES } from './sculptures.js';
+import { place } from './glyphs.js';
 import { stamp, seedOf, hex, mix } from './clay.js';
 
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const PLACES = { ...WORLDS, ...SCULPTURES }, MOTION = Object.keys(WORLDS);
+const FIXED = { ...WORLDS, ...SCULPTURES }, MOTION = Object.keys(WORLDS);
 const skyOf = (w) => { const s = w.sky.map(hex); return w.art ? [mix([0, 0, 0.012], s[0], 0.2), mix(s[0], s[1], 0.5), s[2]] : s; };
 
 /* ---------- Shaders ---------- */
 const PARTICLES = `
 precision highp float;
-attribute vec4 p0,p1,c0,c1,r; uniform float t,go,px,gain,aspect,hold,force,calm; uniform vec3 beat; uniform vec2 mouse,from; uniform vec4 cam; uniform int A,B;
+attribute vec4 p0,p1,c0,c1,r; uniform float t,go,px,gain,aspect,hold,force,calm; uniform vec3 beat; uniform vec2 mouse,from; uniform vec4 cam,lit[3]; uniform int A,B;
 varying vec3 col; varying float soft;
 vec3 path(float u,float f){ return vec3(2.5*sin(u*1.7+f*2.1),1.15*sin(u*2.3+f*1.3)+.25,1.5*cos(u*1.3+f*.9)); }
 vec3 flow(vec3 p,float w){ return vec3(sin(p.y*1.7+w)+cos(p.z*1.3-w*.7),sin(p.z*1.9+w*.8)+cos(p.x*1.5+w),sin(p.x*1.6-w)+cos(p.y*1.4+w*.6)); }
@@ -59,10 +60,11 @@ void main(){
   vec3 q=mix(qa,qb,e);
   q+=flow(q*.55+r.xyz*.6,t*.3)*mid*(.55+r.z*.7); q.z+=mid*r.y*r.y*7.; q.xy*=1.+mid*.35;
   float z=cam.z-q.z; vec2 s=q.xy*2.35/max(z,.05); s.y+=cam.w;
+  float warm=0.; for(int i=0;i<3;i++){ vec2 l=s-lit[i].xy; warm+=lit[i].w*exp(-dot(l,l)/(lit[i].z*lit[i].z)); }
   vec2 m=(mouse-s); float g=dot(m,m); s+=vec2(-m.y,m.x)*exp(-g*9.)*force*.35-m*exp(-g*14.)*force*.22;
   s+=m*hold*(1.-exp(-1.2/(g*3.+.3)))*(.75+.25*r.x); float near=exp(-g*3.)*hold;
   gl_Position=vec4(s.x/aspect,s.y,0.,1.);
-  float w=mix(c0.a,c1.a,e),size=mix(1.5,5.6,w*w*w)*(1.+beat.z*.3*w); soft=0.; col=mix(a,b,e)*(1.+mid*.35+near*.7);
+  float w=mix(c0.a,c1.a,e),size=mix(1.5,5.6,w*w*w)*(1.+beat.z*.3*w); soft=0.; col=mix(a,b,e)*(1.+mid*.35+near*.7+warm*1.5);
   if(r.w>.985&&held<.5&&!fb){ size=46.+r.x*70.; col*=.045; soft=1.; }
   gl_PointSize=min(size*px*6./max(z,.6),px*190.);
   col*=gain*smoothstep(.15,1.4,z)*clamp(1.5-z*.055,.3,1.); if(z<.1) gl_Position.z=9.;
@@ -87,7 +89,7 @@ const COPY = `precision mediump float; varying vec2 u; uniform sampler2D s; unif
 
 const TRAIL = 'attribute vec4 v; varying vec3 col; varying float soft; uniform vec3 ink; uniform float px,aspect; void main(){ gl_Position=vec4(v.x/aspect,v.y,0.,1.); gl_PointSize=(1.5+v.w*3.)*px*v.z+1.; col=ink*v.z*v.z; soft=0.; }';
 
-export function startSpace(canvas, { track, first, intro = false, quiet = 1 }) {
+export function startSpace(canvas, { track, first, intro = false, quiet = 1, graphs = {}, each }) {
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' });
   if (!gl) return null;
 
@@ -120,22 +122,30 @@ export function startSpace(canvas, { track, first, intro = false, quiet = 1 }) {
     for (const s of made.values()) { s.bp = buffer(s.p); s.bc = buffer(s.c); }
   }
 
+  /* Pictures made of signs are arranged for the shape of the screen */
+  let shaped = {}, shape = 0;
+  const PLACE = (id) => FIXED[id] ?? (graphs[id] ? (shaped[id] ??= place(graphs[id], graphs[id].colours, innerWidth / innerHeight)) : FIXED[first]);
+  async function reshape() {
+    const a = innerWidth / innerHeight; if (Math.abs(a / shape - 1) < 0.06) return; shape = a; shaped = {};
+    for (const [k, s] of [...made]) if (graphs[k]) { if (k === at || k === from) { const w = await PLACE(k).make(N); stamp(w, PLACE(k).fig, hex(PLACE(k).sky[2])); gl.deleteBuffer(s.bp); gl.deleteBuffer(s.bc); keep(k, w); } else { gl.deleteBuffer(s.bp); gl.deleteBuffer(s.bc); made.delete(k); } }
+  }
+
   /* Places are made when needed, and the oldest are let go */
   const made = new Map(), making = new Map();
   let from = first, at = first;
   const keep = (id, w) => {
-    const c = PLACES[id] ?? PLACES[first]; made.set(id, { ...w, bp: buffer(w.p), bc: buffer(w.c), id, m: MOTION.includes(id) ? MOTION.indexOf(id) : 9, sky: skyOf(c), cam: c.cam, far: c.far ?? 0.55 });
+    const c = PLACE(id); made.set(id, { ...w, bp: buffer(w.p), bc: buffer(w.c), id, m: MOTION.includes(id) ? MOTION.indexOf(id) : 9, sky: skyOf(c), cam: c.cam, far: c.far ?? 0.55 });
     for (const [k, s] of made) if (made.size > 7 && k !== from && k !== at && k !== id) { gl.deleteBuffer(s.bp); gl.deleteBuffer(s.bc); made.delete(k); }
   };
   function load(id) {
     if (made.has(id)) return Promise.resolve();
-    if (!making.has(id)) making.set(id, Promise.resolve(PLACES[id].make(N)).then((w) => { stamp(w, PLACES[id].fig, hex(PLACES[id].sky[2])); keep(id, w); }).finally(() => making.delete(id)));
+    if (!making.has(id)) making.set(id, Promise.resolve(PLACE(id).make(N)).then((w) => { stamp(w, PLACE(id).fig, hex(PLACE(id).sky[2])); keep(id, w); }).finally(() => making.delete(id)));
     return making.get(id);
   }
 
   let W, H, dpr, cap = Math.min(devicePixelRatio || 1, phone ? 2 : 1.75), nw, nh;
   function size() {
-    W = innerWidth; H = innerHeight; dpr = cap; canvas.width = W * dpr; canvas.height = H * dpr;
+    reshape(); W = innerWidth; H = innerHeight; dpr = cap; canvas.width = W * dpr; canvas.height = H * dpr;
     nw = Math.max(64, Math.round(W / 5)); nh = Math.max(64, Math.round(H / 5));
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, nw, nh, 0, gl.RGB, gl.UNSIGNED_BYTE, null);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -145,7 +155,7 @@ export function startSpace(canvas, { track, first, intro = false, quiet = 1 }) {
   let go = 1, span = 3.2, t = 0, last = 0, drawn = N, slow = 0, frames = 0, busy = false, lost = false, reveal = null, drift = [...first].reduce((a, c) => (a * 7 + c.charCodeAt(0)) % 23, first === 'origin' ? 9 : 0), driftFrom = drift;
   let mx = 0, my = 0, sx = 0, sy = 0, force = 0, hold = 0, holding = false, wait = false;
   const lerp = (a, b, k) => a + (b - a) * k, mixv = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
-  const sparks = [], light = new Float32Array(360 * 4);
+  const sparks = [], light = new Float32Array(360 * 4), lit = new Float32Array(12);
 
   function frame(ms) {
     requestAnimationFrame(frame);
@@ -158,6 +168,13 @@ export function startSpace(canvas, { track, first, intro = false, quiet = 1 }) {
     const X = made.get(from) ?? made.get(at), Y = made.get(at), k = go * go * (3 - 2 * go), aspect = W / H, mid = Math.sin(Math.PI * k), tall = Math.max(1, 1.12 / aspect);
     const view = ({ cam: c, far, m }) => [c[0] + Math.sin(t * 0.13) * c[4] + sx * 0.16, c[1] - sy * 0.07 + Math.sin(t * 0.1) * 0.03, c[2] * (m === 9 ? 1.09 : 1) * (1 + (tall - 1) * far), c[3] + (m === 9 ? 0.05 : 0) + (aspect < 1 ? 0.12 : 0)];
     const cam = mixv(view(X), view(Y), k);
+    // Where each sign is on the screen, and which of them are lit
+    lit.fill(0); const nodes = PLACE(at).nodes; let L = 0;
+    if (each) {
+      const [cy, sy, cx, sn] = [Math.cos(cam[0]), Math.sin(cam[0]), Math.cos(cam[1]), Math.sin(cam[1])];
+      const seen = nodes?.map((v) => { const x = cy * v.x + sy * v.z, z = cy * v.z - sy * v.x, y = cx * v.y - sn * z, d = 2.35 / (cam[2] - sn * v.y - cx * z); return { x: x * d, y: y * d + cam[3], r: v.r * d }; });
+      each(seen?.map((v) => ({ x: (v.x / aspect + 1) / 2 * W, y: (1 - v.y) / 2 * H, r: v.r / 2 * H })), go, t)?.forEach((i) => { const v = seen?.[i]; if (v && L < 3) lit.set([v.x, v.y, v.r * 1.7, 1], L++ * 4); });
+    }
   
     gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, nw, nh); gl.useProgram(F.p);
     for (let i = 1; i < 5; i++) gl.disableVertexAttribArray(i);
@@ -171,7 +188,7 @@ export function startSpace(canvas, { track, first, intro = false, quiet = 1 }) {
     [[X.bp, 4, gl.FLOAT, false], [Y.bp, 4, gl.FLOAT, false], [X.bc, 4, gl.UNSIGNED_BYTE, true], [Y.bc, 4, gl.UNSIGNED_BYTE, true], [rnd, 4, gl.FLOAT, false]].forEach(([b, n, y, z], i) => { gl.enableVertexAttribArray(i); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.vertexAttribPointer(i, n, y, z, 0, 0); });
     const px = (H / 900) * dpr * (aspect < 1 ? 0.82 : 1);
     for (const [n, v] of Object.entries({ t, go: k, px, aspect, hold, force: Math.min(1, force), calm: +calm.matches, gain: quiet * 0.98 * Math.pow(120000 / drawn, 0.42) * Math.min(1, 0.55 + t * 0.2) })) gl.uniform1f(P.u[n], v);
-    gl.uniform1i(P.u.A, X.m); gl.uniform1i(P.u.B, Y.m); gl.uniform3fv(P.u.beat, beat); gl.uniform2f(P.u.mouse, sx * aspect, -sy); gl.uniform4fv(P.u.cam, cam);
+    gl.uniform1i(P.u.A, X.m); gl.uniform1i(P.u.B, Y.m); gl.uniform3fv(P.u.beat, beat); gl.uniform2f(P.u.mouse, sx * aspect, -sy); gl.uniform4fv(P.u.cam, cam); gl.uniform4fv(P.u['lit[0]'], lit);
     gl.drawArrays(gl.POINTS, 0, drawn);
   
     // Light left behind by the visitor's hand
@@ -185,7 +202,7 @@ export function startSpace(canvas, { track, first, intro = false, quiet = 1 }) {
     if (busy || id === at || go < 0.7) return false;
     busy = true; await load(id).catch(() => {}); busy = false;
     if (!made.has(id)) return false;
-    from = at; at = id; go = 0; force = 1; span = PLACES[id].art || PLACES[from]?.art ? 2.9 : 3.4; driftFrom = drift; drift += steps * (PLACES[id].art ? 0.45 : 1); reveal = arrive;
+    from = at; at = id; go = 0; force = 1; span = PLACE(id).art ? 2.9 : 3.4; driftFrom = drift; drift += steps * (PLACE(id).art ? 0.45 : 1); reveal = arrive;
     return true;
   }
   function point(e) {
@@ -207,7 +224,7 @@ export function startSpace(canvas, { track, first, intro = false, quiet = 1 }) {
     async begin(arrive) {
       await load(first);
       if (intro && !calm.matches) {
-        const s = seedOf(N, PLACES[first].fig), w = made.get(first);
+        const s = seedOf(N, PLACE(first).fig), w = made.get(first);
         made.set('seed', { ...s, bp: buffer(s.p), bc: buffer(s.c), m: 9, sky: [[0, 0, 0.012], [0.01, 0.015, 0.05], [0.03, 0.03, 0.08]], cam: w.cam, far: w.far });
         from = 'seed'; go = 0; span = 6; reveal = arrive; setTimeout(() => { wait = false; }, 2400); wait = true;
       } else arrive?.();

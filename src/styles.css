@@ -26,6 +26,7 @@ p { text-wrap: pretty; } a { color: inherit; text-decoration: none; } ul, ol { l
 .journey #space { touch-action: none; cursor: crosshair; -webkit-touch-callout: none; }
 #text { position: fixed; z-index: 1; left: 0; right: 0; bottom: max(78px, calc(env(safe-area-inset-bottom) + 68px)); padding: 0 24px; text-align: center; pointer-events: none; }
 #word { font-size: clamp(2rem, 4.6vw, 4rem); font-weight: 250; font-stretch: 118%; line-height: 1.1; text-shadow: 0 0 40px rgb(0 0 0 / .6); }
+#word b { display: inline-block; font-weight: inherit; }
 #word span { display: inline-block; opacity: 0; }
 #line { margin: 10px auto 0; max-width: 34em; font-size: clamp(1rem, 1.3vw, 1.125rem); color: rgb(255 255 255 / .86); opacity: 0; text-shadow: 0 0 14px #000, 0 0 4px rgb(0 0 0 / .8); }
 #acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; min-height: 44px; margin-top: 14px; opacity: 0; visibility: hidden; }
@@ -48,25 +49,25 @@ p { text-wrap: pretty; } a { color: inherit; text-decoration: none; } ul, ol { l
 #stars button { width: 44px; height: 44px; padding: 11px; border: 0; background: none; color: #fff; cursor: pointer; }
 #stars svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
-/* The words, when asked for */
-#sheet { width: min(100%, 640px); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; overflow-y: auto; overscroll-behavior: contain; background: rgb(3 5 13 / .9); color: var(--ink); -webkit-user-select: text; user-select: text; }
-#sheet::backdrop { background: none; }
-body:has(#sheet[open]) :is(#text, #stars) { visibility: hidden; }
-#close { position: sticky; z-index: 2; top: max(8px, env(safe-area-inset-top)); display: block; margin: 8px 16px 0 auto; min-height: 44px; padding: 0 18px; border: 0; border-radius: 99px; background: var(--night); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-.words { padding: 12px clamp(20px, 6vw, 56px) 64px; }
-.words h2 { font-size: clamp(1.75rem, 4vw, 2.375rem); }
-.words .lead { font-size: 1.1875rem; margin: 20px 0 8px; }
-.words .meta { color: var(--mute); }
-.words .flow { margin: 40px 0; }
-.words details { border-top: 1px solid var(--line); } .words details:last-of-type { border-bottom: 1px solid var(--line); }
-.words summary { min-height: 52px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 500; list-style: none; } .words summary::-webkit-details-marker { display: none; }
-.words summary::after { content: '+'; font-size: 1.5rem; font-weight: 300; } .words [open] summary::after { content: '−'; }
-.words details p { color: var(--mute); padding-bottom: 22px; }
-.words ol li { padding: 18px 0; border-top: 1px solid var(--line); } .words ol { margin-top: 28px; } .words ol strong { display: block; font-weight: 500; }
-.flow svg { display: block; width: 100%; max-width: 420px; margin-inline: auto; overflow: visible; }
-.flow .g { fill: none; stroke: var(--star); stroke-linecap: round; stroke-width: 2.4; stroke-dasharray: 0 7; opacity: .5; } .flow .p { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0 200; stroke-dashoffset: 0; opacity: 0; }
-.flow .halo { fill: var(--star); opacity: .14; } .flow .core { fill: var(--star); } .flow text { fill: var(--ink); font-size: 14px; font-weight: 500; text-anchor: middle; }
-.plain #sheet { display: block; position: static; width: auto; height: auto; margin: 72px auto 0; } .plain :is(#text, #stars, #close) { display: none; } .plain.journey { position: static; overflow: visible; }
+/* The signs: each one can be touched, and says its name when the light reaches it */
+#nodes { position: fixed; z-index: 1; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s; } #nodes.on { opacity: 1; transition-duration: 1.2s; }
+#nodes > * { position: absolute; left: 0; top: 0; display: grid; place-items: end center; padding: 0; border: 0; background: none; color: #fff; font: inherit; border-radius: 50%; will-change: transform; }
+#nodes.on button { pointer-events: auto; cursor: pointer; touch-action: manipulation; }
+#nodes span { position: absolute; top: calc(100% + 3px); width: max-content; max-width: 7.5em; font-size: clamp(.8125rem, 1.15vw, 1rem); font-weight: 500; line-height: 1.2; text-align: center; text-shadow: 0 0 10px #000, 0 0 4px #000; opacity: .82; transition: opacity .5s, transform .7s cubic-bezier(.16,1,.3,1); }
+#nodes.walk span { opacity: 0; transform: translateY(-6px); } #nodes .lit span, #nodes :hover > span { opacity: 1; transform: none; }
+
+/* The glowing heart. One touch opens everything they are */
+#orb { position: absolute; left: 50%; top: max(8px, env(safe-area-inset-top)); width: 68px; height: 68px; margin-left: -34px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: radial-gradient(circle, rgb(255 226 180 / .55), rgb(255 160 90 / .2) 38%, transparent 68%); }
+#orb svg { display: block; width: 100%; overflow: visible; } #orb circle { fill: #fff3dc; filter: drop-shadow(0 0 5px #ffc27a) drop-shadow(0 0 14px #ff9a5a); }
+#orb ellipse { fill: none; stroke: var(--star); stroke-width: 1.1; stroke-dasharray: 26 14 4 10; stroke-linecap: round; opacity: .75; } #orb g:nth-child(3n+1) ellipse { stroke: #8fd8ff; } #orb g:nth-child(3n+2) ellipse { stroke: #ffa9d0; }
+#orb[aria-pressed=true] { background: radial-gradient(circle, rgb(255 240 215 / .85), rgb(255 170 100 / .35) 40%, transparent 70%); }
+
+/* The same work in plain words, for screen readers, search and browsers that cannot draw */
+.skip { position: fixed; z-index: 9; left: 64px; top: -80px; padding: 12px 18px; background: var(--night); border-radius: 8px; } .skip:focus { top: 12px; }
+#words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#words:focus, #words:target, .plain #words { position: fixed; inset: 0; width: auto; height: auto; overflow-y: auto; clip-path: none; z-index: 8; background: var(--night); outline: 0; -webkit-user-select: text; user-select: text; }
+.words { max-width: 680px; margin-inline: auto; padding: 72px 24px; } .words h2 { font-size: clamp(1.75rem, 4vw, 2.375rem); } .words p { margin-top: 18px; color: var(--mute); } .words .lead { font-size: 1.1875rem; color: var(--ink); }
+.plain #words { position: static; } .plain :is(#text, #stars, #nodes, #orb) { display: none; } .plain.journey { position: static; overflow: visible; }
 
 /* The page in words */
 .read main { position: relative; z-index: 1; text-shadow: 0 0 16px var(--night), 0 0 5px var(--night); }
@@ -89,16 +90,18 @@ body:has(#sheet[open]) :is(#text, #stars) { visibility: hidden; }
 .mail { display: inline-block; margin-top: 28px; font-size: clamp(1.25rem, 3.4vw, 2.25rem); font-weight: 280; } .say { display: flex; gap: 28px; margin-top: 24px; } .say a { margin: 0; }
 .home-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 20px; text-decoration: underline; text-underline-offset: .25em; }
 @media (max-width: 620px) { .list .row { grid-template-columns: 1fr; gap: 2px; } .list .links { margin-top: 12px; } }
-@media (max-height: 520px) { #text { bottom: 54px; } #word { font-size: 1.625rem; } #line { margin-top: 2px; } #acts { margin-top: 2px; } }
+@media (max-height: 520px) { #orb { width: 44px; height: 44px; margin-left: -22px; } #nodes span { font-size: .75rem; } #text { bottom: 54px; } #word { font-size: 1.625rem; } #line { margin-top: 2px; } #acts { margin-top: 2px; } }
 
 @media (prefers-reduced-motion: no-preference) {
   .sound[aria-pressed=true] i { animation: beat 1.9s ease-in-out infinite alternate; }
   .sound i:nth-child(2) { animation-delay: -.7s !important; } .sound i:nth-child(3) { animation-delay: -1.5s !important; } .sound i:nth-child(4) { animation-delay: -1.1s !important; }
-  .flow .p { animation: pulse 3.4s cubic-bezier(.5,0,.5,1) var(--d) infinite; } .flow .halo { animation: breathe 3.4s ease-in-out var(--d) infinite alternate; transform-box: fill-box; transform-origin: center; }
-  #sheet { transition: transform .7s cubic-bezier(.16,1,.3,1), opacity .5s, display .7s allow-discrete, overlay .7s allow-discrete; transform: translateX(60px); opacity: 0; }
-  #sheet[open], .plain #sheet { transform: none; opacity: 1; } @starting-style { #sheet[open] { transform: translateX(60px); opacity: 0; } }
+  #orb g { animation: turn calc(9s + var(--i) * 2.3s) linear infinite; } #orb g:nth-child(even) { animation-direction: reverse; } #orb ellipse { animation: run 3.4s linear infinite; }
+  #orb::before { content: ''; position: absolute; inset: 8px; border-radius: 50%; border: 1px solid var(--star); animation: ring 3.6s ease-out infinite; } #orb circle { animation: breathe 2.2s ease-in-out infinite alternate; }
+  #orb { transition: transform .6s cubic-bezier(.16,1,.3,1); } #orb:hover { transform: scale(1.18); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition-duration: .01s !important; transition-delay: 0s !important; } }
 @keyframes beat { 0% { transform: scaleY(.25); } 45% { transform: scaleY(1); } 70% { transform: scaleY(.45); } 100% { transform: scaleY(.8); } }
-@keyframes pulse { 0% { stroke-dashoffset: 0; opacity: 0; } 15% { opacity: 1; } 50% { opacity: 1; } 60%, 100% { stroke-dashoffset: -100; opacity: 0; } }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes run { to { stroke-dashoffset: -54; } }
+@keyframes ring { from { transform: scale(.7); opacity: .9; } to { transform: scale(1.9); opacity: 0; } }
 @keyframes breathe { from { transform: scale(.75); } to { transform: scale(1.2); } }
