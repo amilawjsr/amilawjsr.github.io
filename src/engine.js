@@ -153,7 +153,7 @@ export function startSpace(canvas, { track, first, intro = false, quiet = 1, gra
   }
 
   let go = 1, span = 3.2, t = 0, last = 0, drawn = N, slow = 0, frames = 0, busy = false, lost = false, reveal = null, drift = [...first].reduce((a, c) => (a * 7 + c.charCodeAt(0)) % 23, first === 'origin' ? 9 : 0), driftFrom = drift;
-  let mx = 0, my = 0, sx = 0, sy = 0, force = 0, hold = 0, holding = false, wait = false;
+  let mx = 0, my = 0, sx = 0, sy = 0, force = 0, hold = 0, holding = false, wait = false, dark = false;
   const lerp = (a, b, k) => a + (b - a) * k, mixv = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
   const sparks = [], light = new Float32Array(360 * 4), lit = new Float32Array(12);
 
@@ -220,13 +220,15 @@ export function startSpace(canvas, { track, first, intro = false, quiet = 1, gra
     jump() { sx = mx; sy = my; },
     settle() { go = 1; reveal?.(); reveal = null; },
     hold(on) { if (holding && !on) force = 1; holding = on; },
+    /* Stay in the dark before the beginning, until let go */
+    dark(on) { dark = on; if (!on) wait = false; },
     /* Begin. With an intro, everything unfolds out of the figure's hand. */
     async begin(arrive) {
       await load(first);
       if (intro && !calm.matches) {
         const s = seedOf(N, PLACE(first).fig), w = made.get(first);
         made.set('seed', { ...s, bp: buffer(s.p), bc: buffer(s.c), m: 9, sky: [[0, 0, 0.012], [0.01, 0.015, 0.05], [0.03, 0.03, 0.08]], cam: w.cam, far: w.far });
-        from = 'seed'; go = 0; span = 6; reveal = arrive; setTimeout(() => { wait = false; }, 2400); wait = true;
+        from = 'seed'; go = 0; span = 6; reveal = arrive; setTimeout(() => { if (!dark) wait = false; }, 2400); wait = true;
       } else arrive?.();
       requestAnimationFrame(frame);
     },

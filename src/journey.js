@@ -105,6 +105,12 @@ addEventListener('popstate', () => { if (old() || location.hash === '#words') re
 if (space) {
   listen($('#space')); chart();
   document.body.classList.add('ready');
+  if (now === ALL[0] && !calm.matches) track.held.then((held) => { // one touch begins the music and the universe together
+    if (!held || text.classList.contains('in')) return;
+    space.dark(true); line.textContent = now.line; document.body.classList.add('dark'); text.classList.add('in');
+    const EVENTS = ['pointerup', 'keydown'], start = () => { EVENTS.forEach((n) => removeEventListener(n, start, true)); clearTimeout(late); document.body.classList.remove('dark'); text.classList.remove('in'); space.dark(false); }, late = setTimeout(start, 12000);
+    EVENTS.forEach((n) => addEventListener(n, start, true));
+  });
   space.begin(tell).then(() => setTimeout(() => space.load(now.next), 5000));
 } else if ($('#words')) document.body.classList.add('plain'); // no WebGL: the words alone
 else location.replace('/read/');
