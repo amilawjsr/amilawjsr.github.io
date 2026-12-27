@@ -4,50 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LKEconomy: Sri Lanka’s economy explained</title>
-<meta name="description" content="The Sri Lankan economy from 1940 to 2031, told by 21,782 moving dots, one for every 1,000 people. In English, Sinhala and Tamil, with every district and 15 Asian countries.">
-<meta name="claude:search" content="Sri Lanka economy, inflation, tax, debt, districts, provinces, 2022 crisis, IMF forecast, comparison with Asian countries, English Sinhala Tamil">
-<meta name="theme-color" content="#041b22">
+<meta name="description" content="The Sri Lankan economy as an illustrated town. Each place starts with the basic idea, then shows what happened, a closer look and a comparison. In English, Sinhala and Tamil.">
+<meta name="claude:search" content="Illustrated explainer of the Sri Lankan economy from 1940 to 2031: inflation, tax, debt, trade, work, the 2022 crisis, districts, provinces and Asian neighbours. Tap through one picture at a time, in English, Sinhala or Tamil.">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="canonical" href="https://amilawjsr.github.io/lkeconomy/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LKEconomy">
 <meta property="og:title" content="LKEconomy: Sri Lanka’s economy explained">
-<meta property="og:description" content="Every dot is 1,000 Sri Lankans. Watch them tell the story of the economy, in English, Sinhala and Tamil.">
+<meta property="og:description" content="Think of the economy as a town. Visit ten places and see how it all fits together, in English, Sinhala and Tamil.">
 <meta property="og:url" content="https://amilawjsr.github.io/lkeconomy/">
 <meta property="og:image" content="https://amilawjsr.github.io/lkeconomy/img/share.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wdth,wght@75..100,400..800&family=Stick+No+Bills:wght@400..800&family=Yaldevi:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400..800&family=Anek+Sinhala:wght@400..800&family=Anek+Tamil:wdth,wght@75..100,400..800&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<canvas id="sky" aria-hidden="true"></canvas>
-<svg id="over" aria-hidden="true"></svg>
+<nav id="rail"></nav>
 <div id="app">
-  <div id="bar" role="tablist"></div>
   <header>
-    <button id="brand" type="button"><img src="img/logo.svg" alt="" width="34" height="34"><span><b>LK</b>Economy</span></button>
+    <button id="brand" type="button"><img src="img/logo.svg" alt="" width="34" height="34"><span>LKEconomy</span></button>
+    <button id="here" type="button"><i></i><span></span></button>
     <div id="langs" role="group" aria-label="Language"></div>
-    <button id="mapBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="4.500" cy="5" r="2"/><circle cx="19.500" cy="6" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="18.500" r="2"/><path d="M6 6.500 9.600 10M18 7.300l-3.500 2.900M6.500 17.600 9.700 14.300M17.400 17.200l-3-2.900"/></svg><span></span></button>
   </header>
+  <div id="steps"></div>
   <main>
-    <div id="words"><h1 id="title" aria-live="polite"></h1><p id="sub"></p><div id="controls" data-own></div><div id="legend"></div></div>
-    <div id="stage"></div>
+    <section id="words"><div id="top"><p id="kind"></p><button id="meansBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.9.400-1.600 1-2.100A6 6 0 0 0 12 3Z"/></svg><span></span></button></div><h1 id="title" aria-live="polite"></h1><p id="sub"></p><ol id="beats"></ol><div id="controls"></div><div id="legend"></div><div id="means"></div></section>
+    <section id="stage"></section>
   </main>
-  <footer data-own>
-    <button id="back" class="round" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
-    <button id="plainBtn" type="button"></button>
-    <button id="next" class="round on" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+  <footer>
+    <button id="back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+    <button id="mapBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="2.500"/><circle cx="19" cy="12" r="2.500"/><circle cx="19" cy="19" r="2.500"/><path d="M8 12h8.500M7.500 10.500C12 9 11 5 16.500 5M7.500 13.500C12 15 11 19 16.500 19"/></svg><span></span></button>
+    <button id="stop" type="button"></button>
+    <button id="next" type="button"><span><small></small><b></b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
   </footer>
 </div>
-<section id="atlas" hidden>
-  <div id="nodes"></div>
-  <div id="atlasTop"><h2></h2><p></p><input id="find" type="search" autocomplete="off"><ul id="hits"></ul></div>
-  <div id="atlasEnd"><button id="outBtn" type="button"></button><button id="closeMap" type="button"></button></div>
-</section>
-<dialog id="plain"><div><h2></h2><p class="say"></p><details><summary></summary><div class="nums"></div></details><h3></h3><ul class="src"></ul><button type="button" class="shut"></button></div></dialog>
+<section id="map" hidden></section>
+<div id="card" role="dialog" hidden></div>
+<dialog id="sheet"></dialog>
 <div id="tip" hidden></div>
 <noscript>This page needs JavaScript to draw its pictures.</noscript>
 <script src="data/data.js"></script><script src="data/geo.js"></script><script src="data/local.js"></script><script src="js/meta.js"></script>
