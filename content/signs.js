@@ -62,4 +62,5 @@ export const TIME = [
   { id: 'sight', word: 'Sight', line: 'Now, MSc at University of Moratuwa', g: 'eye', c: '#c7a4ff' },
   { id: 'clarity', word: 'Clarity', line: 'How I think', g: 'lens', c: '#e8eeff' },
   { id: 'vision', word: 'Together', line: 'What I hope for', g: 'globe', c: '#ffd48a' },
+  { id: 'emblem', word: 'One spark, one string', line: 'Amila Wijesooriya', then: 'vision' },
 ];

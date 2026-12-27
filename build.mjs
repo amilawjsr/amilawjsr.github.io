@@ -19,8 +19,8 @@ const version = Date.now().toString(36);
 
 /* ---------- Page shell ---------- */
 const sound = `<button class="sound" id="sound" type="button" hidden data-src="${SITE.music.file}" data-title="${esc(SITE.music.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6.2" cy="18" r="2.8"/><circle cx="17.2" cy="16" r="2.8"/></svg><i></i><i></i><i></i><i></i></button>`;
-/* A small figure, holding up a star */
-const mark = '<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle class="dot" cx="19" cy="4.5" r="2.4"/><circle class="dot" cx="9" cy="6.6" r="1.7"/><path d="M9 10v6l-2.4 5M9 16l2.4 5M9 10.8l5 .2 2.6-3.4M9 10.8l-3 4.4"/></svg>';
+/* The emblem: a standing figure that is an A, its head the first spark, its heart a vibrating string shaped like a W, inside a universe left open for the light */
+const mark = fs.readFileSync('assets/brand/emblem.svg', 'utf8').trim().replace('<svg ', '<svg class="mark" aria-hidden="true" ');
 
 /* ---------- The work, seen from the journey ---------- */
 const PROJECTS = Object.fromEntries([...APPS, ...LEARNING.items, CONTEXT_LAYER].map((p) => [p.repo, p]));
@@ -50,7 +50,7 @@ const MAP = [
     graph: { kind: 'self', colours: ['#0a0f2e', '#4350a8', '#ffcf94', '#fff1dc'], nodes: CAN.map((v) => ({ g: v.g, c: v.c, word: v.word, to: `can-${v.id}`, n: Math.min(5, v.of.length) })) } },
   ...row1(CAN.map((v) => ({ id: `can-${v.id}`, word: v.word, line: '', graph: around(v, v.of) })), { up: 'within', last: 'within', self: 1, deep: 1 }),
   { id: 'time', word: 'One thread became many', line: '', up: 'within', prev: 'within', next: TIME[0].id, down: TIME[0].id, self: 1, graph: { kind: 'time', colours: ['#0a1238', '#3f58b8', '#ffcf94', '#ffffff'], nodes: TIME.filter((v) => !v.then).map((v) => ({ g: v.g, c: v.c, word: v.word, to: v.id })) } },
-  ...row1(TIME, { up: 'time', last: 'within', self: 1, deep: 1 }).flatMap(({ g, c, grew, then, ...v }) => then ? [{ ...v, down: `grew-${then}`, more: ['See what grew', `grew-${then}`] }] : grew ? [{ ...v, down: `grew-${v.id}`, more: ['See what grew', `grew-${v.id}`] }, { id: `grew-${v.id}`, word: v.word, line: v.line, up: v.id, prev: v.id, next: TIME.find((o) => o.then === v.id) ? TIME[TIME.findIndex((o) => o.then === v.id) + 1].id : v.next, self: 1, graph: around({ g, c }, grew) }] : [v]),
+  ...row1(TIME, { up: 'time', last: 'within', self: 1, deep: 1 }).flatMap(({ g, c, grew, then, ...v }) => then && TIME.find((o) => o.id === then).grew ? [{ ...v, down: `grew-${then}`, more: ['See what grew', `grew-${then}`] }] : grew ? [{ ...v, down: `grew-${v.id}`, more: ['See what grew', `grew-${v.id}`] }, { id: `grew-${v.id}`, word: v.word, line: v.line, up: v.id, prev: v.id, next: TIME.find((o) => o.then === v.id) ? TIME[TIME.findIndex((o) => o.then === v.id) + 1].id : v.next, self: 1, graph: around({ g, c }, grew) }] : [v]),
 ];
 { // every piece of work must have a place, a sculpture, a sign, an ability and, if it has a flow, a picture of the same shape
   const ids = MAP.map((p) => p.id), fail = (why, list) => { if (list.length) throw new Error(`${why}: ${list}`); }, work = [...cases.map((c) => c.id), ...Object.keys(PROJECTS)];
@@ -83,9 +83,9 @@ const head = ({ title, description, path, script }) => `<!doctype html>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${SITE.url}${path}">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(path === '/' ? 'Touch the dark.' : description)}">
-<meta property="og:url" content="${SITE.url}${path}"><meta property="og:image" content="${SITE.url}/assets/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="${SITE.url}${path}"><meta property="og:image" content="${SITE.url}/assets/og.jpg?v=2"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#03050d">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2"><link rel="apple-touch-icon" href="/assets/brand/icon-180.png">
 <link rel="preload" href="/assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css?v=${version}">
 ${script ? `<script type="module" src="/${script}?v=${version}"></script>` : ''}

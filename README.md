@@ -6,6 +6,8 @@ A static site with no dependencies. One script turns the content files into HTML
 
 The site is a journey through particles, moved by music. Nine worlds, and inside them one artwork for every piece of work. A small figure stands in each of them, holding a thread of light. Everything begins as a spark in that figure's hand, and one touch sets it off.
 
+The emblem (`assets/brand/`) says the same in one sign. It is a standing figure that is also an A. Its head is the first spark, its heart is a vibrating string shaped like a W, and the circle around it is left open for the light.
+
 - `/` begins in the dark. `/work/<id>/` begins at one artwork. "See inside" shows how it works, in signs and light.
 - The glowing heart at the top opens `/#within`: every ability, joined to the work made with it. `/#time` is the same life as a journey through time.
 - `/read/` holds the same work in words, for people in a hurry and browsers without WebGL.

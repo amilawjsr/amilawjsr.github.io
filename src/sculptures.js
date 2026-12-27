@@ -2,7 +2,7 @@
    The whole number of a kind is its way of moving, the fraction is its phase or strength:
    0 rests, 1 carries a pulse of light, 2 turns, 3 rises, 4 falls, 5 ripples outward, 6 beats with the music, 7 flies.
    Below zero it moves like water. */
-import { TAU, R, G, hex, ramp, pal, fill, out, string, electric, magnetic, front } from './clay.js';
+import { TAU, R, G, hex, mix, ramp, pal, fill, out, string, electric, magnetic, front } from './clay.js';
 import { body, sign } from './glyphs.js';
 const { sin, cos, sqrt, abs, floor, pow, exp, PI, max, min, hypot } = Math;
 const pick = (a) => a[floor(R() * a.length)], F = (v) => max(0, min(0.998, v)), wrap = (v) => F(v - floor(v));
@@ -323,5 +323,17 @@ ART.vision = [['#14183c', '#4a5cd0', '#8fe8d8', '#ffd09a'], (P) => { // a person
     [3, () => { const s = R() < 0.5 ? -1 : 1, t = R(), k = floor(R() * 9), f = k / 9 * TAU + t * 6, w = 0.07 * sin(t * PI), p = bend([s * (W - 0.55), base + 0.47 * H, 0.1], [s * 0.75, 0.75, 0.2], [s * 0.35, 0.3, 0], t); return out(p[0], p[1] + cos(f) * w, p[2] + sin(f) * w, 1 + F(t), s < 0 ? P[3] : P[2], 0.65, 0.18); }],
     [1.4, () => { const a = R() * TAU, r = 0.75 + G() * 0.012; return out(cos(a) * r, 0.3 + sin(a) * 0.2, sin(a) * r, 1 + wrap(a / TAU), WHITE, 0.5, 0.2); }], [1.4, () => { const a = R() * TAU, m = sqrt(R()) * 2.4; return out(cos(a) * m, base, sin(a) * m, 0, P[1], 0.4 * exp(-m * 0.6), 0.2); }]];
 }, { cam: [0, 0.08, 6.4, 0.14, 0.35], fig: { y: -60, still: true } }];
+
+ART.emblem = [['#0d0a24', '#8a3f5c', '#ffb878', '#fff3dc'], (P) => { // the emblem. A figure that is an A, a string that is a W, a head that is the first spark
+  const U = (x, y) => [(x - 32) / 21, (33 - y) / 21 + 0.22], cubic = (a, b, c, d, t) => { const e = 1 - t; return a * e * e * e + 3 * b * e * e * t + 3 * c * e * t * t + d * t * t * t; }, tone = (y) => ramp([hex('#f0806a'), P[2], P[3]], (y + 1) / 2.2);
+  const wave = (f) => { const s = floor(f * 2.999), t = f * 3 - s, m = [[20.5, 38, 22.5, 52, 27.5, 52, 29.5, 42], [29.5, 42, 31.17, 35.33, 32.83, 35.33, 34.5, 42], [34.5, 42, 36.5, 52, 41.5, 52, 43.5, 38]][min(2, s)]; return U(cubic(m[0], m[2], m[4], m[6], t), cubic(m[1], m[3], m[5], m[7], t)); };
+  const [sx, sy] = U(32, 8), RR = 28.5 / 21;
+  return [[5, () => { const f = R(), s = floor(R() * 7), a = 0.42 + f * (TAU - 0.84), q = s / 7 * TAU + a * 9, w = 0.028; return out(sin(a) * (RR + cos(q) * w), 0.22 + cos(a) * (RR + cos(q) * w), sin(q) * w, 1 + wrap(f), tone(cos(a)), 0.6, 0.15); }],
+    [6, () => { const s = R() < 0.5 ? -1 : 1, t = R(), [x, y] = U(32 + s * 20.5 * t, 19.5 + 33 * t), u = R() * 2 - 1, e = R() < 0.4 ? Math.sign(u) : u; return out(x + e * 0.075 * s, y + e * 0.047, (R() * 2 - 1) * 0.09, 1 + wrap(1 - t), tone(y), abs(e) === 1 ? 0.8 : 0.42, 0.16); }],
+    [7, () => { const f = R(), i = floor(R() * 7), [x, y] = wave(f), o = (i - 3) * 0.022; return out(x + G() * 0.004, y + o, o * 1.5, string(3 + i % 5, f), mix(tone(y), hex('#8fe4ff'), i % 3 === 1 ? 0.7 : 0), 0.62, 0.16); }],
+    [2.6, () => { const a = R() * TAU, c = pow(abs(cos(a)), 3) * Math.sign(cos(a)), d = pow(abs(sin(a)), 3) * Math.sign(sin(a)), m = R() < 0.4 ? 1 : sqrt(R()), r = 0.38 * m; return out(sx + c * r, sy + d * r, G() * 0.015, 6.06, P[3], 0.75, 0.2); }], [0.7, glow(sx, sy, 0, 0.07, WHITE)],
+    [2.4, () => { const i = floor(R() * 56), a = i / 56 * TAU, t = R(), m = 0.42 + t * (0.8 + (i * 7 % 5) * 0.6); return out(sx + cos(a) * m, sy + sin(a) * m, -0.3, 1 + wrap(t + i * 0.13), P[2], 0.34 * (1 - t), 0.13); }],
+    [1.6, () => { const a = R() * TAU, m = 1.55 + floor(R() * 4) * 0.3; return out(cos(a) * m, U(32, 61.5)[1], sin(a) * m * 0.5, 1 + wrap(a / TAU * 2), P[1], 0.5, 0.13); }]];
+}, { cam: [0, 0.03, 7.3, 0.08, 0.42], fig: { x: -2.1, y: -1.14, s: 0.46, to: [-1.0, -0.2, 0] } }];
 
 export const SCULPTURES = Object.fromEntries(Object.entries(ART).map(([id, [colours, shape, o]]) => [id, { art: true, colours, sky: [colours[0], colours[1], colours[2]], make: (n) => mixture(shape(colours.map(hex)))(n), ...o }]));
