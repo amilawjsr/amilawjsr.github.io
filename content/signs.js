@@ -51,12 +51,14 @@ export const CAN = [
   { id: 'craft', word: 'Craft', g: 'spark', c: '#ff8a7a', of: ['musica', 'lk-tax-calculator', 'mcp-a2a-mastery', 'autonomous-networks-atlas', 'autonomous-networks', 'an-visual-atlas', 'autonomous-quiz-arena', 'autonomous-networks-quiz-battle', 'context-layer'] },
 ];
 
-/* A life as light: one thread, then many. `grew` is what was made in those years */
+/* A life as light: one thread, then many. `grew` is what was made in those years, `then` marks a second scene of the same years */
 export const TIME = [
   { id: 'spark', word: 'Spark', line: '2016, University of Peradeniya', g: 'spark', c: '#9fc4ff' },
   { id: 'tower', word: 'Networks', line: '2016 to 2022, Dialog Axiata', g: 'tower', c: '#5fd4ff', grew: ['ipmpls-5g', 'network-test-measurement', 'sdwan-ucpe', 'sase-strategy', 'cloud-native-core', 'network-orchestration', 'gpon-programme'] },
-  { id: 'bridge', word: 'Bridge', line: '2022 to 2024, Just In Time Technologies', g: 'bridge', c: '#ffb060', grew: ['trcsl-imei', 'telco-solutions-portfolio', 'rag-knowledge'] },
-  { id: 'city', word: 'Minds', line: '2024 to now, Sysco LABS', g: 'swarm', c: '#74f0c0', grew: ['enterprise-context-platform', 'agentic-finops', 'agentic-deployment', 'ai-sre', 'llm-gateway', 'next-gen-cicd', 'ai-native-sdlc', 'token-economy', 'billing-threat-models', 'agent-benchmarking', 'ai-fluency', 'tiny-teams'] },
+  { id: 'nation', word: 'One island', line: '2016 to 2022, Dialog Axiata', then: 'tower' },
+  { id: 'bridge', word: 'In tune', line: '2022 to 2024, Just In Time Technologies', g: 'plug', c: '#ffb060', grew: ['trcsl-imei', 'telco-solutions-portfolio', 'rag-knowledge'] },
+  { id: 'city', word: 'Field to table', line: '2024 to now, Sysco LABS', g: 'swarm', c: '#74f0c0', grew: ['enterprise-context-platform', 'agentic-finops', 'agentic-deployment', 'ai-sre', 'llm-gateway', 'next-gen-cicd', 'ai-native-sdlc', 'token-economy', 'billing-threat-models', 'agent-benchmarking', 'ai-fluency', 'tiny-teams'] },
+  { id: 'forge', word: 'Minds at work', line: '2024 to now, Sysco LABS', then: 'city' },
   { id: 'sight', word: 'Sight', line: 'Now, MSc at University of Moratuwa', g: 'eye', c: '#c7a4ff' },
   { id: 'clarity', word: 'Clarity', line: 'How I think', g: 'lens', c: '#e8eeff' },
   { id: 'vision', word: 'Together', line: 'What I hope for', g: 'globe', c: '#ffd48a' },

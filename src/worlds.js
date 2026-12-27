@@ -1,10 +1,12 @@
 /* Where every particle rests in each world. A world is [x, y, z, kind] and [r, g, b, size] per particle.
    The shader in engine.js gives each of the nine worlds its own way of moving. */
-import { TAU, R, G, hex, mix, ramp, pal, fill, out } from './clay.js';
+import { TAU, R, G, hex, mix, ramp, pal, fill, out, string } from './clay.js';
 /* A spiral galaxy */
 function origin(n) {
   const P = pal('#fff1d8', '#ffc3a0', '#e07ab8', '#7c7cff', '#3f7dff', '#59d0ff');
+  const S = Array.from({ length: 26 }, (_, i) => { const a = i * 2.4, u = (i / 25) * 1.5 - 0.75, b = a + 2.2 + R() * 1.6; return [[Math.cos(a) * 4.6, u * 2.6, Math.sin(a) * 4.6], [Math.cos(b) * 4.6, -u * 2 + G() * 0.5, Math.sin(b) * 4.6]]; });
   return fill(n, () => {
+    if (R() < 0.13) { const i = Math.floor(R() * 26), f = R(), [a, b] = S[i]; return out(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, string(1 + i % 7, f), P[(i % 5) + 1], 0.42, 0.1); }
     if (R() < 0.17) { const r = Math.abs(G()) * 0.34; const a = R() * TAU, u = R() * 2 - 1, s = Math.sqrt(1 - u * u); return out(Math.cos(a) * s * r, u * r * 0.7, Math.sin(a) * s * r, 0, ramp(P, r * 0.35), 0.75, R() * 0.4); }
     const r = 0.3 + Math.pow(R(), 0.72) * 3.3, arm = Math.floor(R() * 2) * Math.PI + (R() < 0.3 ? Math.PI / 2 : 0);
     const a = arm + Math.log(r + 0.25) * 2.7 + G() * (0.1 + 0.26 / (r + 0.4)) * (R() < 0.35 ? 2.4 : 1), hot = R() < 0.035;

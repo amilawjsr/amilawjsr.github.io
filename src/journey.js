@@ -13,8 +13,10 @@ const address = (p) => (p.page ? p.page : p === ALL[0] ? '/' : `/#${p.id}`);
 old();
 
 const track = startMusic($('#sound'));
+let heart = null; const locate = () => { const b = $('#orb').getBoundingClientRect(); heart = b.width ? { x: b.x + b.width / 2, y: b.y + b.height / 2, r: b.width / 2 } : null; };
+locate(); addEventListener('resize', locate); addEventListener('load', locate);
 let now = here(), space = null, came = null, left = ALL[0]; // came: the picture a visitor stepped through. left: where they were before the heart
-try { space = startSpace($('#space'), { track, first: now.id, intro: now === ALL[0], graphs: Object.fromEntries(ALL.filter((p) => p.graph).map((p) => [p.id, p.graph])), each: follow }); } catch (e) { console.warn(e); }
+try { space = startSpace($('#space'), { track, first: now.id, intro: now === ALL[0], graphs: Object.fromEntries(ALL.filter((p) => p.graph).map((p) => [p.id, p.graph])), each: follow, orb: () => heart }); } catch (e) { console.warn(e); }
 
 /* ---------- Words, as few as possible ---------- */
 const text = $('#text'), word = $('#word'), line = $('#line'), acts = $('#acts'), stars = $('#stars'), nodes = $('#nodes'), orb = $('#orb');
@@ -72,7 +74,7 @@ async function travel(p, push = true) {
   document.title = p === ALL[0] ? 'Amila Wijesooriya' : `${p.word}${p.deep && p.line ? `, ${p.line}` : ''} | Amila Wijesooriya`;
   setTimeout(() => { if (p === now) { space.load(p.next); if (p.down) setTimeout(() => p === now && space.load(p.down), 900); } }, calm.matches ? 1500 : 3600);
 }
-orb.onclick = () => travel(now.id === 'within' ? left : find('within'));
+orb.onclick = () => { locate(); if (heart) space.burst(heart.x, heart.y); travel(now.id === 'within' ? left : find('within')); };
 
 /* ---------- Hands ---------- */
 function listen(canvas) {

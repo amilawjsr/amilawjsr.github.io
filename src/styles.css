@@ -61,7 +61,7 @@ p { text-wrap: pretty; } a { color: inherit; text-decoration: none; } ul, ol { l
 #orb { position: absolute; left: 50%; top: max(8px, env(safe-area-inset-top)); width: 68px; height: 68px; margin-left: -34px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: radial-gradient(circle, rgb(255 226 180 / .55), rgb(255 160 90 / .2) 38%, transparent 68%); }
 #orb svg { display: block; width: 100%; overflow: visible; } #orb circle { fill: #fff3dc; filter: drop-shadow(0 0 5px #ffc27a) drop-shadow(0 0 14px #ff9a5a); }
 #orb ellipse { fill: none; stroke: var(--star); stroke-width: 1.1; stroke-dasharray: 26 14 4 10; stroke-linecap: round; opacity: .75; } #orb g:nth-child(3n+1) ellipse { stroke: #8fd8ff; } #orb g:nth-child(3n+2) ellipse { stroke: #ffa9d0; }
-#orb[aria-pressed=true] { background: radial-gradient(circle, rgb(255 240 215 / .85), rgb(255 170 100 / .35) 40%, transparent 70%); }
+.ready #orb { background: none; } .ready #orb svg, .ready #orb::before { display: none; } .dark #orb { visibility: hidden; }
 
 /* The same work in plain words, for screen readers, search and browsers that cannot draw */
 .skip { position: fixed; z-index: 9; left: 64px; top: -80px; padding: 12px 18px; background: var(--night); border-radius: 8px; } .skip:focus { top: 12px; }

@@ -1,6 +1,6 @@
 /* Symbols drawn with light, and the threads of energy that join them.
    c x y r [from to]: circle or arc. e x y rx ry [from to]: ellipse. l x y x y ...: line. d x y r: dot. w x y r n: spokes. */
-import { TAU, R, G, hex, mix, ramp, pal, fill, out } from './clay.js';
+import { TAU, R, G, hex, mix, ramp, pal, fill, out, string } from './clay.js';
 const { sin, cos, sqrt, abs, PI, max, min, floor, hypot, pow } = Math;
 const GLYPHS = {
   person: 'c 0 .5 .3;e 0 -.8 .65 .75 0 180;l -.65 -.8 .65 -.8',
@@ -85,6 +85,8 @@ function strokes(name) { // short straight pieces: [x, y, x, y, length]
   }
   return (shapes[name] = s);
 }
+/* One symbol as a cloud of points, for use inside a sculpture */
+export function sign(name) { const S = strokes(name); let sum = 0; const cum = S.map((s) => (sum += s[4])); return () => { const q = R() * sum, [a, b, c, d] = S[cum.findIndex((v) => v >= q)], t = R(); return [a + (c - a) * t, b + (d - b) * t]; }; }
 const wrap = (v) => min(0.998, max(0, v - floor(v)));
 
 /* The body, woven from threads. Height 1, feet at zero. Returns x, y, z and how far along a thread. */
@@ -137,7 +139,7 @@ export function place(graph, colours, aspect) {
   // A thread is really a bundle of filaments, twisting around each other
   const thread = (a, b, bow, strands, wide, ca, cb) => () => {
     const t = R(), s = floor(R() * strands), f = s / strands * TAU + t * (4 + (s % 3) * 2.2), w = wide * pow(sin(PI * t), 0.8) * (0.5 + (s % 4) / 4), dx = b[0] - a[0], dy = b[1] - a[1], l = hypot(dx, dy) || 1, m = sin(PI * t) * bow;
-    return out(a[0] + dx * t - dy / l * (m + cos(f) * w) + G() * 0.004, a[1] + dy * t + dx / l * (m + cos(f) * w) + G() * 0.004, a[2] + (b[2] - a[2]) * t + sin(f) * w, 1 + wrap(t * 0.96 + (s % 5) * 0.03), mix(ca, cb, t), 0.5, R() * 0.24);
+    return out(a[0] + dx * t - dy / l * (m + cos(f) * w) + G() * 0.004, a[1] + dy * t + dx / l * (m + cos(f) * w) + G() * 0.004, a[2] + (b[2] - a[2]) * t + sin(f) * w, string(1 + s % 5, t), mix(ca, cb, t), 0.5, R() * 0.24);
   };
   const edge = (v, w, i = 0) => { const dx = w.x - v.x, dy = w.y - v.y, l = hypot(dx, dy) || 1, a = v.r * 1.55, b = w.r * 1.55; return thread([v.x + dx / l * a, v.y + dy / l * a, v.z], [w.x - dx / l * b, w.y - dy / l * b, w.z], (i % 2 ? -1 : 1) * 0.09 * l, 9, 0.11, tint(v), tint(w)); };
   const list = [[4.6, symbol], [2.2, halo]];
@@ -160,7 +162,7 @@ export function place(graph, colours, aspect) {
     list[0][0] = 3; list[1][0] = 1.6;
     list.push([11, () => {
       const s = floor(R() * 54), born = pow(s / 54, 0.8) * 0.72, k = born + (1.16 - born) * pow(R(), 0.8), p = at(k), o = max(0, k - 1), grow = 0.03 + pow(k, 1.5) * 0.62, f = s * 2.4 + k * (7 + (s % 5) * 2), w = grow * (0.25 + (s % 7) / 9) * min(1, (k - born) * 5 + 0.05), y = cos(f) * w, z = sin(f) * w;
-      return out(p[0] + (tall ? y * 0.8 : o * 7) + G() * 0.004, p[1] + (tall ? o * 6 : y) + G() * 0.004, z, 1 + wrap(k * 0.9 + s * 0.07), ramp(ERAS, k * 0.9 + (s % 3) * 0.05), 0.42 * (1 - o * 5), R() * 0.26);
+      return out(p[0] + (tall ? y * 0.8 : o * 7) + G() * 0.004, p[1] + (tall ? o * 6 : y) + G() * 0.004, z, string(3 + s % 6, k / 1.17), ramp(ERAS, k * 0.9 + (s % 3) * 0.05), 0.42 * (1 - o * 5), R() * 0.26);
     }], [0.5, () => { const m = abs(G()) * 0.05, a = R() * TAU, p = at(0); return out(p[0] + cos(a) * m, p[1] + sin(a) * m, 0, 0.2, [1, 1, 1], 0.7, R() * 0.5); }]);
   }
   let all = 0; const share = list.map(([w]) => (all += w));

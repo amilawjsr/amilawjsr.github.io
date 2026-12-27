@@ -8,6 +8,11 @@ export const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 export const ramp = (list, t) => { const c = list, k = Math.min(0.9999, Math.max(0, t)) * (c.length - 1), i = Math.floor(k); return mix(c[i], c[i + 1], k - i); };
 export const pal = (...h) => h.map(hex);
 
+/* A string that vibrates. mode 1 to 8 is how many waves stand on it, f is how far along it a particle sits.
+   A field wave: the electric part swings up and down, the magnetic part from side to side. A front: a sphere of radio leaving the mast */
+const part = (v) => Math.min(0.998, Math.max(0, v));
+export const string = (mode, f) => 9 + mode + part(f), electric = (f) => 20 + part(f), magnetic = (f) => 21 + part(f), front = (f) => 22 + part(f);
+
 export function fill(n, fn, dust = 0.07) {
   const p = new Float32Array(n * 4), c = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
@@ -15,6 +20,7 @@ export function fill(n, fn, dust = 0.07) {
     if (R() < dust) { // distant stars, kind 9
       const a = R() * TAU, h = G() * 4, d = 5 + R() * 9;
       const w = 0.25 + R() * R() * 0.75; o = [Math.cos(a) * d, h, -Math.abs(Math.sin(a) * d) - 1, 9, 0.7 * w, 0.8 * w, w, 0.15 + R() * 0.35];
+      if (R() < 0.25) { const j = Math.floor(R() * 6), f = R(), x = f * 2 - 1; o = [x * 10, 2.3 - j * 0.75 + x * x * (j % 2 ? 1.1 : -0.8), -4 - j * 0.5, string(2 + j, f), 0.3, 0.38, 0.62, 0.06]; } // far away, strings
     } else o = fn(i, n);
     p.set(o.slice(0, 4), i * 4);
     for (let k = 0; k < 4; k++) c[i * 4 + k] = Math.max(0, Math.min(255, o[4 + k] * 255));
@@ -55,5 +61,5 @@ export function seedOf(n, fig) {
   const w = { p: new Float32Array(n * 4), c: new Uint8Array(n * 4) }, h = stamp(w, fig);
   for (let i = BODY; i < n; i++) { const m = Math.abs(G()) * 0.014, a = R() * TAU; w.p.set([h[0] + Math.cos(a) * m, h[1] + 0.03 + Math.sin(a) * m, h[2], 8.05], i * 4); w.c.set(i % 9 ? [0, 0, 0, 0] : [70, 60, 48, 30], i * 4); }
   for (let i = Math.floor(BODY * 0.6); i < BODY; i++) w.c.fill(0, i * 4, i * 4 + 3);
-  return w;
+  w.hand = [h[0], h[1] + 0.03, h[2]]; return w;
 }

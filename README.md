@@ -4,7 +4,7 @@ Live site: **https://amilawjsr.github.io/**
 
 A static site with no dependencies. One script turns the content files into HTML, and GitHub Pages serves the result.
 
-The site is a journey through particles, moved by music. Nine worlds, and inside them one artwork for every piece of work. A small figure stands in each of them, holding a thread of light. Everything begins in that figure's hand.
+The site is a journey through particles, moved by music. Nine worlds, and inside them one artwork for every piece of work. A small figure stands in each of them, holding a thread of light. Everything begins as a spark in that figure's hand, and one touch sets it off.
 
 - `/` begins in the dark. `/work/<id>/` begins at one artwork. "See inside" shows how it works, in signs and light.
 - The glowing heart at the top opens `/#within`: every ability, joined to the work made with it. `/#time` is the same life as a journey through time.
