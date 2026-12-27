@@ -1,11 +1,12 @@
 /* The journey. Every place is a sculpture of particles in open space, and its projects float in front of it as small living worlds.
    Going somewhere is a real flight: through the heart of one place, past a wonder, into the next. Opening a project is a dive into something tiny. */
-import { Group, Vector3, Quaternion, Matrix4, Euler, CubicBezierCurve3 } from './three.js';
+import { Group, BufferAttribute, Vector3, Quaternion, Matrix4, Euler, CubicBezierCurve3 } from './three.js';
 import { makeSpace } from './space.js';
 import { Cloud, world as shared, phone } from './cloud.js';
 import { WORLDS } from './worlds.js';
 import { SCULPTURES } from './sculptures.js';
 import { strokes } from './glyphs.js';
+import { portrait, load as photograph, threads } from './portrait.js';
 import { TAU, R, G, hex, mix, out, string, stamp, BODY } from './clay.js';
 
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -14,16 +15,16 @@ const clamp = (a, b, v) => min(b, max(a, v)), smooth = (a, b, v) => { const k = 
 
 /* What each place looks like. `art` stands in front, `behind` is a wonder in its sky: [name, position, size, tilt]. `past` is what the flight to it sweeps by */
 const SCENE = {
-  home: { art: 'emblem', sky: 'origin', behind: ['origin', [0, -3.4, -15], 4.6, 0.36], past: 'origin', turn: 0 },
-  networks: { art: 'tower', behind: ['signal', [2, -7, -26], 7, 0.05], past: 'origin' },
-  integration: { art: 'bridge', behind: ['season', [7.5, -1.2, -15], 3.4, 0], past: 'season' },
-  table: { art: 'city', behind: ['dawn', [0, -5.5, -20], 5, 0.05], past: 'weight' },
-  foundry: { art: 'forge', behind: ['mind', [-7, 3.4, -16], 3, 0.1], past: 'mind' },
-  arena: { art: 'bloom', dim: 0.5, behind: ['together', [0, 2, -10], 3.6, 0], past: 'bloom' },
-  research: { art: 'sight', behind: ['weight', [3.5, 6.5, -24], 3.4, 0.2], past: 'weight' },
-  contact: { art: 'vision', behind: ['dawn', [0, -7, -20], 5.4, 0.05], past: 'origin' },
+  home: { art: 'emblem', behind: ['origin', [0, -3.4, -15], 4.6, 0.36], past: 'origin', sky: ['#070318', '#5427d6', '#ff74b4', '#1f8dff'] },
+  networks: { art: 'tower', behind: ['signal', [2, -7, -26], 7, 0.05], past: 'origin', sky: ['#01081c', '#0a56d8', '#46f2ea', '#7a36ff'] },
+  integration: { art: 'bridge', behind: ['season', [7.5, -1.2, -15], 3.4, 0], past: 'season', sky: ['#120410', '#b8402c', '#ffb454', '#6a3cf0'] },
+  table: { art: 'city', behind: ['dawn', [0, -5.5, -20], 5, 0.05], past: 'hole', sky: ['#01100e', '#0c8a62', '#c4f26a', '#0c7ed0'] },
+  foundry: { art: 'forge', behind: ['mind', [-7, 3.4, -16], 3, 0.1], past: 'mind', sky: ['#050722', '#4334e4', '#48dcff', '#d838b8'] },
+  arena: { art: 'bloom', dim: 0.5, behind: ['together', [0, 2, -10], 3.6, 0], past: 'bloom', sky: ['#120224', '#9a20c8', '#ff7cae', '#2a5cff'] },
+  research: { art: 'sight', behind: ['hole', [4.5, 6.6, -30], 0.92, 0.2], past: 'origin', sky: ['#070420', '#4a2cc4', '#ff9a5c', '#0ea8a0'] },
+  contact: { art: 'human', behind: ['dawn', [0, -7, -20], 5.4, 0.05], past: 'season', sky: ['#0a0518', '#8a3468', '#ffc27a', '#4a4af0'] },
 };
-const thing = (id) => SCULPTURES[id] ?? WORLDS[id];
+const HUMAN = { make: portrait, m: 10, sky: ['#0a0518', '#8a3468', '#ffc27a'], cam: [0, 0, 7.1, 0.12, 0.2] }, thing = (id) => (id === 'human' ? HUMAN : SCULPTURES[id] ?? WORLDS[id]);
 
 /* The machine inside a project: its signs, drawn with light, and the energy that runs from one to the next */
 function machine(nodes, links, colours) {
@@ -55,12 +56,16 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
   function build(s, pos, quat) {
     const st = stations[s], def = SCENE[st.id], a = thing(def.art), g = new Group(), p = { s, def, g, minis: [], cam: a.cam, art: a }; g.position.copy(pos); g.quaternion.copy(quat); scene.add(g);
     const recipe = a.make(), still = !a.fig || a.fig.still, fig = still ? null : stamp(a.fig, hex(a.sky[2]));
-    p.main = new Cloud(fig ? (i) => (i < BODY ? fig(i) : recipe(i)) : recipe, phone ? 46000 : 116000, { m: a.m ?? 9, turn: a.cam.slice(0, 2), sway: a.cam[4], form: 0 }); g.add(p.main.points); p.main.share = def.dim ?? 0.86; grow(p.main);
-    { const [id, at, k, tilt] = def.behind, w = WORLDS[id]; p.back = new Cloud(w.make(), phone ? 12000 : 34000, { m: w.m, turn: [w.cam[0], tilt], form: 1 }); p.back.points.position.set(...at); p.back.points.scale.setScalar(k); p.back.share = 0.62; p.back.level = 0; g.add(p.back.points); grow(p.back); }
+    p.main = new Cloud(fig ? (i) => (i < BODY ? fig(i) : recipe(i)) : recipe, phone ? 46000 : 116000, { m: a.m ?? 9, turn: a.cam.slice(0, 2), sway: a.cam[4], form: 0 }); g.add(p.main.points); if (def.art === 'human') { p.person = true; person(p); } p.main.share = def.dim ?? 0.86; grow(p.main);
+    if (def.behind[0] === 'hole') { const [, at, k] = def.behind; p.back = null; hang(g, W < H ? [at[0] * 0.3, at[1], at[2]] : at, k); } else { const [id, at, k, tilt] = def.behind, w = WORLDS[id]; p.back = new Cloud(w.make(), phone ? 12000 : 34000, { m: w.m, turn: [w.cam[0], tilt], form: 1 }); p.back.points.position.set(...at); p.back.points.scale.setScalar(k); p.back.share = 0.62; p.back.level = 0; g.add(p.back.points); grow(p.back); }
     p.minis = (st.items ?? []).map((id) => { const q = SCULPTURES[id], h = new Group(), c = new Cloud(q.make(), phone ? 30000 : 78000, { turn: q.cam.slice(0, 2), sway: q.cam[4], mini: 1 }); c.few = phone ? 2600 : 4600; c.level = 0; c.share = 1.2; h.add(c.points); g.add(h); grow(c, c.few); return { id, g: h, c, art: q, spin: 0 }; });
     arrange(p); near.push(p); return p;
   }
-  const drop = (p) => { near.splice(near.indexOf(p), 1); for (const c of [p.main, p.back, ...p.minis.flatMap((m) => [m.c, m.flow].filter(Boolean))]) { grown.delete(c); c.dispose(); } p.g.removeFromParent(); };
+  /* The black hole hangs in a sky, or beside a flight. There is only one */
+  let holeWant = 0; const hang = (parent, at, k) => { parent.add(S.hole); S.hole.position.set(...at); S.hole.quaternion.identity(); S.hole.rotation.set(0.24, 0, -0.3); S.hole.scale.setScalar(k); S.hole.material.uniforms.lit.value = 0; holeWant = 1; };
+  /* Threads for the portrait, as soon as the photograph is here */
+  const person = (p) => photograph().then(() => { if (!near.includes(p)) return; const g = S.weave.geometry; if (!g.getAttribute('p')) { const { p: a, k } = threads(phone ? 84 : 128, phone ? 150 : 240); g.setAttribute('p', new BufferAttribute(a, 4)); g.setAttribute('position', g.getAttribute('p')); g.setAttribute('k3', new BufferAttribute(k, 3)); } S.weave.material.uniforms.form.value = 0; p.g.add(S.weave); S.weave.visible = true; p.woven = true; }).catch(() => {});
+  const drop = (p) => { if (S.hole.parent === p.g) { scene.add(S.hole); S.hole.visible = false; holeWant = 0; } if (S.weave.parent === p.g) { scene.add(S.weave); S.weave.visible = false; } if (S.loom.parent === p.g) scene.add(S.loom); near.splice(near.indexOf(p), 1); for (const c of [p.main, p.back, ...p.minis.flatMap((m) => [m.c, m.flow])].filter(Boolean)) { grown.delete(c); c.dispose(); } p.g.removeFromParent(); };
 
   /* Everything is arranged on the screen first, in pixels, and then given a place in space. So it fits every screen */
   const view = () => ({ tall: W / H < 0.85, low: H < 520, nav: H < 520 ? 58 : 66 });
@@ -99,19 +104,19 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
     E.set(-ay * 0.9 + my * 0.035, -ax * 1.1 - mx * 0.07, 0, 'YXZ'); Q[4].setFromEuler(E); { const z = exp(-zoom), x = -s.sx * s.d / NEAR, near = max(0, zoom) ? 1 - z : 0; pos.set(x + (aimX * W / H * s.d / NEAR) * near, s.y + aimY * s.d / NEAR * near, s.d * z); } pos.applyQuaternion(Q[4]).multiplyScalar(k); quat.copy(Q[4]);
     if (m) { pos.applyQuaternion(m.g.quaternion).add(m.g.position); quat.premultiply(m.g.quaternion); } pos.applyQuaternion(p.g.quaternion).add(p.g.position); quat.premultiply(p.g.quaternion); return m;
   }
-  const paint = (id) => { const c = thing(id).colours ?? thing(id).sky, s = thing(id).sky.map(hex); return { a: mix([0.002, 0.004, 0.014], s[0], 0.4), b: mix(s[0], s[1], 0.62), c: s[2], ink: c[2] }; };
-  const skyFor = (to) => paint(to.item ?? SCENE[stations[to.s].id].sky ?? SCENE[stations[to.s].id].art);
+  const paint = (sky) => { const s = sky.map(hex); return { a: mix([0.002, 0.004, 0.014], s[0], 0.4), b: mix(s[0], s[1], 0.66), c: s[2], d: mix(s[0], s[3], 0.6), ink: sky[2] }; };
+  const skyFor = (to) => { const own = SCENE[stations[to.s].id].sky; return paint(to.item ? [...thing(to.item).sky.slice(0, 3), own[3]] : own); };
 
   /* ---------- Travel ---------- */
   function light(p, item) { // what shines, seen from where we are going
-    for (const o of near) { const mine = o === p; o.main.want = mine ? (item ? 0.05 : 1) : 0; o.back.want = mine ? (item ? 0.3 : 1) : 0; for (const m of o.minis) { const it = mine && m.id === item; m.c.want = mine ? (it ? 1 : item ? 0.06 : 1.15) : 0; if (m.flow) m.flow.want = it ? 1 : 0; m.on = it; } }
+    for (const o of near) { const mine = o === p; o.main.want = mine ? (item ? 0.05 : 1) : 0; if (o.back) o.back.want = mine ? (item ? 0.3 : 1) : 0; for (const m of o.minis) { const it = mine && m.id === item; m.c.want = mine ? (it ? 1 : item ? 0.06 : 1.15) : 0; if (m.flow) m.flow.want = it ? 1 : 0; m.on = it; } }
     if (item) { const m = p.minis.find((o) => o.id === item); grow(m.c); if (m.nodes.length && !m.flow) { m.flow = new Cloud(machine(m.nodes, m.links, m.art.colours), (phone ? 900 : 1500) * m.nodes.length + 1500, { form: 0 }); m.flow.level = 0; m.flow.share = 1.5; m.flow.want = 1; m.g.add(m.flow.points); grow(m.flow); } }
   }
   const SPEED = (u) => smooth(0, 0.2, u) * Math.pow(1 - u, 1.75), RUN = (() => { const t = [0]; for (let i = 1; i <= 200; i++) t.push(t[i - 1] + SPEED((i - 0.5) / 200)); return t.map((v) => v / t[200]); })(), run = (u) => { const x = clamp(0, 199.999, u * 200), i = floor(x); return lerp(RUN[i], RUN[i + 1], x - i); };
   let wonder = null;
   function go(to, { long = 0, span = 0 } = {}) {
     const from = now; now = { ...to }; ax *= 0.3; ay *= 0.3; trip?.done(); hot = -1; zoom = zoomWant = 0; moodWant = skyFor(to); let done; const there = new Promise((r) => (done = r));
-    if (calm.matches) { if (!here || here.s !== to.s) { const old = here; here = build(to.s, here ? here.g.position.clone() : new Vector3(), here ? here.g.quaternion.clone() : new Quaternion()); if (old) drop(old); } light(here, to.item); for (const c of [here.main, here.back, ...here.minis.flatMap((m) => [m.c, m.flow])]) if (c) { c.level = c.want; c.u.form.value = 1; } mood = moodWant; trip = null; done(); return there; }
+    if (calm.matches) { if (!here || here.s !== to.s) { const old = here; here = build(to.s, here ? here.g.position.clone() : new Vector3(), here ? here.g.quaternion.clone() : new Quaternion()); if (old) drop(old); } light(here, to.item); if (here.woven) S.weave.material.uniforms.form.value = 1; for (const c of [here.main, here.back, ...here.minis.flatMap((m) => [m.c, m.flow])]) if (c) { c.level = c.want; c.u.form.value = 1; } mood = moodWant; trip = null; done(); return there; }
     if (here && here.s === to.s && here.main.u.form.value > 0.5) { // a dive: into something small, back out, or across
       light(here, to.item); const m = here.minis.find((o) => o.id === (to.item ?? from.item)); trip = { kind: 'dive', t: 0, span: from.item && to.item ? 1.25 : 1.15, p0: cam.position.clone(), q0: cam.quaternion.clone(), m, across: !!(from.item && to.item), out: !to.item, done, there };
       blast = { x: mx * W / H * 0.6, y: -my * 0.6, s: 0.5, t: 0 }; return there;
@@ -125,7 +130,7 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
     const curve = new CubicBezierCurve3(p0, p0.clone().addScaledVector(fwd, reach * 0.4), P3.clone().addScaledVector(b, reach * 0.42), P3.clone());
     for (const [i, v] of [curve.v0, curve.v1, curve.v2, curve.v3].entries()) S.leg['w' + i].value.copy(v).sub(p0); S.leg.w3.value.copy(pos).sub(p0); S.river.position.copy(p0); S.gas.position.copy(p0);
     const A = mood ?? moodWant; S.leg.ca.value.set(...mix(A.b, A.c, 0.6)); S.leg.cb.value.set(...mix(moodWant.b, moodWant.c, 0.65));
-    { const w = WORLDS[SCENE[stations[to.s].id].past]; if (wonder) { grown.delete(wonder); wonder.dispose(); } wonder = new Cloud(w.make(), phone ? 9000 : 26000, { m: w.m, turn: [w.cam[0], 0.5] }); const k = 0.56, d = curve.getTangent(k), x = d.clone().cross(UP).normalize(); wonder.points.position.copy(curve.getPoint(k)).addScaledVector(x, (Math.random() < 0.5 ? -1 : 1) * 24).addScaledVector(UP, -3 + Math.random() * 9); wonder.points.quaternion.copy(cam.quaternion); wonder.points.scale.setScalar(5.4); wonder.level = 0; wonder.want = 0.95; scene.add(wonder.points); grow(wonder); }
+    const past = SCENE[stations[to.s].id].past; if (past === 'hole') { const k = 0.5, d = curve.getTangent(k), x = d.clone().cross(UP).normalize(), a = curve.getPoint(k).addScaledVector(x, Math.random() < 0.5 ? -27 : 27).addScaledVector(UP, 5); hang(scene, [a.x, a.y, a.z], 2.1); } else { const w = WORLDS[past]; if (wonder) { grown.delete(wonder); wonder.dispose(); } wonder = new Cloud(w.make(), phone ? 9000 : 26000, { m: w.m, turn: [w.cam[0], 0.5] }); const k = 0.56, d = curve.getTangent(k), x = d.clone().cross(UP).normalize(); wonder.points.position.copy(curve.getPoint(k)).addScaledVector(x, (Math.random() < 0.5 ? -1 : 1) * 24).addScaledVector(UP, -3 + Math.random() * 9); wonder.points.quaternion.copy(cam.quaternion); wonder.points.scale.setScalar(5.4); wonder.level = 0; wonder.want = 0.95; scene.add(wonder.points); grow(wonder); }
     trip = { kind: 'fly', t: 0, span: span || 2.5, q0: cam.quaternion.clone(), p0, curve, reach, old, done, there, roll: side(0.42), item: to.item }; blast = { x: 0, y: 0, s: long ? 0 : 0.55, t: 0 }; return there;
   }
 
@@ -139,7 +144,7 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
       r.curve.getPoint(s, cam.position); r.curve.getTangent(min(0.999, max(0.001, s)), T); D.copy(UP).applyAxisAngle(T, r.roll * sin(PI * smooth(0.05, 0.8, u))); M.lookAt(V[6].set(0, 0, 0), T, D); Q[2].setFromRotationMatrix(M);
       cam.quaternion.copy(r.q0).slerp(Q[2], smooth(0, 0.16, u)).slerp(Q[1], smooth(0.5, 0.94, u));
       const v = SPEED(u) / 0.42; warp = clamp(0, 1, v * 1.08 - 0.06); fov += 44 * smooth(0.05, 1, v); form = smooth(0.36, 0.98, u); here.main.u.form.value = form; S.leg.on.value = smooth(0, 0.1, u) * (1 - 0.86 * smooth(0.72, 1, u));
-      here.back.want = u > 0.45 ? (r.item ? 0.3 : 1) : 0; for (const m of here.minis) if (!m.on) m.c.want = u > 0.72 ? (r.item ? 0.06 : 1.15) : 0;
+      if (here.back) here.back.want = u > 0.45 ? (r.item ? 0.3 : 1) : 0; if (S.hole.parent === scene && u > 0.86) holeWant = 0; if (!r.home && u > 0.74) { r.home = true; blast = { x: S.lens.eye.value.x * W / H, y: S.lens.eye.value.y, s: 0.4, t: 0 }; flash = max(flash, 0.12); } for (const m of here.minis) if (!m.on) m.c.want = u > 0.72 ? (r.item ? 0.06 : 1.15) : 0;
       if (r.old && u > 0.1) { r.old.main.u.form.value = max(0, r.old.main.u.form.value - dt * 1.3); } if (r.old && u > 0.55) { drop(r.old); r.old = null; } if (wonder && u > 0.84) wonder.want = 0;
       if (u > 0.6) r.done(); if (u >= 1) trip = null;
     } else {
@@ -163,11 +168,15 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
     const t = (shared.t.value += dt * (calm.matches ? 0.25 : 1)); shared.calm.value = +calm.matches; listen(t, dt);
     const until = performance.now() + (trip || !here ? 6 : 9), order = [...grown].sort((a, b) => (b === here?.main) - (a === here?.main) || a.most - b.most); for (const c of order) { if (c.grow(c.most, until)) grown.delete(c); if (performance.now() > until) break; }
     if (!trip) { ax *= exp(-dt * 0.12); ay *= exp(-dt * 0.35); zoom += (zoomWant - zoom) * (1 - exp(-dt * 9)); } move(step);
-    if (moodWant) { mood ??= moodWant; const k = 1 - exp(-dt * (trip?.kind === 'fly' ? 1.5 : 2.4)); mood = { a: mix(mood.a, moodWant.a, k), b: mix(mood.b, moodWant.b, k), c: mix(mood.c, moodWant.c, k), ink: moodWant.ink }; for (const n of ['a', 'b', 'c']) S.shared[n].value.set(...mood[n]); }
+    if (moodWant) { mood ??= moodWant; const k = 1 - exp(-dt * (trip?.kind === 'fly' ? 1.5 : 2.4)); mood = { a: mix(mood.a, moodWant.a, k), b: mix(mood.b, moodWant.b, k), c: mix(mood.c, moodWant.c, k), d: mix(mood.d, moodWant.d, k), ink: moodWant.ink }; for (const n of ['a', 'b', 'c', 'd']) S.shared[n].value.set(...mood[n]); }
     S.shared.born.value += (bornWant - S.shared.born.value) * (1 - exp(-dt * 0.9));
-    for (const p of near) { p.main.tick(dt, 0, few); p.back.tick(dt, t * 0.004, few); p.minis.forEach((m, i) => { const over = hot === i && p === here && !now.item, on = m.on ? 1 : over ? 1.28 : 1; m.size = lerp(m.size ?? 1, on, min(1, dt * 7)); m.g.scale.setScalar(m.k * m.size); m.spin = m.on ? m.spin * exp(-dt * 2.2) : m.spin + dt * (over ? 1.4 : 0.22); m.c.limit = m.on ? undefined : max(m.c.few, floor((m.c.limit ?? m.c.made) * exp(-dt * 1.6))); if (over) m.c.level = min(2, m.c.level + dt * 5); m.c.tick(dt, sin(m.spin) * (m.on ? 1 : 0.6), few); m.c.u.mini.value += ((m.on ? 0 : 1) - m.c.u.mini.value) * min(1, dt * 2.5); if (m.flow) { m.flow.u.form.value = clamp(0, 1, m.flow.u.form.value + dt * (m.on && (!trip || trip.t > 0.5) ? 0.8 : -1.5)); if (calm.matches && m.on) m.flow.u.form.value = 1; m.flow.tick(dt, 0, 1); } }); }
+    for (const p of near) { p.main.tick(dt, 0, p.person ? max(few, 0.85) : few); p.back?.tick(dt, t * 0.004, few); p.minis.forEach((m, i) => { const over = hot === i && p === here && !now.item, on = m.on ? 1 : over ? 1.28 : 1; m.size = lerp(m.size ?? 1, on, min(1, dt * 7)); m.g.scale.setScalar(m.k * m.size); m.spin = m.on ? m.spin * exp(-dt * 2.2) : m.spin + dt * (over ? 1.4 : 0.22); m.c.limit = m.on ? undefined : max(m.c.few, floor((m.c.limit ?? m.c.made) * exp(-dt * 1.6))); if (over) m.c.level = min(2, m.c.level + dt * 5); m.c.tick(dt, sin(m.spin) * (m.on ? 1 : 0.6), few); m.c.u.mini.value += ((m.on ? 0 : 1) - m.c.u.mini.value) * min(1, dt * 2.5); if (m.flow) { m.flow.u.form.value = clamp(0, 1, m.flow.u.form.value + dt * (m.on && (!trip || trip.t > 0.5) ? 0.8 : -1.5)); if (calm.matches && m.on) m.flow.u.form.value = 1; m.flow.tick(dt, 0, 1); } }); }
     if (wonder) { wonder.tick(dt, 0, few); if (!wonder.want && wonder.level < 0.005) { grown.delete(wonder); wonder.dispose(); wonder = null; } }
     if (!trip && S.leg.on.value > 0.001) S.leg.on.value += ((now.item ? 0.03 : 0.14) - S.leg.on.value) * min(1, dt * 2);
+    if (here) { const L = S.loom, u = L.material.uniforms.on, near = !trip || trip.kind === 'dive' || trip.t > 0.6; if (L.parent !== here.g && near) { here.g.add(L); u.value = 0; } u.value += ((near ? (now.item ? 0.2 : 0.8) : 0) - u.value) * min(1, dt * 1.6); L.visible = u.value > 0.01; }
+    { const u = S.hole.material.uniforms.lit; u.value += ((holeWant * (now.item ? 0.3 : 1)) - u.value) * min(1, dt * 2.6); S.hole.visible = u.value > 0.01 && !!S.hole.parent; }
+    if (S.weave.visible && here?.woven) { const u = S.weave.material.uniforms; if (!trip || trip.t > 0.5) u.form.value = min(1, u.form.value + dt * 0.34); u.on.value += ((S.bloom.enabled ? 1 : 0.6) - u.on.value) * min(1, dt * 2); here.main.share = S.bloom.enabled ? 1 : 2.4; /* no glow on slow devices, so the face itself shines more */ }
+    { const h = shared.hand.value, x = mx * W / H, y = -my, far = Math.hypot(x - h[0], y - h[1]); h[0] += (x - h[0]) * min(1, dt * 12); h[1] += (y - h[1]) * min(1, dt * 12); h[2] = calm.matches ? 0 : min(1, h[2] * exp(-dt * 2.2) + far * dt * 9); }
     // before the beginning, and the beginning
     if (S.first.visible) { if (bang >= 0) bang += dt; S.bang.age.value = bang; if (bang > 7) S.first.visible = false; } if (S.heart.visible) { const u = S.heart.material.uniforms; u.power.value = bang < 0 ? min(1, u.power.value + dt * 0.7) : u.power.value * exp(-dt * 7); u.size.value = bang < 0 ? 2.4 + 0.4 * beat[0] + 0.1 * sin(t * 2.1) : u.size.value + dt * 30; if (bang > 1) S.heart.visible = false; }
     blast.t += dt; flash *= exp(-dt * 2.6); S.lens.blast.value.set(blast.x, blast.y, blast.s); S.lens.age.value = blast.t; S.lens.flash.value = flash;
@@ -180,7 +189,7 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
   S.size(W, H, cap); addEventListener('resize', resize);
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; }); canvas.addEventListener('webglcontextrestored', () => { lost = false; S.size(W, H, cap); });
   prev.set(0, 0, 6);
-  if (intro) { S.first.visible = S.heart.visible = true; moodWant = mood = paint('origin'); } else { cam.position.set(0, 0, 0); mood = skyFor(first); if (calm.matches) go(first); else go(first, { long: 150, span: 1.9 }); }
+  if (intro) { S.first.visible = S.heart.visible = true; moodWant = mood = paint(SCENE.home.sky); } else { cam.position.set(0, 0, 0); mood = skyFor(first); if (calm.matches) go(first); else go(first, { long: 150, span: 1.9 }); }
   requestAnimationFrame(frame);
   return {
     go, get at() { return now; }, get moving() { return !!trip; }, get ink() { return moodWant?.ink; },

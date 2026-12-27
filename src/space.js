@@ -1,6 +1,6 @@
 /* The universe between places: the glow of nebulas, clouds to fly through, stars that stretch into lines,
    a river of energy along every flight, the first moment, and the lens it is all seen through. */
-import { WebGLRenderer, Scene, PerspectiveCamera, Points, LineSegments, Mesh, BufferGeometry, BufferAttribute, InstancedBufferGeometry, InstancedBufferAttribute, ShaderMaterial, WebGLRenderTarget, HalfFloatType, AdditiveBlending, NoBlending, Vector2, Vector3, NoToneMapping, LinearSRGBColorSpace, EffectComposer, RenderPass, ShaderPass, UnrealBloomPass } from './three.js';
+import { WebGLRenderer, Scene, PerspectiveCamera, Points, LineSegments, Mesh, BufferGeometry, BufferAttribute, InstancedBufferGeometry, InstancedBufferAttribute, ShaderMaterial, WebGLRenderTarget, HalfFloatType, AdditiveBlending, NoBlending, NormalBlending, Vector2, Vector3, NoToneMapping, LinearSRGBColorSpace, EffectComposer, RenderPass, ShaderPass, UnrealBloomPass } from './three.js';
 import { world, phone } from './cloud.js';
 
 const v3 = () => new Vector3(), light = { blending: AdditiveBlending, depthTest: false, depthWrite: false, transparent: true };
@@ -17,26 +17,26 @@ export function makeSpace(canvas) {
   const rnd = (n, k) => new Float32Array(n * k).map(Math.random), square = new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]), 3), corners = new BufferAttribute(new Uint16Array([0, 1, 2, 2, 1, 3]), 1);
   const quad = (o) => { const g = new BufferGeometry(); g.setAttribute('position', square); g.setIndex(corners); const m = new Mesh(g, new ShaderMaterial(o)); m.frustumCulled = false; return m; };
   const lines = (g, o) => { const l = new LineSegments(g, new ShaderMaterial({ ...light, ...o })); l.frustumCulled = false; return l; };
-  const shared = { a: { value: v3() }, b: { value: v3() }, c: { value: v3() }, warp: { value: 0 }, vel: { value: v3() }, born: { value: 1 }, ...world };
+  const shared = { a: { value: v3() }, b: { value: v3() }, c: { value: v3() }, d: { value: v3() }, warp: { value: 0 }, vel: { value: v3() }, born: { value: 1 }, ...world };
   const leg = { w0: { value: v3() }, w1: { value: v3() }, w2: { value: v3() }, w3: { value: v3() }, ca: { value: v3() }, cb: { value: v3() }, on: { value: 0 } };
 
   /* The glow of the sky, and the walls of the tunnel when the flight is fast. Drawn small: it is soft anyway */
   const basis = { rx: { value: v3() }, ry: { value: v3() }, rz: { value: v3() }, tan: { value: new Vector2() }, shift: { value: v3() }, run: { value: 0 } };
-  far.add(quad({ depthTest: false, depthWrite: false, blending: NoBlending, uniforms: { ...shared, ...basis }, vertexShader: 'varying vec2 u; void main(){ u=position.xy; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `varying vec2 u; uniform vec3 a,b,c,rx,ry,rz,shift,vel,beat; uniform vec2 tan; uniform float t,warp,run,born;${NOISE}
+  far.add(quad({ depthTest: false, depthWrite: false, blending: NoBlending, uniforms: { ...shared, ...basis }, vertexShader: 'varying vec2 u; void main(){ u=position.xy; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `varying vec2 u; uniform vec3 a,b,c,d,rx,ry,rz,shift,vel,beat; uniform vec2 tan; uniform float t,warp,run,born;${NOISE}
 void main(){
-  vec3 d=normalize(rx*u.x*tan.x+ry*u.y*tan.y-rz),p=d*1.55+shift; float w=fbm(p*1.3+vec3(0.,t*.012,0.)),v=fbm(p*1.7+vec3(w*2.6,-w*1.9,w*1.4)+t*.01),x=fbm(p*3.3-vec3(v*2.2,w*2.,t*.015));
+  vec3 y=normalize(rx*u.x*tan.x+ry*u.y*tan.y-rz),p=y*1.55+shift; float w=fbm(p*1.3+vec3(0.,t*.012,0.)),v=fbm(p*1.7+vec3(w*2.6,-w*1.9,w*1.4)+t*.01),x=fbm(p*3.3-vec3(v*2.2,w*2.,t*.015));
   float body=smoothstep(.36,.78,v),fire=pow(smoothstep(.42,.86,v*.55+x*.62),2.),dark=smoothstep(.62,.36,x);
-  vec3 odd=mix(b.gbr,c.brg,.4); float veil=smoothstep(.45,.8,fbm(p*.9+7.3)); vec3 o=a*.7+mix(b,odd,veil*.55)*body*(.36+beat.x*.14)*(1.-.6*dark)+c*fire*(.36+beat.y*.42)*body+mix(odd,c,.5)*pow(body*x*1.7,4.)*.34;
-  if(warp>.01){ vec3 f=normalize(vel+vec3(0.,0.,1e-5)),s1=normalize(cross(f,vec3(.12,1.,.07))),s2=cross(f,s1); float z=dot(d,f),r=length(vec2(dot(d,s1),dot(d,s2)))+1e-4; vec2 q=vec2(dot(d,s1),dot(d,s2))/r; float deep=z/r;
+  vec3 odd=d; float veil=smoothstep(.45,.8,fbm(p*.9+7.3)); vec3 o=a*.7+mix(b,odd,veil*.8)*body*(.42+beat.x*.16)*(1.-.6*dark)+c*fire*(.36+beat.y*.42)*body+mix(odd,c,.5)*pow(body*x*1.7,4.)*.34;
+  if(warp>.01){ vec3 f=normalize(vel+vec3(0.,0.,1e-5)),s1=normalize(cross(f,vec3(.12,1.,.07))),s2=cross(f,s1); float z=dot(y,f),r=length(vec2(dot(y,s1),dot(y,s2)))+1e-4; vec2 q=vec2(dot(y,s1),dot(y,s2))/r; float deep=z/r;
     float e=fbm(vec3(q*2.4,deep*.8+run*.05)),g=fbm(vec3(q*7.,deep*.35+run*.11)+e*2.); float wall=smoothstep(.32,.8,e)*(.35+1.5*pow(smoothstep(.35,.8,g),2.));
-    vec3 odd2=b.gbr*1.5+vec3(.02,0.,.08); vec3 k=mix(mix(b*2.1,odd2,smoothstep(.35,.65,fbm(vec3(q*1.3,deep*.2+run*.02)+4.))),c*1.15,smoothstep(.42,.8,g))*wall*smoothstep(.02,.5,r)*.95+mix(c,vec3(1.),.45)*exp(-r*r*34.)*step(0.,z)*.34; o=mix(o,o*.35+k*.8,warp); }
+    vec3 odd2=d*1.5; vec3 k=mix(mix(b*2.1,odd2,smoothstep(.35,.65,fbm(vec3(q*1.3,deep*.2+run*.02)+4.))),c*1.15,smoothstep(.42,.8,g))*wall*smoothstep(.02,.5,r)*.95+mix(c,vec3(1.),.45)*exp(-r*r*34.)*step(0.,z)*.34; o=mix(o,o*.35+k*.8,warp); }
   gl_FragColor=vec4(o*born,1.); }` }));
 
   /* Clouds of gas around the way */
   const NC = phone ? 26 : 40, cg = new InstancedBufferGeometry(); cg.setAttribute('position', square); cg.setIndex(corners); cg.setAttribute('r', new InstancedBufferAttribute(rnd(NC, 4), 4)); cg.instanceCount = NC;
-  const gas = new Mesh(cg, new ShaderMaterial({ ...light, uniforms: { ...shared, ...leg }, vertexShader: `attribute vec4 r; varying vec2 u; varying vec3 k; varying float s; uniform vec3 ca,cb; uniform float on,t; ${WAY}
-void main(){ float x=.06+.88*r.x; vec3 d=dir(x),a=normalize(cross(d,vec3(.1,1.,.05))),b=cross(d,a); float g=6.28318*r.y,R=5.+38.*r.z*r.z,z; vec4 v=modelViewMatrix*vec4(bez(x)+(a*cos(g)+b*sin(g))*R,1.); float size=9.+20.*r.w+R*.35; z=-v.z;
-  float q=r.w*6.+t*.02; v.xy+=mat2(cos(q),-sin(q),sin(q),cos(q))*position.xy*size; gl_Position=projectionMatrix*v; u=position.xy; s=r.x*40.; k=mix(ca,cb,smoothstep(.25,.75,x+(r.y-.5)*.3)); k=mix(k,k.gbr,step(.6,r.w)*.75); float l=dot(k,vec3(.33)); k=max(vec3(0.),mix(vec3(l),k,1.6))*min(on,.35+on*.5)*step(.001,on)*on*smoothstep(3.,16.,z)*smoothstep(230.,60.,z)*(.3+.6*r.z); }`,
+  const gas = new Mesh(cg, new ShaderMaterial({ ...light, uniforms: { ...shared, ...leg }, vertexShader: `attribute vec4 r; varying vec2 u; varying vec3 k; varying float s; uniform vec3 ca,cb,d; uniform float on,t; ${WAY}
+void main(){ float x=.06+.88*r.x; vec3 w=dir(x),a=normalize(cross(w,vec3(.1,1.,.05))),b=cross(w,a); float g=6.28318*r.y,R=5.+38.*r.z*r.z,z; vec4 v=modelViewMatrix*vec4(bez(x)+(a*cos(g)+b*sin(g))*R,1.); float size=9.+20.*r.w+R*.35; z=-v.z;
+  float q=r.w*6.+t*.02; v.xy+=mat2(cos(q),-sin(q),sin(q),cos(q))*position.xy*size; gl_Position=projectionMatrix*v; u=position.xy; s=r.x*40.; k=mix(ca,cb,smoothstep(.25,.75,x+(r.y-.5)*.3)); k=mix(k,d*1.1,step(.6,r.w)*.85); float l=dot(k,vec3(.33)); k=max(vec3(0.),mix(vec3(l),k,1.6))*min(on,.35+on*.5)*step(.001,on)*on*smoothstep(3.,16.,z)*smoothstep(230.,60.,z)*(.3+.6*r.z); }`,
     fragmentShader: `varying vec2 u; varying vec3 k; varying float s; uniform float t;${NOISE} void main(){ float d=length(u); if(d>1.) discard; float n=fbm(vec3(u*1.9+s,t*.03+s)),m=fbm(vec3(u*4.+n*2.4,s)); gl_FragColor=vec4(k*pow(1.-d,1.3)*smoothstep(.3,.8,n)*(.3+1.3*m*m)*.62,1.); }` })); gas.frustumCulled = false; far.add(gas);
   const soft = new WebGLRenderTarget(4, 4, { type: HalfFloatType, depthBuffer: false });
   const back = quad({ depthTest: false, depthWrite: false, blending: NoBlending, uniforms: { s: { value: soft.texture } }, vertexShader: 'varying vec2 u; void main(){ u=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'varying vec2 u; uniform sampler2D s; void main(){ gl_FragColor=vec4(texture2D(s,u).rgb,1.); }' }); back.renderOrder = -9; scene.add(back);
@@ -59,6 +59,36 @@ void main(){ vec3 p=mod(position*${box}.-here,${box}.)-${box / 2}.; float d=leng
 void main(){ float x=position.x,s=position.y,q=position.z; vec3 d=dir(x),a=normalize(cross(d,vec3(.1,1.,.05))),b=cross(d,a); float tight=pow(sin(3.14159*clamp(x,0.,1.)),.7),g=6.28318*s*7.+x*(5.+9.*q)+t*.25*(q-.5),R=(.9+10.*q*q)*tight+.05+.35*sin(x*46.+s*60.+t*2.)*tight*(.3+beat.y);
   vec3 p=bez(x)+(a*cos(g)+b*sin(g))*R; vec4 v=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v; float z=-v.z,pulse=pow(.5+.5*sin(x*(50.+q*40.)-t*(5.+s*4.)+s*50.),10.);
   k=(mix(ca,cb,smoothstep(.2,.8,x+(s-.5)*.4))*.9+.05)*(.16+.3*beat.y*q+1.5*pulse)*smoothstep(0.,.5,q+.25)*on*smoothstep(.4,5.,z)*smoothstep(210.,30.,z)*smoothstep(0.,.06,x)*smoothstep(1.,.95,x); }`, fragmentShader: dot }); river.renderOrder = 1; scene.add(river);
+
+  /* A loom of light behind every place: long strings that cross, swing and carry the music */
+  const LR = phone ? 34 : 56, LS = phone ? 90 : 150, lg = new BufferGeometry(), la = new Float32Array(LR * LS * 6); for (let s = 0, o = 0; s < LR; s++) for (let i = 0; i < LS; i++) for (const q of [i, i + 1]) { la[o++] = q / LS * 2 - 1; la[o++] = (s + 0.5) / LR; la[o++] = s % 2; } lg.setAttribute('position', new BufferAttribute(la, 3));
+  const loom = lines(lg, { uniforms: { ...shared, on: { value: 0 } }, vertexShader: `uniform vec3 b,c,d,beat; uniform float on,t; varying vec3 k;
+void main(){ float x=position.x,s=position.y,o=position.z*2.-1.,w=t*.22; float fold=sin(x*3.1+w+s*2.4)*.9+sin(x*7.3-w*1.7+s*5.)*.3,swing=sin(x*22.+t*(2.+s)+s*30.)*(.03+.2*beat.y*beat.y);
+  vec3 p=vec3(x*24.,(s-.5)*(3.+5.5*pow(.5+.5*sin(x*2.3+w*.8),1.5))+fold*2.6+o*sin(x*5.+w)*.8+swing,-15.+cos(x*2.6+w+s*3.)*3.5*o-abs(x)*4.); vec4 v=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v;
+  float run=pow(.5+.5*sin(x*9.*o-t*1.6+s*43.),14.); k=mix(mix(b*1.5,d*1.3,smoothstep(.1,.6,s+sin(x*2.+w)*.3)),c,smoothstep(.55,1.,s+sin(x*3.-w)*.25))*(.1+.16*beat.x+.9*run)*pow(1.-abs(x),.8)*on; }`, fragmentShader: dot }); loom.visible = false; loom.renderOrder = -3; scene.add(loom);
+
+  /* Bright stars with rays, and comets that cross the sky */
+  const fg = new BufferGeometry(), FN = 70; fg.setAttribute('position', new BufferAttribute(rnd(FN, 3), 3)); fg.setAttribute('r', new BufferAttribute(rnd(FN, 3), 3)); const flare = new Points(fg, new ShaderMaterial({ ...light, uniforms: { ...shared, ...at }, vertexShader: `attribute vec3 r; uniform vec3 here,vel,c,d,beat; uniform float t,px,born; varying vec3 k;
+void main(){ vec3 p=mod(position*${box}.-here,${box}.)-${box / 2}.; float z=length(p); gl_Position=projectionMatrix*vec4((viewMatrix*vec4(p,0.)).xyz,1.); gl_PointSize=px*(16.+58.*r.x*r.x)*(.75+.25*sin(t*(.6+r.y)+r.z*40.)+.35*beat.z*r.y); k=mix(vec3(.75,.85,1.),mix(c,d,step(.5,r.z)),.45)*smoothstep(${box / 2}.,70.,z)*smoothstep(12.,34.,z)*born*(1.-.8*smoothstep(4.,40.,length(vel))); }`,
+    fragmentShader: 'varying vec3 k; void main(){ vec2 u=abs(gl_PointCoord*2.-1.); float r=length(u); float a=exp(-r*r*90.)*1.8+.05*exp(-r*r*8.)+.011/(u.x+.012)*exp(-u.y*u.y*0.)*smoothstep(1.,0.,u.y)*smoothstep(.16,0.,u.x)*.5+.011/(u.y+.012)*smoothstep(1.,0.,u.x)*smoothstep(.16,0.,u.y)*.5; gl_FragColor=vec4(k*a*smoothstep(1.,.6,r),1.); }' })); flare.frustumCulled = false; scene.add(flare);
+  const CN = 4, CT = phone ? 90 : 170, kg = new BufferGeometry(), ka = new Float32Array(CN * CT * 3); for (let i = 0; i < CN * CT; i++) { ka[i * 3] = Math.floor(i / CT); ka[i * 3 + 1] = (i % CT) / CT; ka[i * 3 + 2] = Math.random(); } kg.setAttribute('position', new BufferAttribute(ka, 3));
+  const comets = new Points(kg, new ShaderMaterial({ ...light, uniforms: { ...shared, rx: basis.rx, ry: basis.ry, rz: basis.rz }, vertexShader: `uniform vec3 rx,ry,rz,c,d; uniform float t,px,born,warp; varying vec3 k; float h(float n){ return fract(sin(n*91.7)*4375.5); }
+void main(){ float i=position.x,f=position.y,q=position.z,w=t/(7.+i*2.3)+i*.37,n=floor(w)+i*17.,u=fract(w)*3.2; float side=h(n)<.5?-1.:1.; vec2 a=vec2(-side*(1.3+h(n+2.)*.4),.25+h(n+1.)*.8),g=vec2(side*2.6,-.35-h(n+3.)*.7); float s=u-f*.34; vec2 p=a+g*s+vec2(h(q*7.+i)-.5,h(q*13.)-.5)*f*f*.13;
+  vec3 y=(rx*p.x*1.1+ry*p.y*.62-rz*1.6)*30.; gl_Position=projectionMatrix*vec4((viewMatrix*vec4(y,0.)).xyz,1.); gl_PointSize=px*mix(5.5,1.3,pow(f,.35)); k=mix(vec3(1.),mix(c,d,step(.5,h(n+5.))),smoothstep(0.,.35,f))*pow(1.-f,2.)*step(0.,s)*step(u,1.6)*(f<.01?3.:.75)*born*(1.-warp); }`, fragmentShader: round })); comets.frustumCulled = false; scene.add(comets);
+
+  /* A black hole. Light really bends around it: the disc behind it is seen above and below */
+  const hole = quad({ blending: NormalBlending, premultipliedAlpha: true, transparent: true, depthTest: false, depthWrite: false, uniforms: { ...shared, eye: { value: v3() }, lit: { value: 0 } }, vertexShader: 'varying vec2 u; varying vec3 at; uniform vec3 eye; void main(){ u=position.xy; vec3 f=normalize(eye),x=normalize(cross(vec3(0.,1.,0.),f)),y=cross(f,x); at=(x*u.x+y*u.y)*14.; gl_Position=projectionMatrix*modelViewMatrix*vec4(at,1.); }', fragmentShader: `varying vec2 u; varying vec3 at; uniform vec3 eye,c,d; uniform float t,lit;${NOISE}
+void main(){ float edge=smoothstep(1.,.72,length(u)); if(edge<=0.||lit<.004) discard; vec3 v=normalize(at-eye),p=at-v*13.; float b=dot(p,v); p=p-v*b-v*sqrt(max(0.,196.-dot(p-v*b,p-v*b))); vec3 L=cross(p,v); float h2=dot(L,L); vec3 o=vec3(0.); float gone=0.,thick=0.;
+  for(int i=0;i<${phone ? 56 : 84};i++){ float r=length(p); if(r<1.02){ gone=1.; break; } if(r>14.6) break; float s=clamp(r*.17,.07,.62); vec3 q=p; v+=-1.5*h2*p/pow(r,5.)*s; p+=v*s;
+    if(q.y*p.y<0.){ vec3 m=mix(q,p,q.y/(q.y-p.y)); float R=length(m.xz); if(R>2.5&&R<9.){ float a=atan(m.z,m.x),spin=t*2.6/pow(R,1.5); vec2 g=vec2(cos(a-spin),sin(a-spin)); float n=fbm(vec3(g*R*.8,R*1.9)),band=.55+.45*sin(R*5.+n*5.),f=smoothstep(2.5,3.1,R)*smoothstep(9.,4.,R); float side=1.+.75*dot(normalize(vec3(-m.z,0.,m.x)),-normalize(v)); vec3 k=mix(mix(vec3(1.,.93,.8),c*1.2,smoothstep(2.6,5.,R)),d*.8,smoothstep(5.,9.,R)); o+=(1.-thick)*k*f*(.25+n*1.5)*band*pow(max(side,.05),2.)*1.7; thick=min(1.,thick+f*n*.75); } } }
+  gl_FragColor=vec4(o*edge*lit,max(gone,thick*.7)*edge*min(1.,lit*2.)); }` }); hole.visible = false; hole.renderOrder = -5; scene.add(hole);
+
+  /* Threads that weave a portrait */
+  const weave = lines(new BufferGeometry(), { uniforms: { ...shared, form: { value: 0 }, on: { value: 0 } }, vertexShader: `attribute vec4 p; attribute vec3 k3; uniform vec3 beat,c,d; uniform float t,form,on; varying vec3 k;
+void main(){ float s=k3.x,f=k3.y,h=fract(sin(s*713.1+k3.z*7.)*4375.5),wait=h*.45,e=smoothstep(wait,wait+.5,form),far=1.-e; vec3 q=p.xyz; float side=h<.5?-1.:1.,seen=smoothstep(far*1.25-.2,far*1.25,side>0.?f:1.-f);
+  float loose=far*far+.018*(1.-smoothstep(.04,.2,p.w)); q.y+=sin(f*24.+t*(3.+h*3.)+h*40.)*(loose*1.6+.012*beat.y); q.z+=cos(f*17.-t*3.+h*60.)*loose*2.6+far*side*3.;
+  float run=pow(.5+.5*sin(f*(k3.z>.5?16.:9.)*side-t*2.3+h*50.),18.); vec3 tone=mix(mix(vec3(1.,.72,.42),vec3(1.,.93,.8),smoothstep(.2,.7,p.w)),mix(c,d,h),k3.z>.5?.28:.6);
+  k=tone*(p.w*(k3.z>.5?.95:.4)+far*.22+run*(.1+p.w*.9+far*.4))*seen*on*smoothstep(0.,.12,f)*smoothstep(1.,.88,f); gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.); }`, fragmentShader: dot }); weave.visible = false; scene.add(weave);
 
   /* The first moment. Everything falls into one point, then leaves it */
   const NB = phone ? 26000 : 60000, bg = new BufferGeometry(); bg.setAttribute('position', new BufferAttribute(rnd(NB, 3), 3));
@@ -99,13 +129,13 @@ void main(){
 
   let W = 1, H = 1; const V = v3(), Q = new Vector3();
   return {
-    gl, cam, scene, river, gas, first, heart, bang, bloom, lens: lens.uniforms, shared, leg,
-    size(w, h, dpr) { W = w; H = h; gl.setPixelRatio(dpr); gl.setSize(w, h, false); film.setPixelRatio(dpr); film.setSize(w, h); soft.setSize(Math.ceil(w / (phone ? 3 : 4)), Math.ceil(h / (phone ? 3 : 4))); cam.aspect = w / h; lens.uniforms.aspect.value = w / h; world.px.value = (h / 900) * dpr * (w < h ? 1.06 : 1); },
+    gl, cam, scene, loom, hole, weave, river, gas, first, heart, bang, bloom, lens: lens.uniforms, shared, leg,
+    size(w, h, dpr) { W = w; H = h; gl.setPixelRatio(dpr); gl.setSize(w, h, false); film.setPixelRatio(dpr); film.setSize(w, h); soft.setSize(Math.ceil(w / (phone ? 3 : 4)), Math.ceil(h / (phone ? 3 : 4))); cam.aspect = world.hand.value[3] = w / h; lens.uniforms.aspect.value = w / h; world.px.value = (h / 900) * dpr * (w < h ? 1.06 : 1); },
     render(dt) {
       cam.updateProjectionMatrix(); cam.updateMatrixWorld(); const e = cam.matrixWorld.elements, k = Math.tan(cam.fov * Math.PI / 360), P = cam.position, m = (v) => ((v % box) + box) % box;
       basis.rx.value.set(e[0], e[1], e[2]); basis.ry.value.set(e[4], e[5], e[6]); basis.rz.value.set(e[8], e[9], e[10]); basis.tan.value.set(k * cam.aspect, k); at.here.value.set(m(P.x), m(P.y), m(P.z)); basis.shift.value.set(P.x, P.y, P.z).multiplyScalar(0.0055); basis.run.value += shared.vel.value.length() * dt;
       V.copy(shared.vel.value); const s = V.length(); Q.set(0, 0, 0); if (s > 1) { V.divideScalar(s).multiplyScalar(100).add(P).project(cam); if (V.z < 1) Q.set(Math.max(-1, Math.min(1, V.x)), Math.max(-1, Math.min(1, V.y)), 0); } lens.uniforms.eye.value.set(Q.x, Q.y); lens.uniforms.warp.value = shared.warp.value; lens.uniforms.t.value = world.t.value % 7;
-      gas.visible = river.visible = leg.on.value > 0.004; gl.setRenderTarget(soft); gl.render(far, cam); gl.setRenderTarget(null); film.render(dt);
+      if (hole.visible) { hole.updateMatrixWorld(); hole.material.uniforms.eye.value.copy(P); hole.worldToLocal(hole.material.uniforms.eye.value); } gas.visible = river.visible = leg.on.value > 0.004; gl.setRenderTarget(soft); gl.render(far, cam); gl.setRenderTarget(null); film.render(dt);
     },
   };
 }
