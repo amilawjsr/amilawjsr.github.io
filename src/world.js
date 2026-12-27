@@ -16,11 +16,12 @@ const clamp = (a, b, v) => min(b, max(a, v)), smooth = (a, b, v) => { const k = 
 /* What each place looks like. `art` stands in front, `behind` is a wonder in its sky: [name, position, size, tilt]. `past` is what the flight to it sweeps by */
 const SCENE = {
   home: { art: 'emblem', behind: ['origin', [0, -3.4, -15], 4.6, 0.36], past: 'origin', sky: ['#070318', '#5427d6', '#ff74b4', '#1f8dff'] },
+  journey: { art: 'ascent', behind: ['origin', [3.5, 4.5, -24], 3.6, 0.55], past: 'origin', sky: ['#0a0828', '#3f35d8', '#ffa070', '#e8488c'] },
   networks: { art: 'tower', behind: ['signal', [2, -7, -26], 7, 0.05], past: 'origin', sky: ['#01081c', '#0a56d8', '#46f2ea', '#7a36ff'] },
   integration: { art: 'bridge', behind: ['season', [7.5, -1.2, -15], 3.4, 0], past: 'season', sky: ['#120410', '#b8402c', '#ffb454', '#6a3cf0'] },
   table: { art: 'city', behind: ['dawn', [0, -5.5, -20], 5, 0.05], past: 'hole', sky: ['#01100e', '#0c8a62', '#c4f26a', '#0c7ed0'] },
   foundry: { art: 'forge', behind: ['mind', [-7, 3.4, -16], 3, 0.1], past: 'mind', sky: ['#050722', '#4334e4', '#48dcff', '#d838b8'] },
-  arena: { art: 'bloom', dim: 0.5, behind: ['together', [0, 2, -10], 3.6, 0], past: 'bloom', sky: ['#120224', '#9a20c8', '#ff7cae', '#2a5cff'] },
+  arena: { art: 'bloom', dim: 0.16, gallery: true, behind: ['together', [0, 2, -10], 3.6, 0], past: 'bloom', sky: ['#120224', '#9a20c8', '#ff7cae', '#2a5cff'] },
   research: { art: 'sight', behind: ['hole', [4.5, 6.6, -30], 0.92, 0.2], past: 'origin', sky: ['#070420', '#4a2cc4', '#ff9a5c', '#0ea8a0'] },
   contact: { art: 'human', behind: ['dawn', [0, -7, -20], 5.4, 0.05], past: 'season', sky: ['#0a0518', '#8a3468', '#ffc27a', '#4a4af0'] },
 };
@@ -58,7 +59,7 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
     const recipe = a.make(), still = !a.fig || a.fig.still, fig = still ? null : stamp(a.fig, hex(a.sky[2]));
     p.main = new Cloud(fig ? (i) => (i < BODY ? fig(i) : recipe(i)) : recipe, phone ? 46000 : 116000, { m: a.m ?? 9, turn: a.cam.slice(0, 2), sway: a.cam[4], form: 0 }); g.add(p.main.points); if (def.art === 'human') { p.person = true; person(p); } p.main.share = def.dim ?? 0.86; grow(p.main);
     if (def.behind[0] === 'hole') { const [, at, k] = def.behind; p.back = null; hang(g, W < H ? [at[0] * 0.3, at[1], at[2]] : at, k); } else { const [id, at, k, tilt] = def.behind, w = WORLDS[id]; p.back = new Cloud(w.make(), phone ? 12000 : 34000, { m: w.m, turn: [w.cam[0], tilt], form: 1 }); p.back.points.position.set(...at); p.back.points.scale.setScalar(k); p.back.share = 0.62; p.back.level = 0; g.add(p.back.points); grow(p.back); }
-    p.minis = (st.items ?? []).map((id) => { const q = SCULPTURES[id], h = new Group(), c = new Cloud(q.make(), phone ? 30000 : 78000, { turn: q.cam.slice(0, 2), sway: q.cam[4], mini: 1 }); c.few = phone ? 2600 : 4600; c.level = 0; c.share = 1.2; h.add(c.points); g.add(h); grow(c, c.few); return { id, g: h, c, art: q, spin: 0 }; });
+    p.minis = (st.items ?? []).map((id) => { const q = SCULPTURES[id], h = new Group(), c = new Cloud(q.make(), phone ? 30000 : 78000, { turn: q.cam.slice(0, 2), sway: q.cam[4], mini: 1 }); c.few = def.gallery ? (phone ? 4200 : 11000) : phone ? 2600 : 4600; c.level = 0; c.share = 1.2; h.add(c.points); g.add(h); grow(c, c.few); return { id, g: h, c, art: q, spin: 0 }; });
     arrange(p); near.push(p); return p;
   }
   /* The black hole hangs in a sky, or beside a flight. There is only one */
@@ -77,11 +78,11 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
     const { tall, low, nav } = view(), n = p.minis.length;
     if (!n) p.shot = tall ? frameFor(p.cam, H * 0.3, H - nav - H * 0.08, -W * 0.12, W * 1.12) : frameFor(p.cam, H * 0.1, H - nav - H * 0.06, W * (low ? 0.36 : 0.24), W * (low ? 1 : 0.98));
     else {
-      const per = tall ? (n > 6 ? 3 : n > 4 ? 3 : min(n, 3)) : n, rows = Math.ceil(n / per), label = low ? 37 : tall ? 34 : 46, cell = (tall ? W : min(W - 40, 1240)) / per, r = tall ? min(cell * 0.32, (H * 0.44 - nav) / rows / 2 - label / 2) : min(low ? 23 : 62, cell * 0.38, H * 0.085), high = r * 2 + label + (tall ? 6 : 0);
+      const big = p.def.gallery && !low, per = tall ? min(n, 3) : big ? Math.ceil(n / 2) : n, rows = Math.ceil(n / per), label = low ? 37 : tall ? 34 : 46, cell = (tall ? W : min(W - 40, 1240)) / per, r = tall ? min(cell * 0.32, (H * (big ? 0.66 : 0.44) - nav) / rows / 2 - label / 2) : min(low ? 23 : big ? 104 : 62, cell * 0.38, big ? (H * 0.7 - nav) / 4 - label / 2 : H * 0.085), high = r * 2 + label + (tall ? 6 : 0);
       const start = H - nav - rows * high + r; p.r = r;
-      p.shot = tall ? frameFor(p.cam, H * 0.2, start - r, -W * 0.16, W * 1.16) : frameFor(p.cam, low ? 8 : H * 0.05, start - r * 0.5, W * (low ? 0.32 : 0.23), W * (low ? 1 : 0.98));
+      p.shot = big ? frameFor(p.cam, H * 0.12, H * 0.72, -W * 0.1, W * 1.1) : tall ? frameFor(p.cam, H * 0.2, start - r, -W * 0.16, W * 1.16) : frameFor(p.cam, low ? 8 : H * 0.05, start - r * 0.5, W * (low ? 0.32 : 0.23), W * (low ? 1 : 0.98));
       p.minis.forEach((m, i) => {
-        const row = floor(i / per), many = min(per, n - row * per), x = W / 2 + (i % per - (many - 1) / 2) * cell, f = (x / W * 2 - 1), y = start + row * high - (tall ? 0 : f * f * H * (low ? 0.05 : 0.1)), z = p.shot.d * (tall ? 0.3 : 0.32);
+        const row = floor(i / per), many = min(per, n - row * per), x = W / 2 + (i % per - (many - 1) / 2) * cell, f = (x / W * 2 - 1), y = start + row * high - (tall || big ? 0 : f * f * H * (low ? 0.05 : 0.1)), z = p.shot.d * (tall ? 0.3 : 0.32);
         const [X, Y, Z] = seat(x, y, z, p.shot.y, p.shot.d, p.shot.sx), k = r / H * 2 * (p.shot.d - z) / NEAR / (2.05 * m.art.cam[2] / 6.6); m.g.position.set(X, Y, Z); m.k = k; m.g.rotation.set(0, -f * 0.5, 0); m.r = r; inside(m);
       });
     }

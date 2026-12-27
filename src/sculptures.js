@@ -1,4 +1,4 @@
-/* One artwork for every piece of work. Each is a list of [share of particles, how to place one].
+/* One artwork for every craft, chapter and project. Each is a list of [share of particles, how to place one].
    The whole number of a kind is its way of moving, the fraction is its phase or strength:
    0 rests, 1 carries a pulse of light, 2 turns, 3 rises, 4 falls, 5 ripples outward, 6 beats with the music, 7 flies.
    Below zero it moves like water. */
@@ -23,87 +23,87 @@ const any = (list) => () => pick(list)();
 
 const ART = {};
 /* ---------- Signal ---------- */
-ART['ipmpls-5g'] = [['#082a52', '#1668c0', '#54d6ff', '#eafcff'], (P) => {
+ART['transport'] = [['#082a52', '#1668c0', '#54d6ff', '#eafcff'], (P) => {
   const seg = [], ends = [];
   (function grow(p, a, b, len, k, s) { const e = [p[0] + cos(a) * cos(b) * len, p[1] + sin(a) * len, p[2] + cos(a) * sin(b) * len]; seg.push([p, e, s, k]); if (!k) { ends.push(e); return; } const m = k > 5 ? 3 : 2; for (let i = 0; i < m; i++) grow(e, a * 0.55 + (i - (m - 1) / 2) * 0.62 + G() * 0.1, b * 0.55 + (R() - 0.5) * 1.1, len * 0.84, k - 1, s + 1); })([-2.45, 0.2, 0], 0, 0, 0.98, 7, 0);
   const level = Array.from({ length: 8 }, (_, s) => seg.filter((g) => g[2] === s));
   return [[8, () => { const [a, b, s, k] = pick(level[floor(pow(R(), 0.6) * 8)]), t = R(), p = at(a, b, t), w = 0.005 + k * 0.006; return out(p[0] + G() * w, p[1] + G() * w, p[2] + G() * w, 1 + F((s + t) / 8.1), ramp(P, 0.35 + s * 0.08), 0.5, 0.1 + k * 0.04); }],
     [1.2, () => { const e = pick(ends); return out(e[0] + G() * 0.03, e[1] + G() * 0.03, e[2] + G() * 0.03, 6.1, P[3], 0.6, R() * 0.5); }]];
 }, { cam: [0.1, 0.1, 6.6, 0.2, 0.3], fig: { x: -2.1, y: -1.35, to: [-2.2, 0.05, 0] } }];
-ART['network-test-measurement'] = [['#0a2350', '#2a6cf0', '#5ff0e0', '#ffffff'], (P) => [[1, () => {
+ART['proof'] = [['#0a2350', '#2a6cf0', '#5ff0e0', '#ffffff'], (P) => [[1, () => {
   const u = R(), a = u * TAU * 11, d = exp(-u * 1.25), w = 0.008;
   return out(1.95 * sin(a * 2 + 0.6) * d + G() * w, 0.15 + 1.35 * sin(a * 3.01) * d + G() * w, 1.3 * sin(a * 1.997 + 1.9) * d + G() * w, 1 + wrap(u * 3), ramp(P, 0.25 + u * 0.7), 0.4 + u * 0.3, R() * 0.3);
 }]], { cam: [0.4, 0.15, 6.4, 0.2, 0.7] }];
-ART['sdwan-ucpe'] = [['#102a5c', '#2f7fd0', '#7fe0e8', '#ffe0a8'], (P) => [[1, () => {
+ART['fabric'] = [['#102a5c', '#2f7fd0', '#7fe0e8', '#ffe0a8'], (P) => [[1, () => {
   const i = floor(R() * 34), warp = R() < 0.5, u = R() * 2 - 1, v = (i + 0.5) / 17 - 1, up = sin(u * PI * 17 + (i % 2) * PI) * 0.05, gold = i % 11 === 5;
   const x = (warp ? v : u) * 2.3, z = (warp ? u : v) * 1.9;
   return out(x + G() * 0.006, (warp ? up : -up) + G() * 0.006, z + G() * 0.006, -0.98, gold ? P[3] : ramp(P, warp ? 0.35 : 0.6), gold ? 0.85 : 0.42, gold ? 0.35 : 0.12);
 }]], { cam: [0.6, 0.62, 6.4, 0.2, 0.25], fig: { to: [-0.9, -0.25, 0.4] } }];
-ART['sase-strategy'] = [['#06203a', '#1d6ea8', '#74d8ff', '#ffe2ac'], (P) => [
+ART['trust'] = [['#06203a', '#1d6ea8', '#74d8ff', '#ffe2ac'], (P) => [
   [5, () => { const i = floor(R() * 22), h = R() * PI / 2, a = i / 22 * TAU + (R() < 0.5 ? h : -h) * 1.4, r = 1.75; return out(cos(a) * cos(h) * r, -1 + sin(h) * r, sin(a) * cos(h) * r, 1 + wrap(h / PI * 2), ramp(P, 0.45 + h * 0.2), 0.5, 0.15); }],
   [3, () => { const a = R() * TAU, m = sqrt(R()) * 2.7, dome = m < 1.75 ? -1 + sqrt(3.06 - m * m) : -1; return out(cos(a) * m, 2.3, sin(a) * m, 4 + F((2.3 - dome) / 4), P[2], 0.42, 0.12 + R() * 0.15); }],
   [1, glow(0, -0.72, 0, 0.13, P[3], 0.9)], [0.6, () => { const a = R() * TAU, m = abs(G()) * 0.6; return out(cos(a) * m, -1, sin(a) * m, 0, P[3], 0.4 * exp(-m), 0.2); }]],
 { cam: [0.2, 0.2, 6.4, 0.16, 0.4], fig: { x: -0.32, y: -1.02, s: 0.42, to: [0, -0.7, 0] } }];
-ART['cloud-native-core'] = [['#0b2244', '#3c78b8', '#a8dcff', '#ffffff'], (P) => {
+ART['telco-cloud'] = [['#0b2244', '#3c78b8', '#a8dcff', '#ffffff'], (P) => {
   const puff = Array.from({ length: 16 }, (_, i) => { const a = i / 16 * TAU, m = i < 4 ? 0.3 : 1.15; return [cos(a) * m * 1.35, 0.95 + (i < 4 ? 0.35 : 0) + G() * 0.09, sin(a) * m * 0.5, i < 4 ? 0.62 : 0.42 + R() * 0.16]; });
   return [[6, () => { const c = pick(puff), v = ball(), m = c[3] * (0.9 + R() * 0.12); if (v[1] < -0.3) v[1] = -0.3; const l = 0.5 + v[1] * 0.5; return out(c[0] + v[0] * m, c[1] + v[1] * m, c[2] + v[2] * m, 0.5, ramp(P, 0.2 + l * 0.75), 0.16 + l * 0.5, R() * 0.3); }],
     [3, () => { const c = pick(puff); return out(c[0] + G() * 0.22, c[1] - 0.15, c[2] + G() * 0.22, 4 + 0.5, P[2], 0.6, 0.12); }],
     [2, () => { const a = R() * TAU; return out(cos(a) * 2.4, -1.2, sin(a) * 2.4, 5 + floor(R() * 5) / 5, P[1], 0.8, 0.2); }], [1.5, sea(P, -1.2, 0.2, 3)]];
 }, { cam: [0.2, 0.2, 6.5, 0.16, 0.3] }];
-ART['network-orchestration'] = [['#1a1650', '#3a5fe0', '#62e4e8', '#ffd08a'], (P) => [[1, () => {
+ART['conductor'] = [['#1a1650', '#3a5fe0', '#62e4e8', '#ffd08a'], (P) => [[1, () => {
   const row = floor(R() * 6), r = 0.95 + row * 0.42, c = 14 + row * 7, i = floor(R() * c), a = PI * (0.04 + 0.92 * (i + 0.5) / c), h = (0.65 + row * 0.26) * (0.7 + 0.3 * sin(a * 3 + row)), u = R();
   return out(cos(a) * r + G() * 0.006, -1.15 + row * 0.12 + u * h, -sin(a) * r + 0.9 + G() * 0.006, u > 0.97 ? 6.15 : 1 + wrap(a / PI + row * 0.16), ramp(P, 0.3 + row * 0.13), u > 0.97 ? 0.95 : 0.5, u > 0.97 ? 0.6 : 0.14);
 }]], { cam: [0, 0.3, 6.2, 0.2, 0.18], fig: { x: 0, y: -1.42, z: 0.9, s: 0.5, to: [0.55, 0.1, 0] } }];
-ART['gpon-programme'] = [['#081c3c', '#2456a0', '#60b8ff', '#ffc874'], (P) => {
+ART['light'] = [['#081c3c', '#2456a0', '#60b8ff', '#ffc874'], (P) => {
   const star = [0, 1.75, 0], H = Array.from({ length: 22 }, (_, i) => { const a = i * 2.4, m = 0.55 + sqrt(i / 22) * 1.9; return [cos(a) * m, -1.1, sin(a) * m, 0.13 + R() * 0.07]; });
   return [[4, () => { const h = pick(H), t = R(), p = bend(star, [h[0] * 0.75, 0.9, h[2] * 0.75], [h[0], h[1] + h[3] * 1.8, h[2]], t); return out(...p, 1 + F(t * 0.99), P[2], 0.5, 0.12); }],
     [4, () => { const [x, y, z, s] = pick(H), e = floor(R() * 3), u = R() * 2 - 1, a = R() < 0.5 ? -1 : 1, b = R() < 0.5 ? -1 : 1; if (R() < 0.35) { const t = R(); return out(x + a * s * (1 - t), y + s + t * s * 0.8, z + (R() < 0.5 ? b * s : u * s), 0, P[3], 0.4, 0.12); } const q = [[u * s, a * s * 0.5 + s * 0.5, b * s], [a * s, u * s * 0.5 + s * 0.5, b * s], [a * s, b * s * 0.5 + s * 0.5, u * s]][e]; return out(x + q[0], y + q[1], z + q[2], 0, P[3], 0.4, 0.12); }],
     [1.2, () => { const h = pick(H); return out(h[0] + G() * 0.03, h[1] + 0.09 + G() * 0.03, h[2] + G() * 0.03, 6.1, WARM, 0.8, 0.5); }], [0.7, glow(...star, 0.07, WHITE)], [2, sea(P, -1.12, 0.06, 3.4)]];
 }, { cam: [0.3, 0.36, 6.4, 0.16, 0.5], fig: { to: [-0.02, 1.72, 0] } }];
 /* ---------- Season ---------- */
-ART['trcsl-imei'] = [['#5a1a0c', '#d0491a', '#ffa848', '#fff0cc'], (P) => [[1, () => {
+ART['identity'] = [['#5a1a0c', '#d0491a', '#ffa848', '#fff0cc'], (P) => [[1, () => {
   const i = floor(sqrt(R()) * 24), r = (i + 0.6) / 24, a = R() * TAU, m = r + 0.045 * sin(a * 2 + r * 7) + 0.02 * sin(a * 5 + i) * r, x = cos(a) * m * 1.15 + 0.12 * (1 - r) * sin(a * 0.5), y = sin(a) * m * 1.62;
   const gap = sin(a * 3 + i * 1.9) + sin(a * 7 + i * 4.1) > 1.35;
   return out(x + G() * 0.008, y + 0.2 + G() * 0.008, 0.45 * (1 - r * r) + G() * 0.01, 1 + wrap((y + 1.7) / 6.8), ramp(P, 0.3 + (1 - r) * 0.5), gap ? 0.05 : 0.62, R() * 0.25);
 }]], { cam: [0.1, 0.02, 6.4, 0.16, 0.35], fig: { to: [-0.8, -0.3, 0.2] } }];
-ART['telco-solutions-portfolio'] = [['#6a2c0c', '#d9822a', '#ffd488', '#fffaf0'], (P) => {
+ART['listening'] = [['#6a2c0c', '#d9822a', '#ffd488', '#fffaf0'], (P) => {
   const c = [-0.25, 0.65, 0], S = Array.from({ length: 170 }, ball).filter((v) => v[0] < 0.55 || R() < 0.35), loose = Array.from({ length: 20 }, () => [0.7 + R() * 1.8, 0.3 + R() * 1.4, G() * 0.6]);
   const tuft = (p, d, s, k) => { const v = ball(), t = R(); return out(p[0] + (d[0] * 0.5 + v[0]) * t * s, p[1] + (d[1] * 0.5 + v[1]) * t * s, p[2] + (d[2] * 0.5 + v[2]) * t * s, k, ramp(P, 0.55 + t * 0.45), 0.5, 0.1); };
   return [[6, () => { const d = pick(S), p = d.map((v, i) => c[i] + v * 0.85); return tuft(p, d, 0.22, 0.6); }], [2, () => { const d = pick(S), t = R(); return out(c[0] + d[0] * t * 0.85, c[1] + d[1] * t * 0.85, c[2] + d[2] * t * 0.85, 1 + F(t), P[1], 0.45, 0.1); }],
     [1, () => { const t = R(), p = bend([-0.6, -1.7, 0], [-0.1, -0.6, 0], c, t); return out(p[0] + G() * 0.014, p[1], p[2] + G() * 0.014, 1 + F(t), P[1], 0.6, 0.2); }], [0.4, glow(...c, 0.07, P[1])],
     [2.2, () => tuft(pick(loose), [0.3, 1, 0], 0.2, 3.12)]];
 }, { cam: [0, 0.05, 6.2, 0.14, 0.3], fig: { x: -1.7, to: [-0.5, -1.2, 0] } }];
-ART['rag-knowledge'] = [['#4a1c0a', '#b8621e', '#ffcf80', '#fff8e4'], (P) => {
+ART['recall'] = [['#4a1c0a', '#b8621e', '#ffcf80', '#fff8e4'], (P) => {
   const leaf = (s, x) => -0.75 + 0.42 * sin(pow(x, 0.62) * PI * 0.92) * (1 - x * 0.35) + s * 0.03;
   return [[7, () => { const side = R() < 0.5 ? -1 : 1, x = R(), z = R() * 2 - 1, layer = floor(R() * R() * 5), row = floor((z + 1) * 11), ink = layer === 0 && abs(z) < 0.86 && x > 0.12 && x < 0.9 && row % 2 && sin(x * 43 + row * 7) > -0.55; return out(side * x * 1.75, leaf(-layer, x), z * 1.12, 0.3, ink ? P[3] : ramp(P, 0.2 + x * 0.2), ink ? 0.85 : 0.17, ink ? 0.2 : 0.12); }],
     [2.4, () => { const a = R() * TAU, m = abs(G()) * 0.4; return out(cos(a) * m * 1.5, -0.6, sin(a) * m, 3.6, ramp(P, 0.6 + R() * 0.4), 0.75, 0.2 + R() * 0.4); }],
     [1.4, () => { const t = R(), a = floor(R() * 3) * TAU / 3 + t * 7, m = 0.1 + t * 0.75; return out(cos(a) * m, -0.6 + t * 2.4, sin(a) * m, 1 + F(t), P[2], 0.5 * (1.1 - t), 0.2); }]];
 }, { cam: [0.25, 0.42, 6.2, 0.14, 0.4], fig: { to: [-0.3, -0.45, 0.2] } }];
 /* ---------- Mind ---------- */
-ART['enterprise-context-platform'] = [['#04302c', '#0c8a70', '#6cf0c0', '#ffe6b0'], (P) => {
+ART['context'] = [['#04302c', '#0c8a70', '#6cf0c0', '#ffe6b0'], (P) => {
   const book = Array.from({ length: 1080 }, () => [0.55 + R() * 0.45, R(), R() < 0.05]);
   return [[8, () => { const a = floor(R() * 90), s = floor(R() * 12), [h, c, lit] = book[s * 90 + a], g = (a + 0.12 + R() * 0.76) / 90 * TAU + s * 0.3, r = 1.5 - s * 0.045; return out(cos(g) * r, -1.45 + s * 0.27 + R() * h * 0.22, sin(g) * r, lit ? 6.02 : 0, lit ? P[3] : ramp(P, 0.15 + c * 0.6), lit ? 0.9 : 0.34 + c * 0.2, lit ? 0.4 : 0.14); }],
     [2, () => { const s = floor(R() * 13), a = R() * TAU, r = 1.56 - s * 0.045; return out(cos(a) * r, -1.48 + s * 0.27, sin(a) * r, 1 + wrap(a / TAU), P[2], 0.6, 0.12); }],
     [1.4, () => { const m = abs(G()) * 0.16, a = R() * TAU; return out(cos(a) * m, -1.4, sin(a) * m, 3.85, P[3], 0.75, R() * 0.5); }]];
 }, { cam: [0.2, 0.34, 6.5, 0.16, 0.8], fig: { to: [-0.1, -1, 0] } }];
-ART['ai-native-sdlc'] = [['#053a3e', '#10a088', '#8cf8d0', '#ff9ad0'], (P) => [
+ART['evolution'] = [['#053a3e', '#10a088', '#8cf8d0', '#ff9ad0'], (P) => [
   [5, () => { const t = R() * 2 - 1, s = R() < 0.5 ? 0 : PI, a = t * 6.2 + s; return out(cos(a) * 0.72 + G() * 0.035, 0.2 + t * 1.75, sin(a) * 0.72 + G() * 0.035, 2.3, s ? P[2] : P[3], 0.6, R() * 0.35); }],
   [3, () => { const i = floor(R() * 40) / 40, t = i * 2 - 1, a = t * 6.2, u = R() * 2 - 1; return out(cos(a) * 0.72 * u, 0.2 + t * 1.75, sin(a) * 0.72 * u, 2.3, u > 0 ? P[2] : P[3], abs(u) < 0.06 ? 0.9 : 0.4, 0.14); }],
   [1.6, () => { const a = R() * TAU, m = 1 + R() * 0.9; return out(cos(a) * m, -1.5, sin(a) * m, 3.8, P[2], 0.4, R() * 0.3); }]],
 { cam: [0, 0.12, 6.4, 0.16, 0.2], fig: { to: [-0.35, -1.1, 0] } }];
-ART['llm-gateway'] = [['#06323c', '#1492a0', '#80f4d8', '#ffe8b8'], (P) => {
+ART['gateway'] = [['#06323c', '#1492a0', '#80f4d8', '#ffe8b8'], (P) => {
   const C = pal('#ff7eb0', '#ffb45c', '#6ec8ff', '#a58cff', '#7cf0a4', '#ff8a6a', '#5ce8e0'), S = Array.from({ length: 21 }, (_, i) => [-3.4, 0.2 + sin(i * 2.4) * (0.5 + (i % 5) * 0.33), cos(i * 2.4) * (0.5 + (i % 5) * 0.33), C[i % 7]]);
   return [[4, () => { const a = R() * TAU, b = R() * TAU, r = 1.42 + cos(b) * 0.075; return out(sin(b) * 0.075, 0.2 + sin(a) * r, cos(a) * r, 1 + wrap(a / TAU), ramp(P, 0.5 + 0.3 * cos(b)), 0.55, 0.2); }],
     [1.4, () => { const a = R() * TAU, m = sqrt(R()) * 1.35; return out(G() * 0.02, 0.2 + sin(a) * m, cos(a) * m, 0.5, P[1], 0.22, 0.12); }],
     [4.6, () => { const s = pick(S), t = R(), p = bend(s.slice(0, 3), [-1.2, 0.2 + (s[1] - 0.2) * 0.75, s[2] * 0.75], [0, 0.2, 0], t); return out(p[0] + G() * 0.008, p[1] + G() * 0.012, p[2] + G() * 0.012, 1 + F(t), s[3], 0.55, 0.18); }],
     [2, () => { const t = R(), w = 0.05; return out(t * 3.6, 0.2 + G() * w, G() * w, 1 + F(t), WHITE, 0.6, R() * 0.4); }]];
 }, { cam: [-0.75, 0.12, 6.5, 0.16, 0.3], fig: { to: [-0.55, -0.6, 0.6] } }];
-ART['next-gen-cicd'] = [['#043838', '#0ea07a', '#5cf0e0', '#ffffff'], (P) => [[1, () => {
+ART['flow'] = [['#043838', '#0ea07a', '#5cf0e0', '#ffffff'], (P) => [[1, () => {
   const a = R() * TAU, d = 1 + sin(a) * sin(a), v = (R() * 2 - 1), lane = floor((v + 1) * 5.5), w = 0.27 * v, tw = a / 2;
   return out(2.35 * cos(a) / d + sin(a) * w * 0.5 * cos(tw), 0.2 + 2.6 * sin(a) * cos(a) / d + w * cos(tw), 0.55 * sin(a) + w * sin(tw), 1 + wrap(a / TAU + lane * 0.09), ramp(P, 0.3 + lane * 0.055), abs(v) > 0.95 ? 0.8 : 0.36, abs(v) > 0.95 ? 0.2 : R() * 0.3);
 }]], { cam: [0.2, 0.2, 6.4, 0.18, 0.5] }];
 /* ---------- Together ---------- */
-ART['agentic-finops'] = [['#0a3a2c', '#1f9a68', '#8af0c0', '#ffd890'], (P) => { // three weeks weigh the same as three hours
+ART['finops'] = [['#0a3a2c', '#1f9a68', '#8af0c0', '#ffd890'], (P) => { // what is used and what it is worth, in balance
   const L = [-1.5, -0.42], T = [1.5, -0.42], pan = (c) => () => { const a = R() * TAU, m = R() < 0.4 ? 1 : sqrt(R()); return out(c[0] + cos(a) * m * 0.62, c[1] - 0.16 * (1 - m * m), sin(a) * m * 0.62, 0, P[2], m === 1 ? 0.7 : 0.25, 0.15); };
   const rope = (c) => () => { const a = floor(R() * 3) * TAU / 3 + 0.5, t = R(); return out(c[0] + cos(a) * 0.62 * t, 1.3 - t * (1.3 - c[1]), sin(a) * 0.62 * t, 1 + F(t), P[2], 0.45, 0.1); };
   const grain = Array.from({ length: 504 }, () => { const m = sqrt(R()) * 0.55, a = R() * TAU; return [cos(a) * m, R() * (0.58 - m) * 1.05, sin(a) * m]; });
@@ -113,20 +113,20 @@ ART['agentic-finops'] = [['#0a3a2c', '#1f9a68', '#8af0c0', '#ffd890'], (P) => { 
     [1.2, () => { const t = R() * 2 - 1; return out(t * 1.5, 1.3 + 0.12 * cos(t * PI * 0.5) + G() * 0.015, G() * 0.015, 1 + F(abs(t)), P[2], 0.7, 0.2); }],
     [1.3, () => { const t = R(), a = R() * TAU, r = 0.045 + pow(1 - t, 8) * 0.55 + 0.02 * sin(t * 40); return out(cos(a) * r, -1.25 + t * 2.75, sin(a) * r, 0, ramp(P, 0.3 + t * 0.4), 0.45, 0.15); }], [0.3, glow(0, 1.56, 0, 0.05, P[3])]];
 }, { cam: [0.12, 0.14, 6.5, 0.16, 0.35], fig: { x: -0.62, y: -1.28, s: 0.42, to: [-0.05, 1.3, 0] } }];
-ART['agentic-deployment'] = [['#0a3050', '#1f8fc0', '#86f0d8', '#ffffff'], (P) => [
+ART['agents'] = [['#0a3050', '#1f8fc0', '#86f0d8', '#ffffff'], (P) => [
   [8, () => { const side = R() < 0.5 ? -1 : 1, s = pow(R(), 0.85), feather = floor(s * 26), f = (s * 26) % 1, v = R(), tip = max(0, s - 0.55) * 2.2, ch = (1.25 - s * 0.6) * (1 - tip * (f > 0.62 ? 0.55 : 0.1)), z = -0.35 - sin(s * 2.6) * 0.5 + s * s * 1.15 + v * ch, edge = v < 0.05 || f < 0.12; return out(side * (0.1 + s * 2.35), 0.25 + s * 0.15, z, 7.8, ramp(P, 0.25 + s * 0.35 + (edge ? 0.3 : 0) - v * 0.1), edge ? 0.8 : 0.36, 0.16 + (feather % 2) * 0.06); }],
   [1.5, () => { const t = R() * 2 - 1, r = 0.115 * sqrt(max(0, 1 - t * t)) * (t < 0 ? 1 : 1 - t * 0.35), a = R() * TAU; return out(cos(a) * r, 0.25 + sin(a) * r * 0.8, -0.1 + t * 0.6, 7.8, P[2], 0.5, 0.16); }],
   [1, () => { const v = R() * 2 - 1, t = R(); return out(v * t * 0.42, 0.25, 0.42 + t * 0.6 - abs(v) * 0.1, 7.8, ramp(P, 0.4 + t * 0.3), 0.4, 0.15); }],
   [1.8, () => { const side = R() < 0.5 ? -1 : 1; return out(side * (0.4 + R() * 1.9), -0.4 - R() * 1.1, G() * 1.2, 3.35, P[2], 0.45, 0.2 + R() * 0.3); }]],
 { cam: [0.12, 1, 6.1, 0.2, 0.22], fig: { to: [-0.4, -0.1, 0] } }];
-ART['ai-sre'] = [['#081c40', '#1d5aa0', '#5cd0d8', '#ffe0a0'], (P) => [
+ART['reliability'] = [['#081c40', '#1d5aa0', '#5cd0d8', '#ffe0a0'], (P) => [
   [3, () => { const t = R(), a = R() * TAU, r = 0.36 - t * 0.17 + (t > 0.95 ? 0.07 : 0); return out(cos(a) * r, -0.85 + t * 2, sin(a) * r, 0, floor(t * 6) % 2 ? P[2] : P[1], 0.22 + 0.4 * max(0, cos(a - 1)), 0.15); }],
   [1.2, () => { const a = R() * TAU, m = sqrt(R()) * 1.1, h = max(0, 0.42 * (1 - m) + noise(cos(a) * m * 3, sin(a) * m * 3) * 0.12); return out(cos(a) * m, -1.22 + h, sin(a) * m, 0, P[1], 0.35, 0.15); }],
   [0.7, glow(0, 1.27, 0, 0.07, WHITE, 0.95, 6.05)], [0.3, () => { const a = R() * TAU, t = R(); return out(cos(a) * 0.2 * (1 - t), 1.4 + t * 0.25, sin(a) * 0.2 * (1 - t), 0, P[2], 0.5, 0.15); }],
   [3.6, () => { const t = pow(R(), 0.6), side = R() < 0.5 ? -1 : 1, w = 0.03 + t * 0.34, a = R() * TAU, m = sqrt(R()) * w; return out(side * (0.1 + t * 3.8), 1.27 + sin(a) * m * 0.6, cos(a) * m, 2.4, P[3], 0.42 * (1.05 - t), R() * 0.4); }], [3.4, sea(P, -1.2, 0.75, 5)]],
 { cam: [0, 0.2, 6.6, 0.16, 0.2], fig: { x: 0.48, y: -1.0, s: 0.36, d: -1, to: [0.05, 1.2, 0] } }];
 /* ---------- Weight ---------- */
-ART['token-economy'] = [['#3a1206', '#c05a1a', '#ffc060', '#fff2d0'], (P) => {
+ART['worth'] = [['#3a1206', '#c05a1a', '#ffc060', '#fff2d0'], (P) => {
   const rad = (y) => 0.045 + 0.88 * pow(sin(min(1, abs(y) / 1.4) * PI * 0.56), 1.25);
   return [[3, () => { const y = (R() * 2 - 1) * 1.4, a = R() * TAU, r = rad(y); return out(cos(a) * r, 0.2 + y, sin(a) * r, 1 + wrap(a / TAU + y * 0.2), hex('#ffdcb0'), 0.24, 0.12); }],
     [1, () => { const a = R() * TAU, m = 0.8 + R() * 0.25, s = R() < 0.5 ? -1 : 1; return out(cos(a) * m, 0.2 + s * 1.43, sin(a) * m, 0, P[1], 0.55, 0.2); }],
@@ -134,14 +134,14 @@ ART['token-economy'] = [['#3a1206', '#c05a1a', '#ffc060', '#fff2d0'], (P) => {
     [2.8, () => { const a = R() * TAU, m = sqrt(R()) * 0.85, top = 0.72 * (1 - m / 0.88); return out(cos(a) * m, -1.18 + R() * top, sin(a) * m, 0.2, ramp(P, 0.4 + R() * 0.5), 0.45, 0.18); }],
     [0.9, () => out(G() * 0.013, 0.25, G() * 0.013, 4.2, P[3], 0.9, 0.25)], [0.4, () => { const a = R() * TAU; return out(cos(a) * 0.6, -0.48 - R() * 0.1, sin(a) * 0.6, 5 + R() * 0.99, P[3], 0.4, 0.2); }]];
 }, { cam: [0.2, 0.14, 6.4, 0.16, 0.5], fig: { to: [-0.12, 0.2, 0] } }];
-ART['billing-threat-models'] = [['#300a06', '#a83a14', '#ff9c4c', '#ffffff'], (P) => {
+ART['threats'] = [['#300a06', '#a83a14', '#ff9c4c', '#ffffff'], (P) => {
   const door = Array.from({ length: 9 }, (_, i) => i * 2.3 + 0.4), ring = (i) => 0.35 + i * 0.235, path = [];
   for (let i = 8; i >= 0; i--) { const from = i === 8 ? door[8] - 0.01 : door[i + 1], r = ring(i) - 0.117; let d = door[i] - from; d = ((d % TAU) + TAU * 1.5) % TAU - PI; if (i < 8) path.push([ring(i + 1) - 0.117, r, from, from]); path.push([r, r, from, from + d]); door[i] = from + d; }
   const len = path.map(([a, b, c, d]) => abs(a - b) + abs(c - d) * a), tot = len.reduce((a, b) => a + b); let run = 0; const cum = len.map((l) => (run += l));
   return [[8, () => { const i = floor(sqrt(R() * 0.98 + 0.02) * 9), r = ring(i), a = R() * TAU; let g = ((a - door[i]) % TAU + TAU) % TAU; if (g > PI) g -= TAU; const h = pow(R(), 0.6), open = abs(g) * r < 0.13; return out(cos(a) * r, -0.35 + h * 0.3, sin(a) * r, 0, ramp(P, 0.15 + h * 0.5), open ? 0 : h > 0.93 ? 0.75 : 0.26, 0.14); }],
     [2.2, () => { const v = R() * tot, i = max(0, cum.findIndex((c) => c >= v)), [r0, r1, a0, a1] = path[i], t = 1 - (cum[i] - v) / len[i], r = r0 + (r1 - r0) * t, a = a0 + (a1 - a0) * t; return out(cos(a) * r + G() * 0.012, -0.3 + G() * 0.012, sin(a) * r + G() * 0.012, 1 + F(v / tot), P[3], 0.75, 0.35); }], [0.7, glow(0, -0.2, 0, 0.09, WARM)]];
 }, { cam: [0.3, 0.82, 6.3, 0.2, 0.25], fig: { to: [-0.8, -0.6, 0.6] } }];
-ART['agent-benchmarking'] = [['#2a0e08', '#8a3a1c', '#ff9e58', '#fff4e0'], (P) => {
+ART['evaluation'] = [['#2a0e08', '#8a3a1c', '#ff9e58', '#fff4e0'], (P) => {
   const h = (x, z) => { const d = hypot(x, z * 1.2), ridge = 1 - abs(noise(x * 1.6 + 2, z * 1.6)); return -1.25 + 2.35 * exp(-d * 0.95 - 0.12 * d * d) * (0.72 + 0.28 * ridge) + max(0, 0.75 * ridge - 0.42) * min(1, d * 0.6) * 1.1; };
   return [[8, () => { const x = G() * 1.35, z = G() * 0.95, y = h(x, z), l = (h(x + 0.05, z) - y) * 9, snow = y > 0.35; return out(x, y, z, 0, snow ? P[3] : ramp(P, 0.2 + (y + 1.2) * 0.3), max(0.1, 0.5 + l * 0.42), 0.18 + (snow ? 0.1 : 0)); }],
     [1.8, () => { const t = R(), m = 1.75 * pow(1 - t, 1.1), a = t * 11 + 0.6, x = cos(a) * m, z = sin(a) * m * 0.8; return out(x + G() * 0.01, h(x, z) + 0.035, z + G() * 0.01, 1 + F(t), WARM, 0.8, 0.35); }], [0.6, glow(0.42, 1.78, 0, 0.045, WHITE)]];
@@ -204,14 +204,14 @@ ART['context-layer'] = [['#240a4c', '#7a3ad8', '#ff90c0', '#ffe4b0'], (P) => {
 /* ---------- Human ---------- */
 const flame = (x, y, z, s, P) => () => { const t = pow(R(), 1.3), w = 0.2 * sin(pow(t, 0.55) * PI) * s, a = R() * TAU, m = sqrt(R()) * w; return out(x + cos(a) * m, y + t * s, z + sin(a) * m, 3.02 + 0.05 * s, ramp(P, 1 - t * 0.75), 0.75, 0.2 + R() * 0.4); };
 const FIRE = pal('#b02a10', '#ff7a24', '#ffc860', '#fff8e0');
-ART['ai-fluency'] = [['#1c2444', '#4a5a90', '#ffb060', '#fff2d0'], (P) => { // one flame lights the others, and loses nothing
+ART['fluency'] = [['#1c2444', '#4a5a90', '#ffb060', '#fff2d0'], (P) => { // one flame lights the others, and loses nothing
   const C = Array.from({ length: 9 }, (_, i) => { const a = -PI * 0.92 + i / 8 * PI * 0.84; return [cos(a) * 1.9, -0.7, -sin(a) * 1.5 - 0.6, 0.42 + (i % 3) * 0.07]; });
   return [[4, () => { const [x, y, z, s] = pick(C); return flame(x, y, z, s, FIRE)(); }], [2.2, flame(0, -0.55, 0.2, 1.25, FIRE)],
     [2.4, () => { const [x, y, z, , ] = pick(C), a = R() * TAU, h = R(); return out(x + cos(a) * 0.09, y - 0.05 - h * 0.55, z + sin(a) * 0.09, 0, P[1], 0.2 + 0.5 * (1 - h) * (1 - h), 0.15); }],
     [0.8, () => { const a = R() * TAU, h = R(); return out(cos(a) * 0.15, -0.6 - h * 0.65, 0.2 + sin(a) * 0.15, 0, P[2], 0.15 + 0.6 * (1 - h) * (1 - h), 0.15); }],
     [2, () => { const c = pick(C), t = R(), p = bend([0, 0.1, 0.2], [c[0] * 0.5, 0.9, c[2] * 0.5], [c[0], c[1] + 0.12, c[2]], t); return out(...p, 1 + F(t), P[2], 0.45, 0.12); }], [1.4, sea(P, -1.27, 0.05, 3)]];
 }, { cam: [0, 0.24, 6.3, 0.16, 0.3], fig: { to: [-0.12, -0.3, 0.2] } }];
-ART['tiny-teams'] = [['#1a1c3c', '#50508a', '#ff9a50', '#fff0d0'], (P) => {
+ART['teams'] = [['#1a1c3c', '#50508a', '#ff9a50', '#fff0d0'], (P) => {
   const seat = [-2.75, -2.2, -0.95, -0.4, 0.3, 2.85].map((a) => [cos(a) * 1.15, sin(a) * 0.95]);
   return [[4, flame(0, -1.08, 0, 1.15, FIRE)], [1.6, () => { const a = R() * TAU, m = abs(G()) * 0.2; return out(cos(a) * m, -0.6, sin(a) * m, 3.65, P[2], 0.8, R() * 0.4); }],
     [0.8, () => { const i = floor(R() * 5), a = i / 5 * PI, t = R() * 2 - 1; return out(cos(a) * t * 0.36, -1.12 + (1 - abs(t)) * 0.14 + G() * 0.012, sin(a) * t * 0.36, 0, FIRE[1], 0.5, 0.2); }],
@@ -226,7 +226,7 @@ ART.road = [['#141c3c', '#40548c', '#e8a070', '#fff0d4'], (P) => { // three plac
 }, { cam: [0, 0.14, 6.2, 0.14, 0.12], far: 0.3, fig: { x: 0.45, y: -1.32, z: 1.4, s: 0.46, d: -1, to: [0.2, -0.75, -4] } }];
 
 /* ---------- Within: a life in five lights, then how they think and what they hope for ---------- */
-ART.spark = [['#141a4c', '#3f5cf0', '#8fd0ff', '#ffffff'], (P) => [ // a coil and its field: the first thing they learned to see
+ART.engineer = [['#141a4c', '#3f5cf0', '#8fd0ff', '#ffffff'], (P) => [ // a coil and its field: the first thing they learned to see
   [8, () => { const i = floor(R() * 14), L = [0.75, 1.15, 1.6, 2.1][floor(R() * 4)], a = i / 14 * TAU, h = 0.12 + R() * (PI - 0.24), r = L * sin(h) * sin(h); return out(cos(a) * r * sin(h), 0.25 + r * cos(h) * 0.95, sin(a) * r * sin(h), 1 + wrap(h / PI), ramp(P, 0.95 - L * 0.28), 0.5, 0.13); }],
   [2, () => { const t = R() * 2 - 1, a = t * 34; return out(cos(a) * 0.17, 0.25 + t * 0.5, sin(a) * 0.17, 1 + F((t + 1) / 2), hex('#ffb060'), 0.34, 0.12); }], [0.8, glow(0, 0.25, 0, 0.1, P[3])], [1.2, () => { const a = R() * TAU; return out(cos(a) * 2.4, -1.15, sin(a) * 2.4, 5 + floor(R() * 4) / 4, P[1], 0.6, 0.2); }]],
 { cam: [0.2, 0.22, 6.4, 0.16, 0.6], fig: { to: [-0.15, -0.2, 0] } }];
@@ -248,7 +248,7 @@ ART.tower = [['#031a38', '#1268b0', '#58d0ff', '#ffffff'], (P) => { // a mast sp
 const LAND = [[80.03, 9.83], [80.25, 9.83], [80.55, 9.45], [80.83, 9.25], [80.95, 8.95], [81.23, 8.57], [81.4, 8.2], [81.55, 7.95], [81.7, 7.7], [81.85, 7.3], [81.87, 6.95], [81.7, 6.5], [81.3, 6.2], [80.95, 6.05], [80.6, 5.93], [80.2, 6.03], [80, 6.4], [79.87, 6.8], [79.84, 7.1], [79.8, 7.5], [79.72, 7.95], [79.76, 8.25], [79.9, 8.55], [79.92, 8.8], [80.05, 9], [80.1, 9.3], [79.95, 9.55], [79.7, 9.65], [79.85, 9.78]].map(([x, y]) => [(x - 80.77) * 1.22, (7.75 - y) * 1.02]);
 const TOWNS = [[79.86, 6.93, 1], [80.64, 7.29, 0.85], [80.22, 6.05, 0.6], [80.01, 9.67, 0.75], [81.23, 8.57, 0.7], [81.7, 7.72, 0.6], [80.4, 8.31, 0.65], [80.36, 7.48, 0.5], [81.12, 6.14, 0.55], [81.05, 6.98, 0.6], [80.5, 8.95, 0.45], [81.3, 7.3, 0.45]].map(([x, y, s]) => [(x - 80.77) * 1.22, (7.75 - y) * 1.02, s]);
 const onLand = (x, z) => { let c = false; for (let i = 0, j = LAND.length - 1; i < LAND.length; j = i++) { const [a, b] = LAND[i], [p, q] = LAND[j]; if ((b > z) !== (q > z) && x < (p - a) * (z - b) / (q - b) + a) c = !c; } return c; };
-ART.nation = [['#03202c', '#0f7f9c', '#5fe8d8', '#fff0c8'], (P) => {
+ART.telecom = [['#03202c', '#0f7f9c', '#5fe8d8', '#fff0c8'], (P) => {
   const high = (x, z) => 0.5 * exp(-((x + 0.02) ** 2 * 5 + (z - 0.8) ** 2 * 5)) + 0.03 * noise(x * 3, z * 3), Y = -0.75, tip = ([x, z, s]) => [x, Y + high(x, z) + 0.75 * s, z];
   const net = []; TOWNS.forEach((a, i) => TOWNS.forEach((b, j) => { const d = hypot(a[0] - b[0], a[1] - b[1]); if (j > i && (d < 1.05 || i === 0)) net.push([a, b, d, net.length]); }));
   const strings = net.flatMap(([a, b, d, i]) => [0, 1].map((k) => cord(tip(a), tip(b), 0.12 + d * (0.2 + k * 0.05), 1 + (i + k) % 6, k ? P[2] : P[3], 0.62, 0.15)));
@@ -309,13 +309,13 @@ ART.sight = [['#1c1040', '#6a4ae0', '#ffb070', '#7cffc4'], (P) => { // teaching 
     [3, () => { const z = Z(), l = floor(R() * 4); if (l === 1 || l === 2) { const d = floor(z * 1.4) / 1.4 + R() * 0.35; return out(0 + G() * 0.015, -1.1, d, 1 + wrap(-z / 13), WHITE, 0.6, 0.2); } return out((l ? 1 : -1) * 1.6 + G() * 0.015, -1.1, z, 1 + wrap(-z / 13), P[1], 0.8, 0.25); }],
     [2.6, () => { const c = pick(C), t = R(), e = [c[0] + (R() < 0.5 ? -0.4 : 0.4), -1.08 + (R() < 0.5 ? 0 : 0.62), c[1] + 0.7], p = at([0, 1.5, 1.6], e, t); return out(...p, 1 + F(t), P[3], 0.16, 0.1); }], [2.4, () => { const s = R() < 0.5 ? -1 : 1, z = Z(), x = 2 + R() * R() * 4; return out(s * x, -1.1 + R() * R() * (0.6 + noise(x, floor(z)) * 0.8), z, 0, ramp(P, R() * 0.4), 0.4, 0.2); }], [0.8, glow(0, -0.5, -10, 0.5, P[2], 0.6)]];
 }, { cam: [0, 0.12, 6.2, 0.14, 0.12], far: 0.3, fig: { x: -1.5, y: -1.32, z: 0.6, to: [0, 0.2, 1] } }];
-ART.clarity = [['#101428', '#5a6cb8', '#d8e4ff', '#ffffff'], (P) => { // confusion goes in, order comes out
+ART.integrator = [['#101428', '#5a6cb8', '#d8e4ff', '#ffffff'], (P) => { // confusion goes in, order comes out
   const S = pal('#ff5a6e', '#ff9a4a', '#ffe06a', '#6af09a', '#5ad0ff', '#6a7cff', '#c070ff'), V = [[0, 1.25], [-0.95, -0.5], [0.95, -0.5]];
   return [[3.6, () => { const i = floor(R() * 3), a = V[i], b = V[(i + 1) % 3], t = R(), s = R() < 0.5 ? -0.4 : 0.4, k = R(); if (k < 0.2) return out(a[0], a[1], s * (R() * 2 - 1), 0, P[2], 0.7, 0.18); if (k < 0.3) return out(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, (R() * 2 - 1) * 0.4, 0, P[1], 0.24, 0.12); return out(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, s, 1 + F((i + t) / 3), P[2], 0.7, 0.2); }],
     [4, () => { const f = pow(R(), 0.7), s = floor(R() * 26), q = s * 1.7 + f * (6 + s % 5 * 3), w = (1 - f) * (0.5 + (s % 6) * 0.11); return out(-3.5 + f * 3.02, 0.35 + sin(q) * w + (1 - f) * G() * 0.12, cos(q * 1.3 + s) * w, 1 + F(f), ramp(P, 0.3 + f * 0.7), 0.4, 0.15 + R() * 0.15); }],
     [6, () => { const i = floor(R() * 7), t = R(), y = 0.42 - i * 0.045; return out(0.42 + t * 3.3, y + (0.62 - i * 0.24) * t + G() * (0.006 + t * 0.012), G() * 0.05, 1 + F(t * 0.96), S[i], 0.75, 0.2 + R() * 0.15); }], [1, () => { const t = R(); return out(-0.48 + t * 0.9, 0.35 + 0.05 * t + G() * 0.03 * t, G() * 0.03, 1 + F(t), WHITE, 0.6, 0.25); }]];
 }, { cam: [0, 0.04, 6.6, 0.12, 0.3], fig: { x: -0.05, y: -1.12, to: [0, 0.2, 0] } }];
-ART.vision = [['#14183c', '#4a5cd0', '#8fe8d8', '#ffd09a'], (P) => { // a person and a machine, growing one world between them
+ART.architect = [['#14183c', '#4a5cd0', '#8fe8d8', '#ffd09a'], (P) => { // a person and a machine, growing one world between them
   const W = 1.45, base = -1.2, H = 2.15, land = (v) => noise(v[0] * 2.2 + 3, v[2] * 2.2 + v[1] * 2.6) > 0.1;
   return [[4.4, () => { const [x, y, z, t] = body(); return out(-W + x * H, base + y * H, z * H, 1 + wrap(t * 0.5 + 0.2), P[3], 0.55, 0.14); }],
     [4.4, () => { const [x, y, z] = body(), g = 0.075, X = x * H, Y = y * H, q = (v) => (floor(v / g) + 0.5) * g, e = floor(R() * 3), o = [G() * 0.004, G() * 0.004, G() * 0.004]; o[e] = (R() - 0.5) * g; return out(W + q(X) + o[0], base + q(Y) + o[1], q(z * H) + o[2], 0, P[2], 0.55, 0.13); }],
@@ -335,5 +335,45 @@ ART.emblem = [['#0d0a24', '#8a3f5c', '#ffb878', '#fff3dc'], (P) => { // the embl
     [2.4, () => { const i = floor(R() * 56), a = i / 56 * TAU, t = R(), m = 0.42 + t * (0.8 + (i * 7 % 5) * 0.6); return out(sx + cos(a) * m, sy + sin(a) * m, -0.3, 1 + wrap(t + i * 0.13), P[2], 0.34 * (1 - t), 0.13); }],
     [1.6, () => { const a = R() * TAU, m = 1.55 + floor(R() * 4) * 0.3; return out(cos(a) * m, U(32, 61.5)[1], sin(a) * m * 0.5, 1 + wrap(a / TAU * 2), P[1], 0.5, 0.13); }]];
 }, { cam: [0, 0.03, 7.3, 0.08, 0.42], fig: { x: -2.1, y: -1.14, s: 0.46, to: [-1.0, -0.2, 0] } }];
+
+/* ---------- A career, its breadth, and two smaller worlds ---------- */
+ART.ascent = [['#0c0a2c', '#4a4ae0', '#ff9a6c', '#fff0d0'], (P) => { // one path of light, climbing through four worlds towards a star
+  const HUE = [hex('#7a8cff'), hex('#4fdcff'), hex('#ffb45c'), hex('#ff7ac0'), hex('#fff0d0')], way = (u) => { const a = 2.75 + u * 7.4, r = 2.75 * (1 - u * 0.62); return [cos(a) * r, -1.2 + u * 2.35 + sin(u * PI) * 0.1, sin(a) * r * 0.8]; }, tone = (u) => ramp(HUE, u);
+  const W = [['spark', 0.09, 0.27], ['tower', 0.35, 0.33], ['bridge', 0.6, 0.35], ['agent', 0.85, 0.38]].map(([g, u, r], i) => { const p = way(u); return { g: sign(g), p: [p[0], p[1] + r + 0.12, p[2]], r, c: HUE[i], u }; }), top = way(1), star = [top[0], top[1] + 0.32, top[2]];
+  const leaf = Array.from({ length: 90 }, (_, i) => { const u = 0.08 + (i / 90) * 0.9, p = way(u), a = i * 2.4, l = 0.35 + R() * 0.75; return [p, [p[0] + cos(a) * l, p[1] + 0.15 + R() * 0.55, p[2] + sin(a) * l], u, i]; });
+  return [[9, () => { const f = R(), s = floor(R() * 11), o = (s - 5) / 5, p = way(f), l = hypot(p[0], p[2]) || 1, w = 0.24 * (1 - f * 0.5); return out(p[0] + p[0] / l * o * w, p[1] - abs(o) * 0.02, p[2] + p[2] / l * o * w, string(2 + s % 7, wrap(f * 3)), tone(f), 0.45 + f * 0.4, 0.15); }],
+    [3, () => { const f = R(), p = way(f); return out(p[0] + G() * 0.02, p[1] + 0.02 + G() * 0.012, p[2] + G() * 0.02, 1 + wrap(f * 5), WHITE, 0.75, 0.22); }],
+    [3.6, () => { const w = pick(W), [x, y] = w.g(), k = w.r * 0.66; return out(w.p[0] + x * k + G() * 0.004, w.p[1] + y * k + G() * 0.004, w.p[2] + 0.02, 0.1, mix(w.c, WHITE, 0.35), 1, 0.2); }],
+    [4, () => { const w = pick(W), q = floor(R() * 4), a = R() * TAU, r = w.r * (1.06 + (q % 2) * 0.1), t = q * 0.8; return out(w.p[0] + cos(a) * r, w.p[1] + sin(a) * r * (q < 2 ? 1 : cos(t)), w.p[2] + (q < 2 ? 0 : sin(a) * r * sin(t)), 1 + wrap(a / TAU * 2), w.c, 0.62, 0.15); }],
+    [2.6, () => { const [a, b, u, i] = pick(leaf), f = R(), p = at(a, b, f); return R() < 0.25 ? out(b[0] + G() * 0.012, b[1] + G() * 0.012, b[2] + G() * 0.012, 6.03, tone(u), 0.9, 0.35) : out(p[0], p[1] + sin(f * PI) * 0.08, p[2], string(1 + i % 5, f), tone(u), 0.42, 0.12); }],
+    [1.4, glow(...star, 0.12, WHITE, 0.9)], [2, () => { const i = floor(R() * 40), a = i / 40 * TAU, t = pow(R(), 1.6), l = i % 5 ? 0.45 : 1.15; return out(star[0] + cos(a) * t * l, star[1] + sin(a) * t * l, star[2], 1 + wrap(t + i * 0.17), P[3], 0.6 * (1 - t), 0.16); }],
+    [1.6, () => { const f = R(), p = way(f); return out(p[0] + G() * 0.05, -1.25 + (p[1] + 1.2) * R(), p[2] + G() * 0.05, 3.03, tone(f), 0.2, 0.12); }], [2, sea(P, -1.28, 0.4, 4.6)]];
+}, { cam: [0.1, 0.17, 7.9, 0.16, 0.22], fig: { x: -2.35, y: -1.32, z: 0.6, to: [-1.6, -0.6, 0.7] } }];
+ART.breadth = [['#120a34', '#6a50e8', '#ffa070', '#fff2d8'], (P) => { // nine fields around one circle, and every one of them plays with every other
+  const C = pal('#5fd4ff', '#6f9cff', '#a58bff', '#ff8ad8', '#ff8a6c', '#ffc05c', '#d8f070', '#6cf0b4', '#5ff0e0'), S = ['tower', 'cloud', 'shield', 'bridge', 'coin', 'people', 'graph', 'agent', 'eye'].map((g, i) => { const a = PI / 2 - i / 9 * TAU; return { g: sign(g), a, c: C[i], p: [cos(a) * 1.62, 0.18 + sin(a) * 1.18, 0] }; });
+  const pair = []; S.forEach((a, i) => S.forEach((b, j) => { if (j > i) pair.push([a, b, pair.length]); }));
+  return [[10, () => { const [a, b, i] = pick(pair), f = R(), k = floor(R() * 3) - 1, e = 1 - f, m = [0, 0.18, (i % 7 - 3) * 0.16 + k * 0.05], x = (n) => a.p[n] * 0.84 * e * e + 2 * e * f * m[n] + b.p[n] * 0.84 * f * f; return out(x(0), x(1) + 0.029 * (e * e + f * f), x(2), string(1 + i % 8, f), mix(a.c, b.c, f), 0.5, 0.12); }],
+    [3.4, () => { const s = pick(S), [x, y] = s.g(); return out(s.p[0] + x * 0.17 + G() * 0.003, s.p[1] + y * 0.17 + G() * 0.003, 0.02, 0.1, mix(s.c, WHITE, 0.3), 1, 0.2); }],
+    [3, () => { const s = pick(S), a = R() * TAU, r = 0.25 + floor(R() * 2) * 0.03; return out(s.p[0] + cos(a) * r, s.p[1] + sin(a) * r, 0, 1 + wrap(a / TAU * 2), s.c, 0.7, 0.14); }],
+    [2.4, () => { const a = R() * TAU, q = floor(R() * 5), i = wrap((PI / 2 - a) / TAU + 1) * 8.99, r = 1.24 + q * 0.025; return out(cos(a) * r * 1.62, 0.18 + sin(a) * r * 1.18, G() * 0.02, string(3 + q, a / TAU), C[floor(i)], 0.55, 0.13); }], [1.2, glow(0, 0.18, 0, 0.09, WHITE, 0.9)]];
+}, { cam: [0, 0.08, 6.5, 0.2, 0.5] }];
+ART.events = [['#3a1608', '#d0702a', '#ffc070', '#9fe8ff'], (P) => { // boxes that never touch. Between them a few calm strings carry everything
+  const L = Array.from({ length: 5 }, (_, i) => 0.95 - i * 0.42), B = [-1, 1].flatMap((s) => [0.95, 0.1, -0.75].map((y, i) => [s * (2.25 + (i % 2) * 0.22), y, (i - 1) * 0.35, s]));
+  const J = B.flatMap((b, i) => [0, 2, 4].map((k) => [b, L[(i + k) % 5], i + k]));
+  return [[5, () => { const i = floor(R() * 5), k = floor(R() * 3) - 1, f = R(); return out((f * 2 - 1) * 1.45, L[i] + k * 0.03, k * 0.05, string(2 + i, f), i % 2 ? P[3] : P[2], 0.7, 0.15); }],
+    [3.4, () => { const b = pick(B), h = R() < 0.7 ? 0.25 : 0.13, [x, y, z] = crate(...b.slice(0, 3), h, h, h); return out(x, y, z, 0, b[3] < 0 ? P[2] : P[3], 0.65, 0.15); }], [1, () => { const b = pick(B); return glow(b[0], b[1], b[2], 0.05, WHITE, 0.8)(); }],
+    [4, () => { const [b, y, i] = pick(J), f = R(), p = bend([b[0] - b[3] * 0.27, b[1], b[2]], [b[3] * 1.75, b[1], 0], [b[3] * 1.4, y, 0], f); return out(p[0], p[1], p[2], 1 + wrap(b[3] < 0 ? f + i * 0.13 : 1 - f + i * 0.13), b[3] < 0 ? P[2] : P[3], 0.6, 0.15); }],
+    [2.2, () => { const i = floor(R() * 5), n = floor(R() * 7), x = -1.3 + n * 0.43 + (i % 2) * 0.12, a = R() * TAU; return out(x + cos(a) * 0.075, L[i] + sin(a) * 0.075, 0.02, 6 + (n + i) % 5 * 0.1, WHITE, 0.8, 0.18); }], [1.2, sea(P, -1.25, 0.3, 4)]];
+}, { cam: [0.35, 0.12, 6.4, 0.2, 0.5] }];
+ART.lkeconomy = [['#06283a', '#1590a8', '#ffd060', '#fff6dc'], (P) => { // a town of light where money is a river of small golden dots
+  const H = Array.from({ length: 11 }, (_, i) => { const a = i / 11 * TAU, r = i % 2 ? 1.95 : 1.35; return [cos(a) * r, sin(a) * r * 0.85, 0.16 + (i * 7 % 5) * 0.035, 0.22 + (i * 5 % 7) * 0.075, i]; }), T = pal('#5fe0d0', '#7fb8ff', '#ff9a7c', '#c79aff', '#9af0a0'), Y = -0.95;
+  const roads = H.map((h, i) => [h, H[(i + 2) % 11], i]), river = hex('#ffcf5a');
+  return [[4.4, () => { const [x, z, w, h, i] = pick(H), q = crate(x, Y + h, z, w, h, w); return out(...q, 0, T[i % 5], 0.7, 0.15); }],
+    [1.8, () => { const [x, z, w, h, i] = pick(H), t = R(), s = R() < 0.5 ? -1 : 1, u = R() < 0.5 ? -1 : 1; return out(x + s * w * (1 - t), Y + h * 2 + t * w * 1.1, z + u * w * (1 - t), 0, mix(T[i % 5], WHITE, 0.3), 0.75, 0.15); }],
+    [1.4, () => { const [x, z, w, h, i] = pick(H), a = floor(R() * 2), b = floor(R() * max(1, floor(h * 6))); return out(x + (a - 0.5) * w + G() * 0.012, Y + 0.14 + b * 0.2 + G() * 0.012, z + w + 0.01, 6.02 + (i % 4) * 0.2, river, 0.9, 0.22); }],
+    [5, () => { const [a, b, i] = pick(roads), f = R(), k = floor(R() * 3) - 1, p = bend([a[0], Y + a[3] * 2, a[1]], [(a[0] + b[0]) * 0.3, 0.85 + (i % 3) * 0.22, (a[1] + b[1]) * 0.3], [b[0], Y + b[3] * 2, b[1]], f); return out(p[0], p[1] + k * 0.02, p[2] + k * 0.02, 1 + wrap(f + i * 0.21), river, 0.75, 0.17); }],
+    [3.2, () => { const a = R() * TAU, q = R(), r = q < 0.5 ? 0.46 : q < 0.75 ? 0.38 : 0.46 * sqrt(R()); return out(cos(a) * r, 0.72 + sin(a) * r, G() * 0.03, 2.1, q < 0.75 ? river : P[3], q < 0.75 ? 0.7 : 0.1, 0.18); }], [1.2, () => { const t = R() * TAU; return out(sin(t * 2) * 0.05 + sin(t) * 0.14, 0.72 + cos(t) * 0.24, 0.03, 2.1, WHITE, 0.9, 0.18); }],
+    [1.6, () => { const a = R() * TAU; return out(cos(a) * 2.55, Y, sin(a) * 2.2, 1 + wrap(a / TAU * 4), P[1], 0.6, 0.15); }], [2, sea(P, Y - 0.05, 0.3, 3.4)]];
+}, { cam: [0.2, 0.3, 6.6, 0.2, 0.6] }];
 
 export const SCULPTURES = Object.fromEntries(Object.entries(ART).map(([id, [colours, shape, o]]) => [id, { art: true, colours, sky: [colours[0], colours[1], colours[2]], make: (n) => mixture(shape(colours.map(hex)))(n), ...o }]));

@@ -3,42 +3,20 @@ export const SITE = {
   name: 'Amila Wijesooriya',
   role: 'AI Architect',
   description:
-    'Amila Wijesooriya is an AI Architect at Sysco LABS Sri Lanka, working on agentic systems, enterprise context platforms, AI governance and enterprise architecture.',
+    'Amila Wijesooriya is an AI Architect at Sysco LABS Sri Lanka, with roots in telecom networks and systems integration. A journey through skills and personal projects, made of light.',
   headline: 'I design how organizations put AI to work.',
   intro:
-    'Ten years of listening to networks, clouds and now machines that reason. In Colombo, at Sysco LABS Sri Lanka.',
+    'Ten years of listening to networks, clouds and now machines that reason. These pages hold what I have learned and what I make in my own time. Work done for employers stays with them.',
   email: 'amila.wijesooriya@outlook.com',
   linkedin: 'https://www.linkedin.com/in/amilawijesooriya/',
   github: 'https://github.com/amilawjsr',
   music: { file: '/assets/audio/aethelgard.mp3', title: 'Aethelgard: Dawn of Humanity' },
 };
 
-/* The five layers of the 3D model, top to bottom. `work` lists case ids from work.js. */
-export const LAYERS = [
-  { id: 'governance', name: 'Governance', title: 'Governance comes first',
-    text: 'Who can act, what it costs and how we know it works. Identity, spend, threat models and adoption belong in the first design.',
-    work: ['token-economy', 'billing-threat-models', 'ai-fluency'] },
-  { id: 'agents', name: 'Agents', title: 'Agents with clear jobs',
-    text: 'Small groups of agents, each with one job, the least access it needs and a trail that people can audit.',
-    work: ['agentic-finops', 'agentic-deployment', 'ai-sre'] },
-  { id: 'context', name: 'Context', title: 'Context they can trust',
-    text: 'Agents make avoidable mistakes without good knowledge. Reviewed notes live in Git, and the graph and index can always be rebuilt.',
-    work: ['enterprise-context-platform', 'rag-knowledge'] },
-  { id: 'platform', name: 'Platform', title: 'A platform that holds',
-    text: 'Kubernetes, GitOps and an LLM gateway, prepared for change that arrives at AI pace and not only at human pace.',
-    work: ['next-gen-cicd', 'llm-gateway', 'ai-native-sdlc'] },
-  { id: 'network', name: 'Network', title: 'The network beneath',
-    text: 'Where I started. Eight years of transport, 5G and national systems taught me to design for failure and to test every claim.',
-    work: ['ipmpls-5g', 'trcsl-imei', 'network-test-measurement'] },
-];
-
 export const CAREER = [
-  { period: '2024 to present', org: 'Sysco LABS Sri Lanka', role: 'AI Architect, Platform Engineering',
-    text: 'AI architecture and strategy for Cloud Platform Engineering: context platforms, agentic FinOps, AI SRE, next generation CI/CD and the AI Fluency programme.' },
-  { period: '2022 to 2024', org: 'Just In Time Technologies', role: 'Consultant Architect, Telco, AI and Emerging Technologies',
-    text: 'Built the telecom practice and presales function, led the winning response for the national IMEI system and founded the internal AI engineering team.' },
-  { period: '2016 to 2022', org: 'Dialog Axiata PLC', role: 'Specialist (Senior Engineer), Network Strategy and Architecture',
-    text: 'Transport strategy, GPON, segment routing, 5G core testing, enterprise SD-WAN and telco cloud for a national operator.' },
+  { period: '2024 to present', org: 'Sysco LABS Sri Lanka', role: 'AI Architect, Platform Engineering', },
+  { period: '2022 to 2024', org: 'Just In Time Technologies', role: 'Consultant Architect, Telco, AI and Emerging Technologies', },
+  { period: '2016 to 2022', org: 'Dialog Axiata PLC', role: 'Specialist (Senior Engineer), Network Strategy and Architecture', },
 ];
 
 export const RESEARCH = {

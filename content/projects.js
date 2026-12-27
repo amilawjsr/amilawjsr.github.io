@@ -5,10 +5,12 @@ export const CONTEXT_LAYER = {
   repo: 'context-layer', title: 'Context Layer',
   text: 'A personal knowledge server for AI coding tools. It watches my repositories, writes short notes about what changed, proposes them as pull requests and serves the result over MCP. It is designed to run on free tiers.',
   stack: 'TypeScript, Cloudflare Workers, Supabase, pgvector, Gemini, MCP',
-  flow: [['GitHub activity'], ['Authoring agent'], ['Pull request to the knowledge repo'], ['Ingestion agent'], ['Graph', 'Vectors'], ['Claude Code', 'Cursor', 'VS Code']],
 };
 
 export const APPS = [
+  { repo: 'lkeconomy', title: 'LKEconomy', live: live('lkeconomy'),
+    text: 'The economy of Sri Lanka as an illustrated town. Each place begins with one simple idea, then shows what happened and how the neighbours did. In English, Sinhala and Tamil.',
+    stack: 'JavaScript, SVG, three languages' },
   { repo: 'musica', title: 'MUSICA', live: live('musica'),
     text: 'Turn a song into a finished music video. It finds the tempo, key and best moments, offers 572 looks and renders the video in your browser. Nothing is uploaded.',
     stack: 'JavaScript, Web Audio, Canvas' },

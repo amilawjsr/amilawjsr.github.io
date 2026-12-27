@@ -7,11 +7,11 @@ const { stations, items, moved } = JSON.parse($('#scenes').textContent), N = sta
 const home = Object.fromEntries(stations.flatMap((s, i) => (s.items ?? []).map((id) => [id, i])));
 
 /* The address decides where to begin. Links from earlier versions of the site still work */
-const OLD = ['work', 'projects', 'path', 'contact-old', 'governance', 'agents', 'context', 'platform', 'network'];
+const OLD = ['work', 'projects', 'path', 'contact-old', 'governance', 'platform', 'network'];
 const old = () => location.pathname === '/' && OLD.includes(location.hash.slice(1)) && (location.replace(`/read/${location.hash}`), true);
 const named = (h) => { h = h.replace(/^(how|grew|can)-/, ''); h = moved[h] ?? h; const s = stations.findIndex((p) => p.id === h); return s >= 0 ? { s, item: null } : items[h] ? { s: home[h], item: h } : null; };
-const here = () => named(location.hash.slice(1)) ?? named(location.pathname.match(/^\/work\/([^/]+)/)?.[1] ?? '') ?? { s: 0, item: null };
-const address = (v) => (v.item ? items[v.item].page ?? `/#${v.item}` : v.s ? `/#${stations[v.s].id}` : '/');
+const here = () => named(location.hash.slice(1)) ?? { s: 0, item: null };
+const address = (v) => (v.item ? `/#${v.item}` : v.s ? `/#${stations[v.s].id}` : '/');
 old();
 
 const track = startMusic($('#sound'));
@@ -28,7 +28,7 @@ function tell() {
   const s = stations[now.s], it = items[now.item], list = [];
   word.textContent = it?.word ?? s.word; line.textContent = it ? it.line : s.line; more.hidden = true;
   if (it?.live) list.push(out(it.live, 'Try it', true));
-  if (it) { const b = make('button', { type: 'button', ariaExpanded: 'false' }, 'Details'); b.onclick = () => { more.hidden = !more.hidden; b.ariaExpanded = String(!more.hidden); }; list.push(b); more.replaceChildren(make('p', {}, it.more), ...(it.meta ? [make('small', {}, it.meta)] : [])); }
+  if (it) { const b = make('button', { type: 'button', ariaExpanded: 'false' }, it.kind ?? 'Details'); b.onclick = () => { more.hidden = !more.hidden; b.ariaExpanded = String(!more.hidden); }; list.push(b); more.replaceChildren(make('p', {}, it.more), ...(it.meta ? [make('small', {}, it.meta)] : [])); }
   if (it?.source) list.push(out(it.source, 'Source'));
   if (s.start && !it) { const b = make('button', { type: 'button', className: 'key' }, s.start); b.onclick = next; list.push(b); }
   if (!it) (s.links ?? []).forEach(([n, href], i) => list.push(make('a', { href, className: i ? '' : 'key' }, n)));
