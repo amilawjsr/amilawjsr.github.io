@@ -1,180 +1,166 @@
-{
-const {el,h,calm,pts,at,last,lineChart,colChart,stackChart,spark}=C,$=s=>document.querySelector(s),D=DATA,M=META,S=STORY;
-const lk=k=>D[k].lka,LK='lka',c1='var(--c1)',c2='var(--c2)',c3='var(--c3)',bad='var(--bad)',ALL=[LK,...SOUTH,...EAST];
-const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
-const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
-const PLAY='<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>',STOP='<svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>';
+/* One scene at a time. Tap to go on, tap the left edge to go back. */
+import { makeField } from './field.js';
+import { SCENES, CHAPTERS, series, last } from './scenes.js';
+import { makeAtlas } from './atlas.js';
+import { LANGS, getLang, setLang, t, w, fill, fmt, cname, dname, iname } from './i18n.js';
 
-/* ---------- chapter rail ---------- */
-$('#links').innerHTML=S.nav.map(([id,t])=>`<a href="#${id}">${t}</a>`).join('');
-{const links=[...document.querySelectorAll('#links a')],box=$('#links');let cur;
- const mark=()=>{const y=innerHeight*.4;let on=null;links.forEach(a=>{if($(a.hash).getBoundingClientRect().top<=y)on=a});
-  if(on===cur)return;cur=on;links.forEach(a=>a===on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
-  if(on)box.scrollTo({left:on.offsetLeft-box.offsetLeft-box.clientWidth/2+on.offsetWidth/2,behavior:calm?'auto':'smooth'})};
- let q;addEventListener('scroll',()=>{q||=requestAnimationFrame(()=>{q=0;mark()})},{passive:true});mark()}
+const $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg';
+const still = matchMedia('(prefers-reduced-motion: reduce)'), calm = () => still.matches;
+const field = makeField($('#sky'), calm), svg = $('#over'), tip = $('#tip'), stage = $('#stage');
+const state = {}; for (const s of SCENES) state[s.id] = { ...(s.init || {}) };
+let at = 0, over = {}, timer = 0, story = false, storyTimer = 0;
+const scene = () => SCENES[at], st = () => state[scene().id];
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const rich = s => esc(s).replace(/\*(.+?)\*/g, '<b>$1</b>');
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private window */ } } };
 
-/* a year that plays itself: play button, slider, and a draw(year) that accepts fractions */
-function player({btn,range,from,to,secs,draw,label}){
-  let raf=0,y=to;const idle=()=>{cancelAnimationFrame(raf);raf=0;label(false)};
-  const set=v=>{y=v;range.value=Math.round(v);draw(v)};
-  const play=()=>{if(raf)return idle();if(y>=to-.01)y=from;let t0;label(true);const a=y,step=t=>{t0??=t;const v=Math.min(to,a+(t-t0)/1000*(to-from)/secs);set(v);if(v<to)raf=requestAnimationFrame(step);else idle()};raf=requestAnimationFrame(step)};
-  btn.addEventListener('click',play);range.addEventListener('input',()=>{idle();set(+range.value)});set(to);label(false);return {play,idle,set,get on(){return !!raf}};
-}
-const lerp=(s,y)=>{const a=Math.floor(y),p=at(s,a),q=at(s,a+1);return p==null?q:q==null?p:p+(q-p)*(y-a)};
-
-/* ---------- the journey ---------- */
-{
-const host=$('#scene'),inc=lk('income');let geo,now=2025;
-function scene(){
-  const W=host.clientWidth,H=host.clientHeight;host.replaceChildren();
-  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'A mountain whose outline is Sri Lankan income per person from 1940 to 2025, with a train on it'},host),defs=el('defs',{},svg);
-  defs.innerHTML='<linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9a63"/><stop offset="1" stop-color="#0b5458"/></linearGradient><linearGradient id="sun"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#ff9a3d"/></linearGradient>';
-  const x=y=>(y-1940)/85*(W*.93)+W*.035,top=H*.2,yy=v=>H*.93-(v-1500)/13400*(H*.93-top);
-  geo={x,y:p=>yy(lerp(inc,Math.max(1940,Math.min(2025,p)))),W,H};
-  el('circle',{cx:W*.3,cy:H*(W<960?.4:.56),r:Math.min(74,H*.17),fill:'url(#sun)'},svg);
-  const far=(amp,base,seed,fill)=>{let d=`M0 ${H}`;for(let i=0;i<=60;i++){const t=i/60;d+=`L${t*W} ${base-amp*(Math.sin(t*5+seed)+.55*Math.sin(t*11+seed*2)+.25*Math.sin(t*23+seed))}`}el('path',{d:d+`L${W} ${H}Z`,fill},svg)};
-  far(H*.09,H*.6,1.2,'light-dark(#9fd2c4,#0c4147)');
-  /* Sri Pada, the pilgrims' peak */
-  const px=W*.6,pw=Math.max(110,Math.min(W*.2,190));el('path',{d:`M${px-pw} ${H*.7}Q${px-pw*.3} ${H*.55} ${px} ${H*.24}Q${px+pw*.35} ${H*.56} ${px+pw} ${H*.7}Z`,fill:'light-dark(#7cbcae,#10525a)'},svg);
-  far(H*.06,H*.76,3.4,'light-dark(#5da68f,#0f5a55)');
-  const line=pts(inc).map(p=>`${x(p[0]).toFixed(1)} ${yy(p[1]).toFixed(1)}`),shape=`M0 ${yy(2600)}L`+line.join('L')+`L${W} ${yy(14700)}V${H}H0Z`;
-  el('path',{d:shape,fill:'url(#hill)'},svg);
-  /* tea terraces follow the slope */
-  const cp=el('clipPath',{id:'cp'},defs);el('path',{d:shape},cp);const g=el('g',{'clip-path':'url(#cp)',fill:'none',stroke:'#8fd08a','stroke-opacity':.45,'stroke-width':5,'stroke-dasharray':'9 5','stroke-linecap':'round'},svg);
-  for(let k=1;k<9;k++)el('path',{d:'M'+pts(inc).filter((_,i)=>i%2==0).map(p=>`${x(p[0])} ${yy(p[1])+k*H*.075+6*Math.sin(p[0]*.5+k)}`).join('L')},g);
-  el('path',{d:'M'+line.join('L'),fill:'none',stroke:'#3a2a1c','stroke-width':5,'stroke-linejoin':'round'},svg);
-  el('path',{d:'M'+line.join('L'),fill:'none',stroke:'#ffe9bd','stroke-width':1.6,'stroke-dasharray':'2 4'},svg);
-  /* milestones */
-  [[1948,'Independence'],[1977,'Open economy'],[2009,'War ends'],[2022,'Crash']].forEach(([yr,t],i)=>{const X=x(yr),Y=geo.y(yr),up=i==3?56:i==2?46:i==1&&W<700?60:38,e=el('g',{},svg);el('path',{d:`M${X} ${Y-3}V${Y-up}`,stroke:'light-dark(#3a2a1c,#ffe9bd)','stroke-width':2},e);el('circle',{cx:X,cy:Y-up,r:4,fill:'#8a1c3c',stroke:'#fff','stroke-width':1.5},e);
-    const tx=el('text',{x:X+(i==3?6:0),y:Y-up-9,'text-anchor':i==3?'end':i==0?'start':'middle',class:'end main',style:'fill:light-dark(#0d2b2c,#fff)'},e);if(i==0)tx.setAttribute('x',X-8);tx.textContent=t});
-  /* palms */
-  (W<700?[[.03,1.02,.9],[.95,1,1.1]]:[[.03,.98,1.2],[.93,.99,1.25]]).forEach(([a,b,s])=>{const p=el('g',{transform:`translate(${W*a} ${H*b}) scale(${s*Math.min(1,W/900+.45)})`,fill:'#06393c'},svg);p.innerHTML='<path d="M-4 20Q-2-30 10-70l5 2Q6-30 6 20Z"/>'+[-160,-125,-90,-55,-20,15].map(r=>`<path transform="translate(12 -70) rotate(${r})" d="M0 0Q24-15 50 4 24-3 0 0Z"/>`).join('')});
-  geo.train=el('g',{},svg);
-  const U=geo.u=Math.max(.62,Math.min(1.15,W/1000));
-  geo.cars=[0,1,2,3].map(i=>{const c=el('g',{},geo.train);c.innerHTML=i?`<rect x="-15" y="-19" width="30" height="15" rx="2.5" fill="#1c62b7"/><rect x="-15" y="-9" width="30" height="2.5" fill="#fff"/><path d="M-11-16h5v5h-5zM-3-16h5v5h-5zM5-16h5v5H5z" fill="#ffe9bd"/><circle cx="-9" cy="-3" r="3" fill="#1b1b1b"/><circle cx="9" cy="-3" r="3" fill="#1b1b1b"/>`
-    :`<g transform="translate(10 -24)" fill="#fff"><circle class="smoke" r="5"/><circle class="smoke" r="5"/><circle class="smoke" r="5"/></g><path d="M-15-21H8q8 2 9 11v6h-32z" fill="#c9302c"/><rect x="-15" y="-10" width="32" height="2.5" fill="#ffd36b"/><path d="M6-18q5 1 6 6H6zM-11-17H1v5h-12z" fill="#ffe9bd"/><circle cx="-9" cy="-3" r="3" fill="#1b1b1b"/><circle cx="9" cy="-3" r="3" fill="#1b1b1b"/>`;return c});
-  /* measured track, so carriages keep their spacing on steep climbs */
-  geo.track=[];let len=0,P;for(let p=1940;p<=2025;p+=.1){const q=[x(p),geo.y(p)];if(P)len+=Math.hypot(q[0]-P[0],q[1]-P[1]);geo.track.push([len,q[0],q[1]]);P=q}
-  place(now);
-}
-function spot(d){const t=geo.track;let a=0,b=t.length-1;while(a<b){const m=a+b>>1;t[m][0]<d?a=m+1:b=m}return t[a]}
-function place(v){now=v;if(!geo)return;const w=33*geo.u,t=geo.track,head=Math.max(w*3.6,t[Math.min(t.length-1,Math.round((v-1940)*10))][0]-w*.5);
-  geo.cars.forEach((c,i)=>{const d=head-i*w,p=spot(d),q=spot(d+w*.42),r=spot(d-w*.42),a=Math.atan2(q[2]-r[2],q[1]-r[1])*180/Math.PI;c.setAttribute('transform',`translate(${p[1]} ${p[2]-1}) rotate(${a}) scale(${geo.u})`)})}
-function dash(v){place(v);const y=Math.round(v);$('#jy').textContent=y;$('#ji').textContent=FMT.usd(at(inc,y));$('#jl').textContent=Math.round(at(lk('life'),y))+' years';
-  const f=at(lk('fx'),y);$('#jf').textContent=f==null?'no data yet':'Rs '+FMT.n(f,f<100?2:0);
-  const c=S.captions.filter(c=>c[0]<=y).at(-1)[1];if($('#jc').textContent!==c)$('#jc').textContent=c}
-let w0=0;const ro=new ResizeObserver(()=>{if(host.clientWidth!==w0){w0=host.clientWidth;scene()}});ro.observe(host);
-const b=$('#jplay'),p=player({btn:b,range:$('#jyear'),from:1940,to:2025,secs:30,draw:dash,label:on=>{b.innerHTML=on?STOP:PLAY;b.setAttribute('aria-label',on?'Pause the journey':'Play the journey')}});
-if(!calm&&scrollY<200&&!location.hash)setTimeout(()=>{if(!p.on&&+$('#jyear').value===2025)p.play()},1400);
-const away=new IntersectionObserver(e=>{if(!e[0].isIntersecting&&p.on)p.idle()});away.observe($('#journey'));
+/* ---- drawing words over the dots ---- */
+function pencil() {
+  const g = document.createElementNS(NS, 'g'), els = [];
+  const text = (x, y, str, o = {}) => { const e = document.createElementNS(NS, 'text'); e.setAttribute('x', x.toFixed(1)); e.setAttribute('y', y.toFixed(1)); e.setAttribute('text-anchor', o.a || 'middle'); e.setAttribute('class', `${o.f ? 'fig ' : ''}${o.b ? 'b ' : ''}${o.c ? 'c-' + o.c : ''}`); if (o.s) e.style.fontSize = o.s + 'px'; if (o.op) e.style.opacity = o.op; e.textContent = str; g.append(e); els.push(e); return e; };
+  const o = { g, text,
+    path: (d, cls) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('class', cls); g.append(e); },
+    tag: (x, y, str) => { const e = text(x, y + 5, str, { b: 1, s: 14 }); e.dataset.tag = 1; },
+    big: (x, y, main, sub) => { text(x, y + (sub === '' ? 14 : 6), main, { f: 1, b: 1, s: 38 }); if (sub !== '') text(x, y + 30, sub, { s: 16 }); },
+    legend: L => { $('#legend').innerHTML = L.map(([c, s]) => `<span><i style="background:var(--${c})"></i>${esc(s)}</span>`).join(''); } };
+  o.done = fast => { svg.replaceChildren(g); g.setAttribute('class', fast ? '' : 'fresh'); for (const e of els) { if (e.dataset.tag) { const b = e.getBBox(), r = document.createElementNS(NS, 'rect'); for (const [k, v] of Object.entries({ x: b.x - 8, y: b.y - 3, width: b.width + 16, height: b.height + 6, rx: 9, class: 'tag' })) r.setAttribute(k, v); g.insertBefore(r, e); } const b = e.getBBox(); let dx = 0; if (b.x < 4) dx = 4 - b.x; else if (b.x + b.width > innerWidth - 4) dx = innerWidth - 4 - b.x - b.width; if (dx) e.setAttribute('x', +e.getAttribute('x') + dx); } };
+  return o;
 }
 
-/* ---------- ranks ---------- */
-const newest=(k,c)=>{const p=D[k][c]&&last(D[k][c]);return p&&p[0]>=2017?p:null};
-const league=k=>ALL.map(c=>({c,p:newest(k,c)})).filter(r=>r.p).sort((a,b)=>(b.p[1]-a.p[1])*(M[k].good<0?-1:1));
-const rank=k=>{const l=league(k);return [l.findIndex(r=>r.c===LK)+1,l.length]};
-
-/* ---------- today ---------- */
-$('#pulse').innerHTML=S.pulse.map(p=>`<div><b>${p[0]}</b><span>${p[1]}</span><p>${p[2]}</p></div>`).join('');
-S.tiles.forEach(k=>{const [y,v]=last(lk(k)),m=M[k],t=h('article','tile',$('#tiles'));h('h4','',t,LABEL(m));h('b','',t,m.f(v));t.append(spark(lk(k)));
-  h('p','',t,S.tileSay[k]);const r=rank(k);h('small','',t,y+(m.good?` · ${r[0]===1?'best':ord(r[0])+(r[0]<=r[1]/2?' best':'')} of ${r[1]} countries`:''))});
-
-/* ---------- eras ---------- */
-const G=[...pts(D.growth_old.lka).map(p=>[...p,true]),...pts(lk('growth'))],avg=(a,b,s)=>{const v=s.filter(p=>p[0]>=a&&p[0]<=b).map(p=>p[1]);return v.length===b-a+1||v.length>5?mean(v):null};
-$('#erabox').innerHTML=S.eras.map(e=>{const g=avg(e.a,e.b,G),i=avg(e.a,e.b,pts(lk('inflation')));return `<article class="era"><time>${e.a}–${e.b}</time><h3>${e.t}</h3><p>${e.p}</p><em>${e.e}</em><dl><div><dt>Growth a year</dt><dd>${FMT.pct(g)}</dd></div>${i==null?'':`<div><dt>Inflation a year</dt><dd>${FMT.pct(i)}</dd></div>`}</dl></article>`}).join('');
-{const b=$('#erabox'),go=d=>b.scrollBy({left:d*(b.firstElementChild.offsetWidth+16),behavior:calm?'auto':'smooth'});$('#eprev').onclick=()=>go(-1);$('#enext').onclick=()=>go(1);
- b.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(d)}});
- const ends=()=>{$('#eprev').disabled=b.scrollLeft<8;$('#enext').disabled=b.scrollLeft>b.scrollWidth-b.clientWidth-8};b.addEventListener('scroll',ends,{passive:true});ends()}
-
-/* ---------- growth ---------- */
-colChart($('#c-growth'),{data:G,f:FMT.pct,pos:c3,neg:bad,name:'growth',label:'Yearly economic growth 1941 to 2025',marks:[{x:1944,t:'War boom fades'},{x:1969,t:'Rice boom',wide:1},{x:2001,t:'2001'},{x:2012,t:'Post-war boom',wide:1},{x:2022,t:'Crash'}]});
-const facts=(id,a)=>$(id).innerHTML=a.map(f=>`<div><b>${f[0]}</b><p>${f[1]}</p></div>`).join('');
-{const g=pts(lk('growth')),down=g.filter(p=>p[1]<0).map(p=>p[0]);
-facts('#f-growth',[[FMT.pct(mean(g.map(p=>p[1]))),`average growth a year since 1962. Respectable, but China averaged ${FMT.pct(mean(pts(D.growth.chn,1962).map(p=>p[1])))}.`],[down.length+' years',`of shrinking since 1962: ${down.slice(0,-1).join(', ')} and ${down.at(-1)}. Most of them came after 2018.`],['5% + 5%',`growth in 2024 and 2025. That recovered the ground lost in 2022 and 2023, but not the years of growth that never happened.`]])}
-
-/* ---------- the race ---------- */
-{
-const box=$('#race-rows'),ids=ALL.filter(c=>D.income[c]),R=30;box.style.height=ids.length*R+'px';
-const rows=Object.fromEntries(ids.map(c=>{const r=h('div','rr'+(c===LK?' me':''),box);h('span','',r,COUNTRY[c]);const d=h('div','',r),i=h('i','',d),u=h('u','',d);return [c,{r,i,u}]}));
-const draw=v=>{const a=ids.map(c=>[c,lerp(D.income[c],v)]).sort((p,q)=>q[1]-p[1]),mx=a[0][1];$('#ry').textContent=Math.round(v);
-  a.forEach(([c,n],i)=>{const e=rows[c];e.r.style.transform=`translateY(${i*R}px)`;e.i.style.width=`calc((100% - 62px)*${n/mx})`;e.u.textContent=FMT.usd(Math.round(n))})};
-const b=$('#rplay');player({btn:b,range:$('#ryear'),from:1950,to:2025,secs:18,draw,label:on=>b.textContent=on?'Pause':'Play the race'});
+function words() {
+  const s = scene(), v = s.vars(st()), T = t('s')[s.id], f = x => fill(x, v);
+  $('#title').innerHTML = rich(f(T[1])); $('#sub').textContent = f(T[2]); document.title = `${T[0]} · LKEconomy`;
+}
+function render(fast) {
+  const s = scene(); s.fix?.(st()); words(); $('#legend').textContent = ''; tip.hidden = true;
+  const early = pencil(); s.draw({ dot() {}, rnd: () => .5, left() {} }, { x: 0, y: 0, w: 300, h: 300 }, st(), early); // the legend decides how much room the picture has
+  const r = stage.getBoundingClientRect(), b = { x: r.left, y: r.top + 4, w: r.width, h: r.height - 8 }; over = pencil();
+  field.paint(pen => s.draw(pen, b, st(), over), { ms: fast ? 420 : 1500, swirl: fast ? 0 : 1, live: s.live, dust: .17 }); over.done(fast);
 }
 
-/* ---------- Sri Lanka against one rival ---------- */
-document.querySelectorAll('[data-versus]').forEach((host,n)=>{
-  const k=host.dataset.versus,m=M[k],bar=h('div','vs',host),chart=h('div','',host);
-  const a=h('span','',bar);h('i','',a).style.background=c1;a.append('Sri Lanka and');
-  const b=h('span','',bar);h('i','',b).style.background=c2;const s=h('select','',bar);s.id='vs-'+k;s.setAttribute('aria-label','Country to compare');ALL.slice(1).filter(c=>D[k][c]).forEach(c=>s.add(new Option(COUNTRY[c],c,false,c===host.dataset.peer)));
-  const draw=still=>lineChart(chart,{still,f:m.f,log:!!host.dataset.log,min:host.dataset.log?700:k==='life'?10:null,max:host.dataset.log?140000:k==='govdebt'?180:null,label:m.name+', Sri Lanka and '+COUNTRY[s.value],
-    series:[...ALL.filter(c=>c!==LK&&c!==s.value&&D[k][c]).map(c=>({name:COUNTRY[c],data:D[k][c],quiet:true})),{name:COUNTRY[s.value],data:D[k][s.value],color:c2},{name:'Sri Lanka',data:lk(k),color:c1,main:true}]});
-  s.addEventListener('change',()=>draw(false));draw();h('p','fine',host,'The grey lines are the other countries.');
+/* ---- controls ---- */
+function controls() {
+  const box = $('#controls'), s = scene(), q = st(); box.textContent = '';
+  const make = (tag, props, kids = []) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+  for (const c of s.controls?.(q) || []) {
+    if (c.type === 'year') {
+      const out = make('output', { textContent: q[c.key] }), range = make('input', { type: 'range', min: c.min, max: c.max, value: q[c.key] });
+      const name = t('ui')[c.label || 'year']; range.setAttribute('aria-label', name);
+      range.oninput = () => { stopYears(); q[c.key] = +range.value; out.textContent = range.value; later(); };
+      const row = make('div', { className: 'year' });
+      if (s.play) { const b = make('button', { type: 'button', className: 'mini' }); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M7 4.500v15l12-7.500z"/><path class="q" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>'; b.setAttribute('aria-label', name); b.onclick = () => (timer ? stopYears() : runYears()); row.append(b); }
+      else if (c.label) row.append(make('label', { textContent: name }));
+      row.append(range, out); box.append(row);
+      row.sync = () => { range.value = q[c.key]; out.textContent = q[c.key]; };
+    } else if (c.type === 'chips' || c.type === 'steps') {
+      const opts = c.type === 'steps' ? [...Array(c.n)].map((_, i) => [i, i + 1]) : c.options, row = make('div', { className: 'chips ' + c.type }); row.setAttribute('role', 'group');
+      for (const [v, l] of opts) { const b = make('button', { type: 'button', textContent: l }); if (c.type === 'steps') b.setAttribute('aria-label', `${t('ui').step} ${l}`); b.setAttribute('aria-pressed', q[c.key] === v); b.onclick = () => { q[c.key] = v; controls(); render(); }; row.append(b); } box.append(row);
+    } else {
+      const label = { country: cname, district: dname, indicator: iname, measure: k => t('dm')[k][0] }[c.type], sel = make('select', {});
+      const list = c.type === 'district' ? Object.keys(window.GEO) : c.list; for (const v of list) sel.append(new Option(label(v), v, false, v === q[c.key]));
+      sel.onchange = () => { q[c.key] = sel.value; s.fix?.(q); controls(); render(); };
+      box.append(make('label', { className: 'pick' }, [make('span', { textContent: t('ui')[{ country: 'compare', district: 'district' }[c.type] || 'show'] }), sel]));
+    }
+  }
+}
+let due = 0; const later = () => { if (!due) due = requestAnimationFrame(() => { due = 0; render(true); }); };
+function stopYears() { clearInterval(timer); timer = 0; document.body.classList.remove('running'); }
+function runYears(wait = 0) {
+  const [a, z] = scene().play, q = st(); stopYears(); q.y = a; const sync = () => document.querySelectorAll('.year').forEach(r => r.sync?.()); sync(); if (!wait) render(true);
+  document.body.classList.add('running'); const t0 = performance.now() + wait, span = 5200;
+  timer = setInterval(() => { const p = (performance.now() - t0) / span; if (p < 0) return; const y = Math.min(z, Math.round(a + p * (z - a))); if (y !== q.y) { q.y = y; sync(); render(true); } if (y >= z) stopYears(); }, 60);
+}
+
+/* ---- going places ---- */
+function go(i, opt = {}) {
+  stopYears(); at = (i + SCENES.length) % SCENES.length; const s = scene(); if (opt.set) Object.assign(st(), opt.set);
+  document.body.dataset.ch = s.ch; const auto = s.play && !calm() && !opt.set; if (auto) st().y = s.play[0]; if (s.steps && !opt.set) st().k = opt.back ? s.steps - 1 : 0;
+  controls(); hint(); render(); bar(); $('#back').disabled = at === 0; const end = at === SCENES.length - 1; $('#next').setAttribute('aria-label', end ? t('ui').again : t('ui').next);
+  history.replaceState(null, '', `#${getLang()}/${s.id}`); if (auto) runYears(1500); if (story) arm();
+}
+const next = () => { const s = scene(); if (s.steps && st().k < s.steps - 1) { st().k++; controls(); render(); if (story) arm(); return; } go(at + 1); };
+const back = () => { const s = scene(); if (s.steps && st().k > 0) { st().k--; controls(); render(); return; } if (at) go(at - 1, { back: true }); };
+const open = (id, set = {}) => { quiet(); go(SCENES.findIndex(s => s.id === id), { set: Object.keys(set).length ? set : undefined }); };
+const atlas = makeAtlas(field, calm, open);
+const openMap = () => { quiet(); stopYears(); svg.replaceChildren(); tip.hidden = true; atlas.show(); };
+const closeMap = () => { atlas.close(); render(); };
+
+function bar() {
+  const el = $('#bar'); if (!el.children.length) for (const [ch] of CHAPTERS) { const g = document.createElement('div'); SCENES.forEach((s, i) => { if (s.ch !== ch) return; const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i; b.onclick = () => { quiet(); go(i); }; g.append(b); }); g.style.flexGrow = g.children.length; el.append(g); }
+  el.querySelectorAll('button').forEach(b => { const i = +b.dataset.i; b.className = i < at ? 'past' : i === at ? 'now' : ''; b.setAttribute('aria-label', t('s')[SCENES[i].id][0]); b.title = t('s')[SCENES[i].id][0]; if (i === at) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+}
+function hint() {
+  let row = $('#begin'); row?.remove(); if (at) return; row = document.createElement('div'); row.id = 'begin'; row.dataset.own = '';
+  for (const [txt, act, cls] of [[t('ui').start, next, 'go'], [t('ui').map, openMap, ''], [t('ui').play, play, '']]) { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; b.onclick = act; row.append(b); } $('#controls').append(row);
+}
+/* the story plays itself */
+function arm() { clearTimeout(storyTimer); storyTimer = setTimeout(() => { if (at === SCENES.length - 1) quiet(); else next(); }, scene().play ? 11000 : scene().steps ? 4600 : 8000); }
+function play() { story = true; document.body.classList.add('story'); $('#plainBtn').textContent = t('ui').stop; go(at + 1); }
+function quiet() { if (!story) return; story = false; clearTimeout(storyTimer); document.body.classList.remove('story'); $('#plainBtn').textContent = t('ui').plain; }
+
+/* ---- hands ---- */
+const own = e => e.target.closest('button,a,input,select,label,dialog,[data-own],#atlas,summary');
+let down = null, held = 0, reading = false;
+function read(x, y) {
+  const r = over.read?.(x, y); svg.querySelector('.cross')?.remove(); if (!r) { tip.hidden = true; return; }
+  tip.innerHTML = r.text.map((s, i) => `<${i ? 'span' : 'b'}>${esc(s)}</${i ? 'span' : 'b'}>`).join(''); tip.hidden = false; const W = tip.offsetWidth, H = tip.offsetHeight;
+  tip.style.transform = `translate(${Math.min(innerWidth - W - 8, Math.max(8, r.x - W / 2))}px,${Math.max(8, r.y - H - 16)}px)`;
+  const c = document.createElementNS(NS, 'circle'); c.setAttribute('class', 'cross'); c.setAttribute('cx', r.x); c.setAttribute('cy', r.y); c.setAttribute('r', 6); svg.append(c);
+}
+addEventListener('pointerdown', e => { if (atlas.on || own(e)) return; down = { x: e.clientX, y: e.clientY }; reading = false; clearTimeout(held); if (e.pointerType !== 'mouse') held = setTimeout(() => { reading = true; read(e.clientX, e.clientY); }, 260); });
+addEventListener('pointermove', e => {
+  if (atlas.on) { field.mouse[2] = 0; return; }
+  field.mouse[0] = e.clientX; field.mouse[1] = e.clientY; field.mouse[2] = e.pointerType === 'mouse' || down ? 34 : 0;
+  if (e.pointerType === 'mouse' ? !own(e) : reading) read(e.clientX, e.clientY); else if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) clearTimeout(held);
+});
+addEventListener('pointerup', e => {
+  clearTimeout(held); if (e.pointerType !== 'mouse') field.mouse[2] = 0; if (!down || atlas.on) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
+  if (reading) { reading = false; tip.hidden = true; svg.querySelector('.cross')?.remove(); return; }
+  if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy)) { quiet(); return dx < 0 ? next() : back(); } if (Math.hypot(dx, dy) > 14) return;
+  if (story) return quiet(); const p = over.pick?.(e.clientX, e.clientY); if (p) { if (p.go) return open(p.go, { k: p.k }); Object.assign(st(), p); controls(); return render(); }
+  e.clientX < innerWidth * .2 ? back() : next();
+});
+addEventListener('pointercancel', () => { down = null; reading = false; clearTimeout(held); field.mouse[2] = 0; tip.hidden = true; });
+document.addEventListener('mouseleave', () => { field.mouse[2] = 0; tip.hidden = true; });
+let wheel = 0, spun = 0; addEventListener('wheel', e => { if (atlas.on || $('#plain').open || e.target.closest('select')) return; const n = performance.now(), d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX, fresh = n - wheel > 180; wheel = n; if (Math.abs(d) < 8 || (!fresh && n - spun < 1400) || n - spun < 650) return; spun = n; quiet(); d > 0 ? next() : back(); }, { passive: true });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && atlas.on) return atlas.deep ? atlas.home() : closeMap(); if (atlas.on || $('#plain').open || e.metaKey || e.ctrlKey || e.altKey) return;
+  const f = e.target; if (f.matches?.('input,select')) return; if ((e.key === ' ' || e.key === 'Enter') && f.closest?.('button,summary,a')) return;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); quiet(); next(); } else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); quiet(); back(); } else if (e.key === 'Home') go(0); else if (e.key === 'm') openMap();
 });
 
-/* ---------- prices ---------- */
-colChart($('#c-infl'),{data:pts(lk('inflation')),f:FMT.pct,pos:c1,neg:c3,name:'inflation',label:'Yearly inflation 1960 to 2025',marks:[{x:1980,t:'Open economy, oil shock'},{x:2008,t:'2008',wide:1},{x:2022,t:'2022: 50%'}]});
-const inf=lk('inflation'),worth=y=>{let v=100;for(let i=y+1;i<=2025;i++)v*=1+at(inf,i)/100;return v};
-{const r=$('#nyear'),f=()=>{const y=+r.value,w=worth(y),k=Math.sqrt(100/w);$('#ny').textContent=y;const w2=w>=1000?Math.round(w/100)*100:Math.round(w);$('#note-say').textContent=`What Rs 100 bought in ${y} costs about Rs ${FMT.n(w2)} today.`;const n=$('#note');n.style.width=k*100+'%';n.style.height=k*100+'%';n.style.fontSize=k*44+'px';n.firstChild.hidden=k<.22};r.addEventListener('input',f);f()}
-lineChart($('#c-fx'),{series:[{name:'Rupees',data:lk('fx'),color:c1,area:true}],f:v=>'Rs '+FMT.n(v,v<100?2:0),ends:false,label:'Rupees per US dollar 1960 to 2025',marks:[{x:1977,t:'1977 float'},{x:2022,t:'2022'}]});
-facts('#f-prices',[[Math.round(at(lk('fx'),2025)/at(lk('fx'),1960))+' times','more rupees are needed to buy a dollar than in 1960: Rs 4.76 then, about Rs 301 in 2025.'],[pts(inf).filter(p=>p[1]>=10).length+' years','since 1960 had inflation of 10% or more. India had '+pts(D.inflation.ind).filter(p=>p[1]>=10).length+' and Malaysia '+pts(D.inflation.mys).filter(p=>p[1]>=10).length+'.'],['Rs '+FMT.n(Math.round(worth(2021))),'is what a Rs 100 basket from 2021 cost by 2025. Prices stopped racing, but they did not come back down.']]);
+/* ---- in plain words ---- */
+const TABLE = { crowd: ['people'], babies: ['child', 'life'], ages: ['young', 'old'], mountain: ['income'], race: ['income'], pulse: ['growth'], note: ['inflation'], fire: ['inflation'], basket: ['inflation'], dollar: ['fx'], share: ['revenue'], debt: ['debt'], interest: ['interest'], crates: ['food', 'manuf'], abroad: ['remit', 'remitgdp'], tank: ['months'], jobs: ['agri', 'industry', 'services'], women: ['women'], galaxy: ['income', 'life'] };
+const label = k => ({ people: () => iname('pop'), young: () => w('kids'), debt: () => iname('govdebt') }[k] || (() => iname(k)))();
+const WB = ['World Bank, World Development Indicators', 'https://databank.worldbank.org/source/world-development-indicators'], GM = ['Gapminder: income, life expectancy and child deaths from 1940', 'https://www.gapminder.org/data/'], MF = ['IMF, World Economic Outlook, October 2026', 'https://www.imf.org/external/datamapper/profile/LKA'], CR = ['IMF Country Report 26/111, May 2026', 'https://www.imf.org/en/publications/cr/issues/2026/05/27/sri-lanka-fifth-and-sixth-reviews-under-the-extended-arrangement-under-the-extended-fund-576370'], CE = ['Census of Population and Housing 2024', 'https://www.statistics.gov.lk/Resource/en/Population/CPH_2024/CPH2024_Final_Eng.pdf'], PB = ['Department of Census and Statistics, Pocket Book 2026', 'https://www.statistics.gov.lk/Publication/PocketBook2026'], PR = ['Department of Census and Statistics, poor households by district', 'https://www.statistics.gov.lk/abstract2024/CHAP4/4.7.pdf'], PG = ['Central Bank of Sri Lanka, Provincial GDP 2024', 'https://www.cbsl.gov.lk/en/news/provincial-gross-domestic-product-2024'], PV = ['World Bank poverty estimates, reported by Daily FT', 'https://www.ft.lk/front-page/Poverty-declining-but-still-above-pre-crisis-levels-World-Bank/44-798344'], MD = ['Maddison Project 2020, population before 1960', 'https://www.rug.nl/ggdc/historicaldevelopment/maddison/'], GD = ['IMF, Global Debt Database', 'https://www.imf.org/external/datamapper/datasets/GDD'], MP = ['District outlines: lk_admin_regions', 'https://github.com/nuuuwan/lk_admin_regions'];
+const SRC = { island: [CE, MP], crowd: [MD, WB], babies: [GM], mountain: [GM], race: [GM], pulse: [GM, MD, WB], galaxy: [GM, WB], note: [WB, MF], fire: [WB, MF, ['Daily FT, national inflation, November 2026', 'https://www.ft.lk/front-page/NCPI-inflation-hits-three-and-a-half-year-high-of-9-8-in-Nov/44-801843']], basket: [WB, MF], taxin: [CR], taxout: [CR], share: [MF], debt: [GD, MF], interest: [MF, CR], dollars: [CR], abroad: [WB, MP], tank: [WB, CR], poor: [WB, PV], money: [PG, CE, MP], district: [CE, PB, PR, MP], ranks: [WB, MF, GM], explore: [WB, MF, GM], ahead: [MF], you: [CE], storm: [['IMF Country Report 22/91, March 2022', 'https://www.imf.org/en/publications/cr/issues/2022/03/25/sri-lanka-2021-article-iv-consultation-press-release-staff-report-and-statement-by-the-515737'], WB] };
+$('#plainBtn').onclick = () => {
+  if (story) return quiet(); const s = scene(), T = t('s')[s.id], v = s.vars(st()), d = $('#plain'), keys = s.id === 'explore' ? [st().k] : TABLE[s.id];
+  d.querySelector('h2').textContent = T[0]; d.querySelector('.say').textContent = fill(T[3], v); d.querySelector('h3').textContent = t('ui').source; d.querySelector('.shut').textContent = t('ui').close; d.querySelector('summary').textContent = t('ui').nums;
+  d.querySelector('.src').innerHTML = (SRC[s.id] || [WB]).map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('');
+  const D = d.querySelector('details'), box = d.querySelector('.nums'); D.open = false; D.hidden = false;
+  if (s.id === 'district') { const L = window.LOCAL.d; box.innerHTML = `<table><tr><td></td>${`<th>${esc(dname(st().d))}</th>`}</tr>${Object.keys(L).map(k => `<tr><th>${esc(t('dm')[k][0])}</th><td>${fmt('d_' + k, L[k][st().d])}</td></tr>`).join('')}</table>`; D.open = true; }
+  else if (keys) { const S = keys.map(k => new Map(series(k, 'lka'))), ys = [...new Set(S.flatMap(m => [...m.keys()]))].sort((a, b) => b - a); box.innerHTML = `<table><tr><th>${t('ui').year}</th>${keys.map(k => `<th>${esc(label(k))}</th>`).join('')}</tr>${ys.map(y => `<tr><td>${y}</td>${S.map((m, i) => `<td>${m.has(y) ? fmt(keys[i], m.get(y)) : '–'}</td>`).join('')}</tr>`).join('')}</table>`; }
+  else D.hidden = true;
+  d.showModal(); d.querySelector('div').scrollTop = 0;
+};
+$('#plain').addEventListener('click', e => { if (e.target.id === 'plain' || e.target.matches('.shut')) $('#plain').close(); });
 
-/* ---------- hundred coins, hundred babies ---------- */
-$('#coins').innerHTML=Array.from({length:100},(_,i)=>`<i style="--i:${i}"></i>`).join('');
-{const r=$('#cyear'),c=[...$('#coins').children],f=()=>{const y=+r.value,v=Math.round(at(lk('interest'),y));$('#cy').textContent=y;c.forEach((e,i)=>e.classList.toggle('x',i<v));$('#coin-say').textContent=`Rs ${v} went to interest. Rs ${100-v} was left for salaries, schools, hospitals and roads.`;$('#coins').setAttribute('aria-label',`${v} of 100 coins go to interest`)};r.addEventListener('input',f);f()}
-$('#babies').innerHTML=Array.from({length:100},()=>'<svg viewBox="0 0 24 26"><path class="body" d="M3 26Q2 12 12 12t9 14z"/><circle class="skin" cx="12" cy="8" r="7"/><path class="face" d="M9.4 7.5v.2M14.6 7.5v.2M9.5 10.4q2.5 2 5 0" stroke="#3a1d08" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>').join('');
-{const r=$('#byear'),c=[...$('#babies').children],f=()=>{const y=+r.value,v=at(lk('child'),y)/10,n=Math.round(v);$('#by').textContent=y;c.forEach((e,i)=>e.classList.toggle('gone',i>=100-n));$('#baby-say').textContent=v<1?'Fewer than one dies before turning five.':`${n} died before turning five.`;$('#babies').setAttribute('aria-label',`${100-n} of 100 babies survive`)};r.addEventListener('input',f);f();
- if(!calm){const io=new IntersectionObserver(e=>{if(!e[0].isIntersecting)return;io.disconnect();let y=1940,stop=false;r.addEventListener('pointerdown',()=>stop=true,{once:true});r.addEventListener('keydown',()=>stop=true,{once:true});const t=setInterval(()=>{if(stop||y>=2025)return clearInterval(t);r.value=++y;f()},90)},{threshold:.6});io.observe($('#babies'))}}
-
-/* ---------- debt ---------- */
-lineChart($('#c-debt'),{series:[{name:'Debt',data:lk('debt'),color:c1,area:true}],f:FMT.pct,tick:v=>v+'%',ends:false,label:'Government debt share of GDP 1951 to 2025',marks:[{x:1977,t:'1977',wide:1},{x:1989,t:'1989'},{x:2022,t:'Default'}]});
-lineChart($('#c-rev'),{series:[{name:'Revenue',data:lk('revenue'),color:c1,area:true}],f:FMT.pct,tick:v=>v+'%',ends:false,label:'Government revenue share of GDP 1990 to 2025',marks:[{x:2019,t:'Tax cuts'}]});
-facts('#f-debt',[['10% to 116%','government debt, 1951 and 2022, as a share of a year’s national income. In 2025 it was 97%.'],['19% to 8%','revenue, 1990 and 2021. The country got richer while the state’s pay packet halved.'],['Rs '+Math.round(at(D.interest.ind,2024)),'of every Rs 100 is what India’s government spends on interest. Malaysia spends '+Math.round(at(D.interest.mys,2024))+', Vietnam '+Math.round(at(D.interest.vnm,2024))+'.']]);
-
-/* ---------- dollars ---------- */
-lineChart($('#c-trade'),{series:[{name:'Exports',data:lk('exports'),color:c1,main:true},{name:'Imports',data:lk('imports'),color:c2}],gap:3,f:FMT.pct,tick:v=>v+'%',label:'Exports and imports share of GDP'});
-lineChart($('#c-months'),{series:[{name:'Months',data:lk('months'),color:c1,area:true}],f:M.months.f,ends:false,ref:{v:3,t:'Safety line: 3 months'},label:'Reserves in months of imports'});
-lineChart($('#c-sell'),{series:[{name:'Factory goods',data:lk('manuf'),color:c1,main:true},{name:'Food and tea',data:lk('food'),color:c2}],f:FMT.pct,tick:v=>v+'%',label:'Factory goods and food as shares of goods exports'});
-colChart2();
-function colChart2(){lineChart($('#c-remit'),{series:[{name:'Remittances',data:lk('remit'),color:c1,area:true}],f:FMT.bn,tick:v=>'$'+v,ends:false,label:'Money sent home, billions of dollars',marks:[{x:2021,t:'Crisis dip'}]})}
-facts('#f-dollars',[['1 month','of imports was all the reserves could cover at the end of 2022. By 2024 it was nearly 3.'],['Under 1%','of goods exports came from factories in 1962. Now it is 64%, mostly clothing. High-technology goods are still under 2% of that.'],['$8.3 billion','came home from workers abroad in 2025. Tourism brought in $3.2 billion from a record 2.36 million visitors.']]);
-
-/* ---------- work ---------- */
-stackChart($('#c-mix'),{from:1960,to:2025,label:'Farming, industry and services shares of GDP',series:[{name:'Farming',data:lk('agri'),color:c3,at:.22},{name:'Industry',data:lk('industry'),color:c2,at:.5},{name:'Services',data:lk('services'),color:c1,at:.55}]});
-facts('#f-work',[['32% to 8%','farming’s share of the economy, 1960 and 2025. Shops, transport, banks and tourism filled the gap.'],['18.6%','of young people looking for work can’t find it, more than four times the rate for everyone.'],['45% to 31%','women in the workforce, 1990 and 2025. In every East Asian country here it is above 50%.']]);
-
-/* ---------- people ---------- */
-facts('#f-people',[['+31 years','added to a newborn’s life since 1940: from 46 to 77. India is at 72, Pakistan at 70.'],['5.3 to 1.9','children per woman, 1940 and 2025. Smaller families, and soon fewer workers.'],['93%','of adults can read and write. India is at 78%, Pakistan at 59%.']]);
-
-/* ---------- dominoes ---------- */
-{const box=$('#dominoes'),b=$('#push'),n=S.dominoes.length;box.innerHTML=S.dominoes.map((d,i)=>`<i style="--i:${i}">${i+1}</i>`).join('');$('#dsteps').innerHTML=S.dominoes.map(d=>`<li><b>${d[0]}</b><p>${d[1]}</p></li>`).join('');
- /* parallel tiles touch when cos(angle) = thickness / spacing; the last lies flat */
- const lean=()=>{const t=box.children,g=t[1].offsetLeft-t[0].offsetLeft-t[0].offsetWidth,w=t[0].offsetWidth;[...t].forEach((e,i)=>e.style.setProperty('--a',i===n-1?'90deg':Math.acos(w/(g+w))*180/Math.PI+'deg'))};
- const ro=new ResizeObserver(lean);ro.observe(box);
- b.onclick=()=>{const f=box.classList.toggle('fell');b.textContent=f?'Stand them up again':'Push the first domino'}}
-
-/* ---------- report card ---------- */
-{
-const keys=['life','child','literacy','unemp','income','growth','gini','invest','internet','college','poverty','govdebt','interest','revenue','manuf','months','exports','fdi','women','ca'].filter(k=>D[k].lka).map(k=>[k,...rank(k)]).sort((a,b)=>a[1]/a[2]-b[1]/b[2]),card=$('#card');
-const show=k=>{const m=M[k],l=league(k),mx=Math.max(...l.map(r=>Math.abs(r.p[1])));$('#cmp-t').textContent=LABEL(m);$('#cmp-s').textContent=m.say+(m.good<0?' Lower is better.':'');
-  $('#cmp').innerHTML=l.map(r=>`<div class="rk${r.c===LK?' me':''}"><span>${COUNTRY[r.c]}</span><div><i style="width:calc((100% - 118px)*${Math.abs(r.p[1])/mx})"></i><u>${m.f(r.p[1])}${r.p[0]<2025?` <small>${r.p[0]}</small>`:''}</u></div></div>`).join('');
-  card.querySelectorAll('.rep').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))};
-card.innerHTML=keys.map(([k,r,n])=>`<button class="rep" data-k="${k}">${M[k].name}<s aria-hidden="true">${Array.from({length:n},(_,i)=>`<i${i===r-1?' class="me"':''}></i>`).join('')}</s><strong>${ord(r)} / ${n}</strong></button>`).join('');
-card.addEventListener('click',e=>{const b=e.target.closest('.rep');if(!b)return;show(b.dataset.k);if(innerWidth<900)$('#cmp-t').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'})});
-show('exports');
+/* ---- language ---- */
+function speak(l, keep) {
+  setLang(l); document.documentElement.lang = getLang(); if (keep) store.set('lk-lang', getLang()); const u = t('ui');
+  $('#langs').innerHTML = LANGS.map(([k, s, n]) => `<button type="button" lang="${k}" aria-label="${n}" aria-pressed="${k === getLang()}" data-l="${k}">${s}</button>`).join('');
+  $('#mapBtn span').textContent = u.map; $('#mapBtn').setAttribute('aria-label', u.map); $('#back').setAttribute('aria-label', u.back); $('#next').setAttribute('aria-label', u.next); $('#plainBtn').textContent = u.plain;
 }
+$('#langs').onclick = e => { const l = e.target.closest('button')?.dataset.l; if (!l) return; const running = timer; quiet(); speak(l, true); stopYears(); if (running) st().y = scene().play[1]; controls(); hint(); render(true); bar(); history.replaceState(null, '', `#${l}/${scene().id}`); };
+$('#next').onclick = () => { quiet(); next(); }; $('#back').onclick = () => { quiet(); back(); }; $('#mapBtn').onclick = openMap; $('#closeMap').onclick = closeMap; $('#brand').onclick = () => { quiet(); go(0); };
+$('#brand').setAttribute('aria-label', 'LKEconomy');
 
-/* ---------- explorer ---------- */
+let size = `${innerWidth}x${innerHeight}`; addEventListener('resize', () => { const n = `${innerWidth}x${innerHeight}`; if (n === size) return; size = n; field.resize(); atlas.on ? atlas.resize() : render(true); });
+const where = () => { const [a, b] = decodeURIComponent(location.hash.slice(1)).split('/'); const l = LANGS.some(x => x[0] === a) ? a : null, id = b || (l ? '' : a); return [l, id]; };
+addEventListener('hashchange', () => { const [l, id] = where(); if (l) speak(l); if (id === 'map') return openMap(); const i = SCENES.findIndex(s => s.id === id); if (i >= 0) { if (atlas.on) atlas.close(); go(i); } });
 {
-const sel=$('#xm'),groups={};Object.entries(M).forEach(([k,m])=>(groups[m.g]??=[]).push([k,m]));
-Object.entries(groups).forEach(([g,a])=>{const o=h('optgroup','',sel);o.label=g;a.forEach(([k,m])=>o.append(new Option(m.name,k)))});sel.value='gdppc';
-const slot={ind:c2,vnm:c3};const chips=$('#xc');
-ALL.slice(1).forEach(c=>{const b=h('button','',chips,COUNTRY[c]);b.type='button';b.dataset.c=c});
-const draw=()=>{const k=sel.value,m=M[k];$('#xsay').textContent=m.say+(m.unit?` Shown as ${LABEL(m).slice(m.name.length+2)}.`:'');
-  chips.querySelectorAll('button').forEach(b=>{const s=slot[b.dataset.c];b.setAttribute('aria-pressed',!!s);b.style.setProperty('--k',s||'transparent');b.disabled=!D[k][b.dataset.c]});
-  lineChart($('#c-x'),{f:m.f,label:m.name,gap:12,series:[...Object.keys(slot).filter(c=>D[k][c]).map(c=>({name:COUNTRY[c],data:D[k][c],color:slot[c]})),{name:'Sri Lanka',data:lk(k),color:c1,main:true}]})};
-sel.addEventListener('change',draw);
-chips.addEventListener('click',e=>{const c=e.target.dataset.c;if(!c)return;if(slot[c])delete slot[c];else{const used=Object.values(slot);if(used.length>1){const first=Object.keys(slot)[0];slot[c]=slot[first];delete slot[first]}else slot[c]=used.includes(c2)?c3:c2}draw()});
-draw();
-}
-$('#watch').innerHTML=S.watch.map(w=>`<li><b>${w[0]}</b><div><h3>${w[1]}</h3><p>${w[2]}</p></div></li>`).join('');
+  const [l, id] = where(), n = (navigator.language || 'en').slice(0, 2); speak(l || store.get('lk-lang') || (['si', 'ta'].includes(n) ? n : 'en'));
+  const start = () => { go(Math.max(0, SCENES.findIndex(s => s.id === id))); if (id === 'map') openMap(); };
+  Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 900))]).then(start);
 }

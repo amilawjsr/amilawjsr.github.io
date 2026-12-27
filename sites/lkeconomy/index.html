@@ -2,219 +2,55 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LKEconomy: Sri Lanka’s economy explained</title>
-<meta name="claude:search" content="An illustrated, interactive story of the Sri Lankan economy from 1940 to today. A blue train rides a mountain drawn from income data, followed by animated charts on growth, prices, debt, trade, jobs and health, and comparisons with 15 Asian countries. Readers scrub years, race countries, tip dominoes and explore about 35 indicators in plain language. Teal, saffron and claret colours; a data story and explorer.">
-<meta name="description" content="Eighty-five years of the Sri Lankan economy in plain language, with animated charts and comparisons across Asia.">
-<meta name="theme-color" content="#0b5458">
+<meta name="description" content="The Sri Lankan economy from 1940 to 2031, told by 21,782 moving dots, one for every 1,000 people. In English, Sinhala and Tamil, with every district and 15 Asian countries.">
+<meta name="claude:search" content="Sri Lanka economy, inflation, tax, debt, districts, provinces, 2022 crisis, IMF forecast, comparison with Asian countries, English Sinhala Tamil">
+<meta name="theme-color" content="#041b22">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="canonical" href="https://amilawjsr.github.io/lkeconomy/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LKEconomy">
 <meta property="og:title" content="LKEconomy: Sri Lanka’s economy explained">
-<meta property="og:description" content="Eighty-five years of the Sri Lankan economy in plain language, with animated charts and comparisons across Asia.">
+<meta property="og:description" content="Every dot is 1,000 Sri Lankans. Watch them tell the story of the economy, in English, Sinhala and Tamil.">
 <meta property="og:url" content="https://amilawjsr.github.io/lkeconomy/">
 <meta property="og:image" content="https://amilawjsr.github.io/lkeconomy/img/share.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;700&family=Stick+No+Bills:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wdth,wght@75..100,400..800&family=Stick+No+Bills:wght@400..800&family=Yaldevi:wght@400..700&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<a class="skip" href="#today">Skip to the numbers</a>
-<nav id="rail" aria-label="Chapters"><a class="brand" href="#journey" aria-label="LKEconomy, back to the start"><img src="img/logo.svg" alt="" width="36" height="36"><span><b>LK</b>Economy</span></a><div id="links"></div></nav>
-
-<main>
-<header id="journey" class="hero">
-  <div class="head">
-    <p class="name"><img src="img/logo.svg" alt="" width="44" height="44"><span>LKEconomy</span></p>
-    <h1>Sri Lanka is six times richer than in 1950. South Korea is forty-four times.</h1>
-    <p>This mountain is real data: its height is what the average Sri Lankan’s income could buy each year since 1940. Ride the train through it.</p>
-  </div>
-  <div id="scene"></div>
-  <div class="cab">
-    <div class="dash" aria-live="off">
-      <strong id="jy">2025</strong>
-      <dl><div><dt>Income per person</dt><dd id="ji"></dd></div><div><dt>Life expectancy</dt><dd id="jl"></dd></div><div><dt>One US dollar costs</dt><dd id="jf"></dd></div></dl>
-      <p id="jc"></p>
-    </div>
-    <div class="drive"><button id="jplay" class="round" aria-label="Play the journey"></button><input id="jyear" type="range" min="1940" max="2025" value="2025" aria-label="Year"></div>
-    <p class="fine">Income in 2021 international dollars, after inflation. Years before 1960 are historians’ estimates.</p>
-  </div>
-</header>
-
-<section id="today" class="plain">
-  <h2>Today: off the sick bed, but short of breath</h2>
-  <p class="lead">Think of the economy as a patient. The 2022 crisis was the heart attack. In 2024 and 2025 the patient walked again, growing 5% each year. In 2026 an oil price shock and a weaker rupee brought the fever back.</p>
-  <div class="pulse" id="pulse"></div>
-  <h3>The full check-up</h3>
-  <p>Latest full-year figures. The line shows the long history; the ranking compares Sri Lanka with 15 Asian countries, using each country’s newest number.</p>
-  <div class="tiles" id="tiles"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<svg id="over" aria-hidden="true"></svg>
+<div id="app">
+  <div id="bar" role="tablist"></div>
+  <header>
+    <button id="brand" type="button"><img src="img/logo.svg" alt="" width="34" height="34"><span><b>LK</b>Economy</span></button>
+    <div id="langs" role="group" aria-label="Language"></div>
+    <button id="mapBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="4.500" cy="5" r="2"/><circle cx="19.500" cy="6" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="18.500" r="2"/><path d="M6 6.500 9.600 10M18 7.300l-3.500 2.900M6.500 17.600 9.700 14.300M17.400 17.200l-3-2.900"/></svg><span></span></button>
+  </header>
+  <main>
+    <div id="words"><h1 id="title" aria-live="polite"></h1><p id="sub"></p><div id="controls" data-own></div><div id="legend"></div></div>
+    <div id="stage"></div>
+  </main>
+  <footer data-own>
+    <button id="back" class="round" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+    <button id="plainBtn" type="button"></button>
+    <button id="next" class="round on" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+  </footer>
+</div>
+<section id="atlas" hidden>
+  <div id="nodes"></div>
+  <div id="atlasTop"><h2></h2><p></p><input id="find" type="search" autocomplete="off"><ul id="hits"></ul></div>
+  <div id="atlasEnd"><button id="outBtn" type="button"></button><button id="closeMap" type="button"></button></div>
 </section>
-
-<section id="eras" class="deep">
-  <h2>Nine chapters, from ration books to recovery</h2>
-  <p class="lead">Swipe through eighty-five years. Each card shows what happened, how fast the economy grew, and an everyday comparison.</p>
-  <div class="scroller" id="erabox" tabindex="0" role="region" aria-label="Nine eras"></div>
-  <div class="steps"><button class="round" id="eprev" aria-label="Previous era">←</button><button class="round" id="enext" aria-label="Next era">→</button></div>
-</section>
-
-<section id="growth" class="plain">
-  <h2>2022 was the deepest fall since the Second World War</h2>
-  <p class="lead">Growth is the speedometer. A country growing 7% a year doubles in about ten years; at 3.5% it takes twenty. Sri Lanka has mostly driven at a steady 4 to 5%, with sudden stops.</p>
-  <div class="panel"><h3>Economic growth, each year</h3><p class="sub">Change from the year before. Pale bars are historical estimates.</p><div id="c-growth"></div></div>
-  <div class="facts" id="f-growth"></div>
-</section>
-
-<section id="race" class="saff">
-  <h2>Third in this group in 1950, tenth today</h2>
-  <p class="lead">Sixteen runners leave in 1950. Sri Lanka starts near the front and never stops running. The trouble is that Korea, Malaysia, Thailand and China found bicycles.</p>
-  <div class="panel">
-    <div class="bar"><h3>Income per person, <span id="ry">2025</span></h3><button id="rplay" class="pill">Play the race</button></div>
-    <div id="race-rows"></div>
-    <input id="ryear" type="range" min="1950" max="2025" value="2025" aria-label="Race year">
-    <p class="fine">2021 international dollars, adjusted for local prices.</p>
-  </div>
-  <div class="two">
-    <div class="panel"><h3>Sri Lanka against one rival</h3><p class="sub">Each step up the scale is ten times richer, so equal slopes mean equal speed.</p><div data-versus="income" data-peer="kor" data-log="1"></div></div>
-    <div class="myth"><h3>Was Ceylon really second only to Japan?</h3><p>You will hear this often. These estimates don’t support it. In 1948 Ceylon’s income per person was about $2,300, behind Hong Kong, Singapore, Japan and Malaya, and just ahead of the Philippines.</p><p>What is true matters more: Ceylon was well ahead of South Korea, Thailand, China and India, with healthier people than almost any of them. The lead was real. It was not kept.</p></div>
-  </div>
-</section>
-
-<section id="prices" class="plain">
-  <h2>What Rs 100 bought in 1977 costs about Rs 10,000 today</h2>
-  <p class="lead">Inflation is a slow leak in your wallet. You still have the note, but each year a little less fits in the shopping bag. In 2022 the leak became a burst pipe.</p>
-  <div class="panel"><h3>Inflation, each year</h3><p class="sub">Average rise in consumer prices.</p><div id="c-infl"></div></div>
-  <div class="two">
-    <div class="panel shrink">
-      <h3>The shrinking note</h3>
-      <p id="note-say" class="big"></p>
-      <div class="notes" aria-hidden="true"><div class="note old"><b>100</b><span>rupees then</span></div><div class="note new" id="note"><b>100</b></div></div>
-      <label for="nyear">Pick a year: <output id="ny">1977</output></label><input id="nyear" type="range" min="1960" max="2024" value="1977">
-      <p class="fine">Built by linking each year’s inflation rate, so treat it as a close estimate.</p>
-    </div>
-    <div class="panel"><h3>Rupees needed to buy one US dollar</h3><p class="sub">Yearly average. A climbing line means a weaker rupee.</p><div id="c-fx"></div></div>
-  </div>
-  <div class="facts" id="f-prices"></div>
-</section>
-
-<section id="debt" class="claret">
-  <h2>In 2023, eighty of every hundred rupees collected went on interest</h2>
-  <p class="lead">Imagine earning Rs 100,000 a month and handing Rs 80,000 to the bank before buying rice. That was the government’s position, and it kept going only by borrowing again.</p>
-  <div class="panel coins">
-    <div><h3>Every Rs 100 the government collected in <output id="cy">2023</output></h3><p id="coin-say" class="big"></p><div class="key"><span class="k-int">goes to interest</span><span class="k-rest">left for everything else</span></div>
-    <label for="cyear">Slide through the years</label><input id="cyear" type="range" min="1990" max="2024" value="2023"></div>
-    <div id="coins" role="img" aria-label="One hundred coins"></div>
-  </div>
-  <div class="two">
-    <div class="panel"><h3>Government debt since 1951</h3><p class="sub">Compared with one year of the country’s income.</p><div id="c-debt"></div></div>
-    <div class="panel"><h3>The government’s salary</h3><p class="sub">Revenue as a share of the country’s income.</p><div id="c-rev"></div></div>
-  </div>
-  <div class="panel"><h3>Government debt against one rival</h3><p class="sub">Share of GDP. Singapore looks heavily indebted, but it borrows to invest and owns more than it owes.</p><div data-versus="govdebt" data-peer="ind"></div></div>
-  <div class="facts" id="f-debt"></div>
-</section>
-
-<section id="dollars" class="plain">
-  <h2>Sri Lanka sells a smaller share abroad than it did in 1960</h2>
-  <p class="lead">Fuel, medicine and wheat must be paid for in dollars, and Sri Lanka cannot print dollars. It is a household that earns rupees but pays its biggest bills in foreign money.</p>
-  <div class="two">
-    <div class="panel"><h3>Selling and buying</h3><p class="sub">Exports and imports of goods and services, share of GDP. The break marks missing years and a new way of measuring GDP from 2010, which explains part of the drop.</p><div id="c-trade"></div></div>
-    <div class="panel"><h3>The dollar savings jar</h3><p class="sub">How many months of imports the reserves could pay for.</p><div id="c-months"></div></div>
-  </div>
-  <div class="two">
-    <div class="panel"><h3>From tea chests to T-shirts</h3><p class="sub">Share of goods exports.</p><div id="c-sell"></div></div>
-    <div class="panel"><h3>Money sent home by workers abroad</h3><p class="sub">US dollars, billions a year.</p><div id="c-remit"></div></div>
-  </div>
-  <div class="panel"><h3>Exports against one rival</h3><p class="sub">Share of GDP, goods and services.</p><div data-versus="exports" data-peer="vnm"></div></div>
-  <div class="facts" id="f-dollars"></div>
-</section>
-
-<section id="work" class="deep">
-  <h2>A quarter of workers farm, but farms earn a twelfth of the income</h2>
-  <p class="lead">Picture twelve workers sharing twelve plates of food. Three of them are farmers, yet the three share a single plate. Moving people to better-paid work is how countries get rich.</p>
-  <div class="two">
-    <div class="panel"><h3>Where the country’s income comes from</h3><p class="sub">Share of GDP. The gap at the top is mostly taxes on products.</p><div id="c-mix"></div></div>
-    <div class="panel"><h3>Women in the workforce</h3><p class="sub">Share of women aged 15 and over working or looking for work.</p><div data-versus="women" data-peer="vnm"></div></div>
-  </div>
-  <div class="facts" id="f-work"></div>
-</section>
-
-<section id="people" class="saff">
-  <h2>The star pupil: health and schooling far above its income</h2>
-  <p class="lead">Ceylon chose early to spend on clinics, rice rations and free schools. It was like a modest family putting every spare rupee into the children. It worked.</p>
-  <div class="panel coins">
-    <div><h3>Of 100 babies born in <output id="by">1940</output></h3><p id="baby-say" class="big"></p>
-    <label for="byear">Slide through the years</label><input id="byear" type="range" min="1940" max="2025" value="1940"><p class="fine">Deaths before the age of five.</p></div>
-    <div id="babies" role="img" aria-label="One hundred babies"></div>
-  </div>
-  <div class="two">
-    <div class="panel"><h3>Life expectancy against one rival</h3><p class="sub">Years a newborn could expect to live. Early years are modelled estimates.</p><div data-versus="life" data-peer="ind"></div></div>
-    <div class="panel"><h3>The next problem: fewer children, more grandparents</h3><p class="sub">Share of people aged 65 and over.</p><div data-versus="old" data-peer="tha"></div></div>
-  </div>
-  <div class="facts" id="f-people"></div>
-</section>
-
-<section id="crash" class="claret">
-  <h2>How it fell over: seven dominoes, 2019 to 2022</h2>
-  <p class="lead">No single event broke the economy. Picture a family that takes a pay cut, loses its second income, maxes out its cards, and then finds the bank has closed its account.</p>
-  <button id="push" class="pill light">Push the first domino</button>
-  <div id="dominoes" aria-hidden="true"></div>
-  <ol id="dsteps"></ol>
-  <p class="lead">The repair began in March 2023 with an IMF loan of about $3 billion. Taxes went back up, the debt was renegotiated, and prices settled. Growth returned in 2024.</p>
-</section>
-
-<section id="compare" class="plain">
-  <h2>Report card: top of the class in health, near the back in trade</h2>
-  <p class="lead">Every row ranks Sri Lanka among the 16 countries. Further left is better. Tap a row to see everyone’s marks.</p>
-  <div class="two wide">
-    <div class="panel" id="card"></div>
-    <div class="panel stick"><h3 id="cmp-t"></h3><p class="sub" id="cmp-s"></p><div id="cmp"></div></div>
-  </div>
-</section>
-
-<section id="explore" class="deep">
-  <h2>Explore it yourself</h2>
-  <p class="lead">Pick any measure, add up to two countries, and drag across the chart.</p>
-  <div class="panel">
-    <div class="picks"><label for="xm">Measure</label><select id="xm"></select></div>
-    <div class="chips" id="xc" role="group" aria-label="Countries to compare"></div>
-    <p id="xsay" class="big"></p>
-    <div id="c-x"></div>
-  </div>
-</section>
-
-<section id="next" class="plain">
-  <h2>What decides the next ten years</h2>
-  <p class="lead">Recovery means getting back to where you were. Catching up needs something different. These are the five gauges to watch.</p>
-  <ol class="watch" id="watch"></ol>
-</section>
-
-<footer id="sources" class="deep">
-  <h2>Where the numbers come from</h2>
-  <ul>
-    <li><b>1960 to 2025:</b> World Bank, <a href="https://data.worldbank.org/country/sri-lanka">World Development Indicators</a>, read from <a href="https://github.com/open-numbers/ddf--open_numbers--world_development_indicators">Gapminder’s copy</a> of October 2026.</li>
-    <li><b>Income per person, life expectancy, child deaths and births from 1940:</b> <a href="https://www.gapminder.org/data/">Gapminder</a>. Growth before 1962 combines its income series with population from the <a href="https://www.rug.nl/ggdc/historicaldevelopment/maddison/">Maddison Project</a>.</li>
-    <li><b>Debt, revenue and interest:</b> <a href="https://www.imf.org/external/datamapper/datasets">IMF DataMapper</a>. Revenue for 2025 is the Central Bank’s figure.</li>
-    <li><b>2026:</b> <a href="https://economynext.com/sri-lanka-2026-q3-gdp-growth-slows-to-3-yr-low-of-2-6-pct-293093/">growth</a>, <a href="https://www.cbsl.gov.lk/en/news/ccpi-inflation-november-2026">Colombo inflation</a>, <a href="https://www.dailymirror.lk/breaking-news/Sri-Lankas-national-inflation-surges-to-9-8-in-November/108-357817">national inflation</a>, <a href="https://asiadaily.org/news/22030/">interest rate and rupee</a>, <a href="https://dailynews.lk/2026/12/21/business/1058332/sri-lankas-economy-slows-in-q3-as-rupee-weakens-though-rates-ease/">reserves</a>, <a href="https://www.ft.lk/front-page/World-Bank-upgrades-Sri-Lanka-to-upper-middle-income-status-after-2025-growth-rebound/44-794102">income class</a>, <a href="https://www.ft.lk/front-page/Poverty-declining-but-still-above-pre-crisis-levels-World-Bank/44-798344">poverty</a>.</li>
-    <li><b>Cyclone Ditwah:</b> <a href="https://www.worldbank.org/en/news/press-release/2025/12/22/damage-from-cyclone-ditwah-in-sri-lanka-estimated-at-4-1-billion">World Bank</a>. <b>1952 pact and 1953 strike:</b> <a href="https://en.wikipedia.org/wiki/1953_Ceylonese_Hartal">Wikipedia</a>.</li>
-  </ul>
-  <h3>Read with care</h3>
-  <ul>
-    <li>Figures from the 1940s and 1950s are careful reconstructions, not official statistics. Trust the direction more than the decimals.</li>
-    <li>The World Bank file shows Sri Lankan inflation of −4.8% for 2025. The IMF and the Central Bank both say −0.5%, so this site uses that, and the IMF’s 1.2% for 2024.</li>
-    <li>Sri Lanka changed how it measures GDP from 2010, which made the economy look bigger overnight. Shares of GDP and dollar incomes before and after that year don’t compare perfectly.</li>
-    <li>Some countries’ newest figure is a few years old. The comparison lists show the year whenever it isn’t 2025.</li>
-    <li>“Real” or “international” dollars adjust for inflation and for local prices, so they are higher than ordinary dollars.</li>
-  </ul>
-</footer>
-</main>
-
-<script src="data/data.js"></script>
-<script src="js/meta.js"></script>
-<script src="js/charts.js"></script>
-<script src="js/story.js"></script>
-<script src="js/app.js"></script>
+<dialog id="plain"><div><h2></h2><p class="say"></p><details><summary></summary><div class="nums"></div></details><h3></h3><ul class="src"></ul><button type="button" class="shut"></button></div></dialog>
+<div id="tip" hidden></div>
+<noscript>This page needs JavaScript to draw its pictures.</noscript>
+<script src="data/data.js"></script><script src="data/geo.js"></script><script src="data/local.js"></script><script src="js/meta.js"></script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>
