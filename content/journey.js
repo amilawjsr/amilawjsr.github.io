@@ -1,21 +1,20 @@
-/* The journey. `word` and `line` are the only text a visitor must read.
-   `inside` holds the artworks of a world: a case id from work.js, a repo from projects.js, or a page of its own.
-   The shapes themselves live in src/worlds.js and src/sculptures.js under the same ids. */
-export const JOURNEY = [
-  { id: 'origin', word: 'Amila Wijesooriya', line: 'Touch the dark.' },
-  { id: 'signal', word: 'Signal', line: 'It began with carrying voices.',
-    inside: [['ipmpls-5g', 'Arteries'], ['network-test-measurement', 'Listening'], ['sdwan-ucpe', 'Weave'], ['sase-strategy', 'Shelter'], ['cloud-native-core', 'Rain'], ['network-orchestration', 'Orchestra'], ['gpon-programme', 'Home']] },
-  { id: 'season', word: 'Season', line: 'Let go, and something grows.',
-    inside: [['trcsl-imei', 'Identity'], ['telco-solutions-portfolio', 'Seeds'], ['rag-knowledge', 'Pages']] },
-  { id: 'mind', word: 'Mind', line: 'What is remembered can be trusted.',
-    inside: [['enterprise-context-platform', 'Memory'], ['ai-native-sdlc', 'Genesis'], ['llm-gateway', 'Threshold'], ['next-gen-cicd', 'Current']] },
-  { id: 'together', word: 'Together', line: 'Many small minds. One intention.',
-    inside: [['agentic-finops', 'Balance'], ['agentic-deployment', 'Release'], ['ai-sre', 'Night watch']] },
-  { id: 'weight', word: 'Weight', line: 'Every decision bends the lives around it.',
-    inside: [['token-economy', 'Grain'], ['billing-threat-models', 'Labyrinth'], ['agent-benchmarking', 'Ascent']] },
-  { id: 'bloom', word: 'Bloom', line: 'Made only for the joy of it.',
-    inside: [['musica', 'Song'], ['lk-tax-calculator', 'Share'], ['mcp-a2a-mastery', 'Harbour'], ['autonomous-networks-atlas', 'Voyage'], ['autonomous-networks', 'Self'], ['an-visual-atlas', 'Eye'], ['autonomous-quiz-arena', 'Arena'], ['autonomous-networks-quiz-battle', 'Duel'], ['context-layer', 'Strata']] },
-  { id: 'human', word: 'Human', line: 'Someone, hoping it works.',
-    inside: [['ai-fluency', 'Spark'], ['tiny-teams', 'Fireside'], ['road', 'Road']] },
-  { id: 'dawn', word: 'Dawn', line: 'What shall we build?', contact: true },
+/* The places on the ring, in order. `word` and `line` are the only text a visitor must read.
+   `items` are pieces of work: a case id from work.js or a repo from projects.js. What stands there is built in src/places.js under the same id. */
+export const STATIONS = [
+  { id: 'home', menu: 'Home', word: 'Amila Wijesooriya', line: 'I design how organizations put AI to work.', start: 'Explore the ring' },
+  { id: 'networks', menu: 'Networks', word: 'Networks', line: 'Dialog Axiata, 2016 to 2022',
+    items: ['ipmpls-5g', 'network-test-measurement', 'sdwan-ucpe', 'sase-strategy', 'cloud-native-core', 'network-orchestration', 'gpon-programme'] },
+  { id: 'integration', menu: 'Integration', word: 'Systems, joined', line: 'Just In Time Technologies, 2022 to 2024',
+    items: ['trcsl-imei', 'telco-solutions-portfolio', 'rag-knowledge'] },
+  { id: 'table', menu: 'Food and scale', word: 'Field to table', line: 'Sysco LABS, 2024 to now. Software behind food.',
+    items: ['agentic-finops', 'token-economy', 'next-gen-cicd', 'billing-threat-models', 'ai-fluency', 'tiny-teams'] },
+  { id: 'foundry', menu: 'AI foundry', word: 'AI foundry', line: 'Sysco LABS, 2024 to now. Agents, context and platforms.',
+    items: ['enterprise-context-platform', 'agentic-deployment', 'ai-sre', 'llm-gateway', 'ai-native-sdlc', 'agent-benchmarking'] },
+  { id: 'arena', menu: 'Playground', word: 'Playground', line: 'Things I made. Go on, try one.',
+    items: ['musica', 'lk-tax-calculator', 'mcp-a2a-mastery', 'autonomous-networks-atlas', 'autonomous-networks', 'an-visual-atlas', 'autonomous-quiz-arena', 'autonomous-networks-quiz-battle', 'context-layer'] },
+  { id: 'research', menu: 'Research', word: 'Teaching cars to see', line: 'MSc research, University of Moratuwa', side: 19, near: 50 },
+  { id: 'contact', menu: 'Contact', word: 'What shall we build?', line: '', contact: true },
 ];
+
+/* Addresses from earlier versions of the site */
+export const MOVED = { origin: 'home', signal: 'networks', tower: 'networks', nation: 'networks', season: 'integration', bridge: 'integration', weight: 'table', city: 'table', human: 'table', mind: 'foundry', together: 'foundry', forge: 'foundry', bloom: 'arena', sight: 'research', dawn: 'contact', vision: 'contact', emblem: 'home', within: 'home', time: 'home', spark: 'home', clarity: 'home', road: 'home' };
