@@ -1,7 +1,7 @@
 // Charts and explorers. Each block runs only on the page that has its element.
-import { GAMES, DRAWS, DISTRICTS } from './data.js';
+import { GAMES, DRAWS, DISTRICTS, EXTRA } from './data.js';
 import { matchTicket } from './match.js';
-import { $, $$, calm, money, nice, dow, tone, parts, balls, gname } from './util.js';
+import { $, $$, calm, money, nice, dow, tone, parts, balls, gname, plate, extra } from './util.js';
 const game = (id) => GAMES.find((g) => g.id === id), params = new URLSearchParams(location.search);
 
 /* one tooltip for every chart */
@@ -23,9 +23,9 @@ if (cal) {
     for (const b of $$('.gamebar button')) b.setAttribute('aria-pressed', b.dataset.f === (g?.id || ''));
     const lead = dow('2026-12-01'); cal.innerHTML = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((x) => `<b>${x}</b>`).join('') + Array.from({ length: 31 }, (_, i) => { const iso = `2026-12-${String(i + 1).padStart(2, '0')}`, pos = i ? '' : `grid-column:${lead + 1};`; if (!days.includes(iso)) return `<span style="${pos}">${i + 1}</span>`; return `<button data-d="${iso}" aria-pressed="${iso === d}" aria-label="${nice(iso)}" class="${g ? 'one' : ''}" style="${pos}${g ? tone(g, iso) : ''}">${i + 1}${g ? '' : `<u>${order.map((o) => `<i style="${tone(o, iso)}"></i>`).join('')}</u>`}</button>`; }).join('');
     $('#cal-note').textContent = g ? `Each day is the colour of that night’s ${g.name} ticket.` : 'The nine marks are the nine ticket colours of that night.';
-    $('#night').textContent = g ? gname(g) : nice(d); $('#prev').hidden = $('#next').hidden = !!g; $('#prev').disabled = d === days[0]; $('#next').disabled = d === last;
+    document.body.dataset.night = d; $('.playnight').hidden = !!g; $('#night').textContent = g ? gname(g) : nice(d); $('#prev').hidden = $('#next').hidden = !!g; $('#prev').disabled = d === days[0]; $('#next').disabled = d === last;
     const rows = g ? DRAWS[g.id].map((x) => ({ g, x })) : order.map((o) => ({ g: o, x: DRAWS[o.id].find((x) => x.d === d) }));
-    $('#list').innerHTML = rows.map(({ g: o, x }, i) => `<div class="drawrow two${g && x.d === d ? ' sel' : ''}" style="${tone(o, x.d)}--i:${Math.min(i, 12)}"><span>${g ? `<b>${nice(x.d)}</b>` : `<b><a href="../games/${o.id}/">${gname(o)}</a></b>`}<small>Draw ${x.n}</small></span>${balls(x)}</div>`).join('');
+    $('#list').innerHTML = rows.map(({ g: o, x }, i) => `<div class="drawrow two${g && x.d === d ? ' sel' : ''}" style="${tone(o, x.d)}--i:${Math.min(i, 12)}">${g ? '' : plate(o)}<span>${g ? `<b>${nice(x.d)}</b>` : `<b><a href="../games/${o.id}/">${gname(o)}</a></b>`}<small>Draw ${x.n}</small></span><div>${balls(x)}${EXTRA[o.id]?.d === x.d ? extra(EXTRA[o.id]) : ''}</div></div>`).join('');
     if (push) { const u = new URLSearchParams(); if (g) u.set('game', g.id); if (d !== last) u.set('date', d); history.replaceState(null, '', location.pathname + (String(u) ? '?' + u : '')); }
     if (g && (push === 'day' || (!push && params.get('date')))) $('.drawrow.sel')?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); };
   $('.gamebar').onclick = (e) => { const b = e.target.closest('button'); if (b) { g = game(b.dataset.f); draw('game'); } };
@@ -61,3 +61,8 @@ if (field) {
 const map = $('#map');
 if (map) { const sel = $('#d-pick'), out = $('#d-out'); const pick = (n) => { sel.value = n; $$('path', map).forEach((p) => { const on = p.dataset.d === n; p.classList.toggle('on', on); p.setAttribute('aria-pressed', on); if (on) map.append(p); }); const c = n ? DISTRICTS[n] : 84; out.replaceChildren(Object.assign(document.createElement('strong'), { textContent: c }), n ? `distributor${c === 1 ? '' : 's'} listed in ${n}` : 'distributors listed across the island'); };
   sel.onchange = () => pick(sel.value); map.onclick = (e) => { const p = e.target.closest('path'); if (p) pick(p.dataset.d); }; map.onkeydown = (e) => { const p = e.target.closest('path'); if (p && /^(Enter| )$/.test(e.key)) { e.preventDefault(); pick(p.dataset.d); p.focus(); } }; const w = params.get('district'); if (w in DISTRICTS) pick(w); }
+
+/* read your ticket: a line in the list lights the same place on the picture */
+const key = $('.parts');
+if (key) { const map = $('#read .tmap'), set = (i) => { $$('.rg', map).forEach((r) => r.classList.toggle('on', r.dataset.i === i)); $$('li', key).forEach((l) => l.classList.toggle('on', l.dataset.i === i)); map.classList.toggle('focus', i != null); };
+  for (const e of [...$$('li', key), ...$$('.rg', map)]) { e.addEventListener('pointerenter', () => set(e.dataset.i)); e.addEventListener('click', () => set(e.dataset.i)); e.addEventListener('focus', () => set(e.dataset.i)); } $('#read .wrap').addEventListener('pointerleave', () => set(null)); }

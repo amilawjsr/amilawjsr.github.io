@@ -1,0 +1,8 @@
+// Touches of depth: cards that lean to the pointer, a number that counts up, logos that travel between pages
+import { $, $$, calm, money } from './util.js';
+if (!calm && matchMedia('(hover:hover)').matches) for (const e of $$('[data-tilt]')) {
+  e.addEventListener('pointermove', (v) => { const r = e.getBoundingClientRect(), x = (v.clientX - r.left) / r.width - .5, y = (v.clientY - r.top) / r.height - .5, k = r.width > 500 ? 6 : 12; e.style.setProperty('--rx', `${-y * k}deg`); e.style.setProperty('--ry', `${x * k}deg`); e.style.setProperty('--gx', `${x * 100 + 50}%`); e.style.setProperty('--gy', `${y * 100 + 50}%`); e.classList.add('tilt'); });
+  e.addEventListener('pointerleave', () => { e.classList.remove('tilt'); e.style.setProperty('--rx', '0deg'); e.style.setProperty('--ry', '0deg'); });
+}
+for (const e of $$('[data-count]')) { if (calm) continue; const to = +e.dataset.count; const io = new IntersectionObserver(([v]) => { if (!v.isIntersecting) return; io.disconnect(); const t0 = performance.now(), f = (t) => { const p = Math.min(1, Math.max(0, (t - t0) / 1800)); e.textContent = money(to * (1 - (1 - p) ** 5)); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }, { threshold: .6 }); io.observe(e); }
+addEventListener('click', (e) => { const l = e.target.closest?.('a[href*="games/"]')?.querySelector('.logo'); if (!l || e.metaKey || e.ctrlKey) return; const own = $('#lotlogo'); if (own) own.style.viewTransitionName = 'none'; l.style.viewTransitionName = 'lotlogo'; setTimeout(() => { l.style.viewTransitionName = ''; if (own) own.style.viewTransitionName = ''; }, 1500); }, true);
