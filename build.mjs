@@ -76,17 +76,18 @@ ${path === '/' || path === '/read/' ? jsonld : ''}
 const journey = ({ title, description, path, start }) => `${head({ title, description, path, script: 'journey.js' })}
 <body class="journey">
 <a class="skip" href="${start ? '#words' : '/read/'}">In words</a>
-<canvas id="space" role="img" aria-label="A universe made of particles of light. A living sculpture stands at each place. Drag to look around."></canvas>
-<header class="bar"><a class="name" href="/" aria-label="Home">${mark}</a>${sound}</header>
+<canvas id="space" role="img" aria-label="A universe made of particles of light. A living sculpture stands at each place. Click to go on, scroll or pinch to zoom, drag to look around."></canvas>
+<header class="bar"><a class="name" href="/" aria-label="Home">${mark}</a><button id="back" type="button" hidden></button><div class="zoom"><button id="out" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="in" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div>${sound}</header>
 <main>
-<div id="text" aria-live="polite"><button id="back" type="button" hidden></button><h1 id="word"></h1><p id="line"></p><div id="acts"></div><div id="more" hidden></div></div>
+<div id="text" aria-live="polite"><h1 id="word"></h1><p id="line"></p><div id="acts"></div><div id="more" hidden></div></div>
 <div id="nodes"></div>
 </main>
-<nav id="map" aria-label="Places"><button id="prev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><ol></ol><button id="next" type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></nav>
+<nav id="map" aria-label="Places"><button id="prev" type="button" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span></button><button id="all" type="button" aria-expanded="false" aria-controls="places">Places</button><button id="next" type="button"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></nav>
+<div id="places" hidden><ol></ol></div>
 <button id="enter" type="button" hidden>Enter</button>
 ${start ? `<div id="words" tabindex="-1">${words(start)}</div>` : ''}
 <script type="application/json" id="scenes">${JSON.stringify(WORLD).replace(/</g, '\\u003c')}</script>
-<noscript><style>.journey{position:static!important;overflow:visible!important}.bar,#map,#nodes,#text,#space{display:none!important}#words{position:static!important;width:auto!important;height:auto!important;clip-path:none!important}</style><p style="padding:24px">${esc(SITE.description)} <a href="/read/" style="text-decoration:underline">Read about the work</a></p></noscript>
+<noscript><style>.journey{position:static!important;overflow:visible!important}.bar,#map,#places,#nodes,#text,#space{display:none!important}#words{position:static!important;width:auto!important;height:auto!important;clip-path:none!important}</style><p style="padding:24px">${esc(SITE.description)} <a href="/read/" style="text-decoration:underline">Read about the work</a></p></noscript>
 </body>
 </html>`;
 

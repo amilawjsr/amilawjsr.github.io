@@ -15,7 +15,7 @@ const address = (v) => (v.item ? items[v.item].page ?? `/#${v.item}` : v.s ? `/#
 old();
 
 const track = startMusic($('#sound'));
-const text = $('#text'), word = $('#word'), line = $('#line'), acts = $('#acts'), more = $('#more'), nodes = $('#nodes'), back = $('#back'), enter = $('#enter'), map = $('#map ol'), body = document.body;
+const text = $('#text'), word = $('#word'), line = $('#line'), acts = $('#acts'), more = $('#more'), nodes = $('#nodes'), back = $('#back'), enter = $('#enter'), map = $('#places ol'), all = $('#all'), places = $('#places'), body = document.body;
 let now = here(), world = null; const intro = now.s === 0 && !now.item && !calm.matches;
 try { world = startWorld($('#space'), { stations, items, first: now, intro, follow }); } catch (e) { console.warn(e); }
 
@@ -26,7 +26,7 @@ const out = (href, label, key) => make('a', { href, target: '_blank', rel: 'noop
 function tell() {
   document.documentElement.style.setProperty('--star', world.ink);
   const s = stations[now.s], it = items[now.item], list = [];
-  word.textContent = it?.word ?? s.word; line.textContent = it ? it.line : s.line; back.hidden = !it; if (it) back.textContent = s.menu; more.hidden = true;
+  word.textContent = it?.word ?? s.word; line.textContent = it ? it.line : s.line; more.hidden = true;
   if (it?.live) list.push(out(it.live, 'Try it', true));
   if (it) { const b = make('button', { type: 'button', ariaExpanded: 'false' }, 'Details'); b.onclick = () => { more.hidden = !more.hidden; b.ariaExpanded = String(!more.hidden); }; list.push(b); more.replaceChildren(make('p', {}, it.more), ...(it.meta ? [make('small', {}, it.meta)] : [])); }
   if (it?.source) list.push(out(it.source, 'Source'));
@@ -37,8 +37,10 @@ function tell() {
   things.forEach((e, i) => { e.onpointerenter = e.onfocus = () => world.hover(i); e.onpointerleave = e.onblur = () => world.hover(-1); }); nodes.replaceChildren(...things);
   void text.offsetWidth; text.classList.add('in');
 }
-/* Called for every frame with the place of each tile on the screen */
+/* Called for every frame with the place of each small world on the screen */
+let spots = [];
 function follow(list, still) {
+  spots = list; const close = world?.closeness ?? 0; text.classList.toggle('faint', close > 0.3);
   nodes?.classList.toggle('on', still && nodes.children.length > 0 && text.classList.contains('in'));
   if (nodes?.children.length === list.length) for (const v of list) { const d = v.r * 2, e = nodes.children[v.i]; e.style.cssText = `width:${d.toFixed(1)}px;height:${d.toFixed(1)}px;transform:translate(${(v.x - v.r).toFixed(1)}px,${(v.y - v.r).toFixed(1)}px)`; }
 }
@@ -46,13 +48,24 @@ function follow(list, still) {
 /* ---------- The map ---------- */
 map.replaceChildren(...stations.map((s, i) => { const li = make('li', {}), a = make('a', { href: i ? `/#${s.id}` : '/', title: s.menu }, s.menu); a.onclick = (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); travel({ s: i, item: null }); }; li.append(a); return li; }));
 const chart = () => [...map.children].forEach((li, i) => { if (i === now.s) li.firstChild.setAttribute('aria-current', 'location'); else li.firstChild.removeAttribute('aria-current'); });
-const beside = (d) => { const list = stations[now.s].items; if (!now.item) return { s: (now.s + d + N) % N, item: null }; const k = list.indexOf(now.item) + d; return { s: now.s, item: list[(k + list.length) % list.length] }; };
-const next = () => travel(beside(1)), prev = () => travel(beside(-1)), leave = () => now.item && travel({ s: now.s, item: null });
+/* One line runs through everything: a place, then the next. Inside a place: its projects, then the next place */
+function beside(d) {
+  if (now.item) { const list = stations[now.s].items, k = list.indexOf(now.item) + d; return k < 0 ? { s: now.s, item: null } : k < list.length ? { s: now.s, item: list[k] } : { s: (now.s + 1) % N, item: null }; }
+  return { s: (now.s + d + N) % N, item: null };
+}
+const called = (v) => (v.item ? items[v.item].word : stations[v.s].menu), up = () => (now.item ? { s: now.s, item: null } : now.s ? { s: 0, item: null } : null);
+const next = () => travel(beside(1)), prev = () => (now.s || now.item) && travel(beside(-1)), leave = () => { const v = up(); if (v) travel(v); };
 $('#next').onclick = next; $('#prev').onclick = prev; back.onclick = leave;
+function signs() { // every button says where it leads
+  const v = up(); back.hidden = !v; if (v) back.textContent = called(v);
+  for (const [id, d] of [['#prev', -1], ['#next', 1]]) { const b = $(id), name = called(beside(d)); b.lastElementChild.tagName === 'SPAN' ? (b.lastElementChild.textContent = name) : (b.firstElementChild.textContent = name); b.ariaLabel = `${d < 0 ? 'Previous' : 'Next'}: ${name}`; }
+  $('#prev').classList.toggle('none', !v);
+}
+const list = (open) => { places.hidden = !open; all.ariaExpanded = String(open); }; all.onclick = () => list(places.hidden);
 let trip = 0;
 async function travel(to, push = true) {
   if (!world || (to.s === now.s && to.item === now.item) || body.classList.contains('arriving')) return;
-  const mine = ++trip; now = to; text.classList.remove('in'); nodes.classList.remove('on'); chart(); world.hover(-1);
+  const mine = ++trip; now = to; text.classList.remove('in'); nodes.classList.remove('on'); chart(); signs(); list(false); world.hover(-1);
   if (push) try { history.pushState(null, '', address(to)); } catch { /* inside a preview frame */ }
   const it = items[to.item]; document.title = it ? `${it.word} | ${NAME}` : to.s ? `${stations[to.s].word} | ${NAME}` : NAME;
   const there = world.go(to); setTimeout(() => { if (!text.classList.contains('in')) nodes.replaceChildren(); }, 320);
@@ -60,22 +73,56 @@ async function travel(to, push = true) {
 }
 
 /* ---------- Hands ---------- */
+/* Coming close enough to something opens it. Stepping back far enough leaves it */
+let goal = null; // what the visitor was pointing at when they began to come closer
+function zoom(by, x, y, button) {
+  if (world.moving || body.classList.contains('arriving')) return false;
+  const px = (x + 1) / 2 * innerWidth, py = (1 - y) / 2 * innerHeight, before = world.closeness, its = stations[now.s].items;
+  if (before < 0.05 || by < 0) { const v = !now.item && its && x !== undefined && spots.map((o) => [Math.hypot(o.x - px, o.y - py) / o.r, o]).sort((a, b) => a[0] - b[0])[0]; goal = v && v[0] < 2.4 ? v[1].i : null; }
+  const z = world.zoom(by, x, y);
+  if (by < 0 && z <= -0.55 && up()) { leave(); return true; }
+  if (by > 0 && !now.item) {
+    if (its && x !== undefined && goal !== null && z > 0.3) { travel({ s: now.s, item: its[goal] }); return true; }
+    if (!now.s && z > 0.7) { next(); return true; }
+    if (button && its && before > 0.7) { travel({ s: now.s, item: its[0] }); return true; }
+  }
+  return false;
+}
+$('#in').onclick = () => zoom(0.4, undefined, undefined, true); $('#out').onclick = () => zoom(world.closeness > 0.1 ? -Math.min(0.5, world.closeness) : -0.6);
+/* A click on open space goes on. During a flight it arrives sooner */
+function tap() {
+  if (!places.hidden) return list(false); if (!more.hidden) { more.hidden = true; return; }
+  if (world.moving) return world.hurry(); if (!body.classList.contains('arriving')) next();
+}
 function listen(canvas) {
-  let last = null; addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') world.point(e); if (last && e.pointerId === last.id) { world.drag(e.clientX - last.x, e.clientY - last.y); last.x = e.clientX; last.y = e.clientY; } }, { passive: true });
-  canvas.addEventListener('pointerdown', (e) => { if (e.button) return; last = { x: e.clientX, y: e.clientY, id: e.pointerId }; canvas.setPointerCapture(e.pointerId); });
-  for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { last = null; });
-  let calmUntil = 0; canvas.addEventListener('wheel', (e) => { e.preventDefault(); const t = performance.now(); if (t < calmUntil || Math.abs(e.deltaY) < 12 || world.moving) { calmUntil = Math.max(calmUntil, t + 160); return; } calmUntil = t + 1200; (e.deltaY > 0 ? next : prev)(); }, { passive: false });
+  const down = new Map(); let start = null, wide = 0, turned = false; const at = (x, y) => [x / innerWidth * 2 - 1, 1 - y / innerHeight * 2], gap = () => { const [a, b] = [...down.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') world.point(e); const p = down.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    if (down.size === 2) { const g = gap(), [a, b] = [...down.values()]; if (!turned && wide) turned = zoom(Math.log(g / wide) * 1.3, ...at((a.x + b.x) / 2, (a.y + b.y) / 2)); wide = g; return; }
+    if (Math.hypot(p.x - start.x, p.y - start.y) > 8) start.moved = true; if (start.moved && !start.two) world.drag(dx, dy);
+  }, { passive: true });
+  addEventListener('pointerdown', (e) => { const on = nodes.contains(e.target); if (e.button || (e.target !== canvas && !on)) return; if (!down.size) { start = { x: e.clientX, y: e.clientY, t: e.timeStamp, on }; turned = false; } down.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (down.size === 2) { start.two = true; wide = gap(); } if (!on) try { canvas.setPointerCapture(e.pointerId); } catch { /* already gone */ } });
+  addEventListener('pointerup', (e) => {
+    if (!down.delete(e.pointerId) || down.size || start.two) return; const x = e.clientX - start.x, y = e.clientY - start.y, quick = e.timeStamp - start.t < 500;
+    if (!start.moved) { if (!start.on) tap(); } else if (e.pointerType === 'touch' && quick && Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.6 && !body.classList.contains('arriving')) (x < 0 ? next : prev)();
+  });
+  addEventListener('pointercancel', (e) => down.delete(e.pointerId));
+  nodes.addEventListener('click', (e) => { if (e.detail && (start?.moved || start?.two)) { e.preventDefault(); e.stopPropagation(); } }, true); // a drag or a pinch that began on a name is not a choice
+  let heard = 0, rest = false; addEventListener('wheel', (e) => { // one gesture opens one thing: what is left of the spin is ignored
+    if (e.target.closest?.('#more, #words, #places')) return; e.preventDefault(); const t = performance.now(); if (t - heard > 160) rest = false; heard = t; if (rest || world.moving) { rest = true; return; }
+    const by = -Math.max(-120, Math.min(120, e.deltaY * (e.deltaMode ? 30 : 1))) * (e.ctrlKey ? 0.012 : 0.0028); rest = zoom(by, ...at(e.clientX, e.clientY));
+  }, { passive: false });
 }
 addEventListener('keydown', (e) => {
   if (!world || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('#words')) return;
-  if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') prev(); if (e.key === 'ArrowUp' || e.key === 'Escape') leave(); if (e.key === 'ArrowDown' && !now.item && stations[now.s].items) travel({ s: now.s, item: stations[now.s].items[0] });
+  if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') prev(); if (e.key === 'Escape' && !places.hidden) return list(false); if (['ArrowUp', 'Escape', 'Backspace'].includes(e.key)) leave(); if (e.key === '+' || e.key === '=') zoom(0.4, undefined, undefined, true); if (e.key === '-') $('#out').click(); if (e.key === 'ArrowDown' && !now.item && stations[now.s].items) travel({ s: now.s, item: stations[now.s].items[0] });
 });
 $('.name').addEventListener('click', (e) => { e.preventDefault(); travel({ s: 0, item: null }); });
 addEventListener('popstate', () => { if (old() || location.hash === '#words') return; travel(here(), false); });
 
 /* ---------- Begin ---------- */
 if (world) {
-  window.universe = world; world.hear(track); listen($('#space')); chart(); body.classList.add('ready');
+  window.universe = world; world.hear(track); listen($('#space')); chart(); signs(); body.classList.add('ready');
   if (!intro) setTimeout(tell, 400);
   else { // before the beginning there is one point of light. The press that sets it off lets the music begin
     body.classList.add('arriving'); word.textContent = NAME; text.classList.add('in'); enter.hidden = false;

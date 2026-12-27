@@ -9,7 +9,7 @@ The site is a flight through a universe made of particles and energy, moved by m
 The emblem (`assets/brand/`) says the same in one sign. It is a standing figure that is also an A. Its head is the first spark, its heart is a vibrating string shaped like a W, and the circle around it is left open for the light.
 
 - `/` begins before the beginning. `/#networks` and its neighbours begin at a place, `/work/<id>/` begins inside one piece of work.
-- Move with the map at the bottom, the arrow keys or the wheel. Drag to look around. Escape steps back out.
+- A click on open space goes on. Scroll or pinch to zoom: close enough to a project opens it, far enough back leaves it. Drag to look around, flick to move, or use the arrow keys and Escape.
 - `/read/` holds the same work in words, for people in a hurry and browsers without WebGL.
 
 ## Run it

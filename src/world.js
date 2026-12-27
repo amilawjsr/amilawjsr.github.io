@@ -42,8 +42,8 @@ function machine(nodes, links, colours) {
 export function startWorld(canvas, { stations, items, first, intro, follow }) {
   const test = document.createElement('canvas').getContext('webgl2'); if (!test) return null; test.getExtension('WEBGL_lose_context')?.loseContext();
   const S = makeSpace(canvas), { cam, scene } = S, root = document.documentElement, near = [];
-  let W = innerWidth, H = innerHeight, cap = min(devicePixelRatio || 1, phone ? 2 : 1.75), few = 1, now = { s: first.s, item: first.item }, here = null, trip = null, waiting = intro, hot = -1, frames = 0, slow = 0.016, lost = false;
-  let mx = 0, my = 0, ax = 0, ay = 0, blast = { x: 0, y: 0, s: 0, t: 9 }, flash = 0, bang = -1, mood = null, moodWant = null, bornWant = intro ? 0 : 1; S.shared.born.value = bornWant;
+  let W = innerWidth, H = innerHeight, cap = min(devicePixelRatio || 1, phone ? 2 : 1.5), few = 1, now = { s: first.s, item: first.item }, here = null, trip = null, waiting = intro, hot = -1, frames = 0, slow = 0.016, lost = false;
+  let mx = 0, my = 0, ax = 0, ay = 0, blast = { x: 0, y: 0, s: 0, t: 9 }, flash = 0, bang = -1, zoom = 0, zoomWant = 0, aimX = 0, aimY = 0, mood = null, moodWant = null, bornWant = intro ? 0 : 1; S.shared.born.value = bornWant;
   const grown = new Set(), grow = (c, n = c.n) => { if (c) { c.most = max(c.most ?? 0, n); grown.add(c); } };
 
   /* The energy of the track, measured beforehand, so light can follow the music on every phone */
@@ -96,7 +96,7 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
   const V = Array.from({ length: 8 }, () => new Vector3()), Q = Array.from({ length: 5 }, () => new Quaternion()), M = new Matrix4(), E = new Euler(), UP = new Vector3(0, 1, 0);
   function pose(p, item, pos, quat) {
     const m = item ? p.minis.find((o) => o.id === item) : null, s = (m ?? p).shot, k = m ? m.k : 1; p.g.updateMatrixWorld();
-    E.set(-ay * 0.9 + my * 0.035, -ax * 1.1 - mx * 0.07, 0, 'YXZ'); Q[4].setFromEuler(E); pos.set(-s.sx * s.d / NEAR, s.y, s.d).applyQuaternion(Q[4]).multiplyScalar(k); quat.copy(Q[4]);
+    E.set(-ay * 0.9 + my * 0.035, -ax * 1.1 - mx * 0.07, 0, 'YXZ'); Q[4].setFromEuler(E); { const z = exp(-zoom), x = -s.sx * s.d / NEAR, near = max(0, zoom) ? 1 - z : 0; pos.set(x + (aimX * W / H * s.d / NEAR) * near, s.y + aimY * s.d / NEAR * near, s.d * z); } pos.applyQuaternion(Q[4]).multiplyScalar(k); quat.copy(Q[4]);
     if (m) { pos.applyQuaternion(m.g.quaternion).add(m.g.position); quat.premultiply(m.g.quaternion); } pos.applyQuaternion(p.g.quaternion).add(p.g.position); quat.premultiply(p.g.quaternion); return m;
   }
   const paint = (id) => { const c = thing(id).colours ?? thing(id).sky, s = thing(id).sky.map(hex); return { a: mix([0.002, 0.004, 0.014], s[0], 0.4), b: mix(s[0], s[1], 0.62), c: s[2], ink: c[2] }; };
@@ -110,10 +110,10 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
   const SPEED = (u) => smooth(0, 0.2, u) * Math.pow(1 - u, 1.75), RUN = (() => { const t = [0]; for (let i = 1; i <= 200; i++) t.push(t[i - 1] + SPEED((i - 0.5) / 200)); return t.map((v) => v / t[200]); })(), run = (u) => { const x = clamp(0, 199.999, u * 200), i = floor(x); return lerp(RUN[i], RUN[i + 1], x - i); };
   let wonder = null;
   function go(to, { long = 0, span = 0 } = {}) {
-    const from = now; now = { ...to }; ax *= 0.3; ay *= 0.3; trip?.done(); hot = -1; moodWant = skyFor(to); let done; const there = new Promise((r) => (done = r));
+    const from = now; now = { ...to }; ax *= 0.3; ay *= 0.3; trip?.done(); hot = -1; zoom = zoomWant = 0; moodWant = skyFor(to); let done; const there = new Promise((r) => (done = r));
     if (calm.matches) { if (!here || here.s !== to.s) { const old = here; here = build(to.s, here ? here.g.position.clone() : new Vector3(), here ? here.g.quaternion.clone() : new Quaternion()); if (old) drop(old); } light(here, to.item); for (const c of [here.main, here.back, ...here.minis.flatMap((m) => [m.c, m.flow])]) if (c) { c.level = c.want; c.u.form.value = 1; } mood = moodWant; trip = null; done(); return there; }
     if (here && here.s === to.s && here.main.u.form.value > 0.5) { // a dive: into something small, back out, or across
-      light(here, to.item); const m = here.minis.find((o) => o.id === (to.item ?? from.item)); trip = { kind: 'dive', t: 0, span: from.item && to.item ? 2 : 1.9, p0: cam.position.clone(), q0: cam.quaternion.clone(), m, across: !!(from.item && to.item), out: !to.item, done, there };
+      light(here, to.item); const m = here.minis.find((o) => o.id === (to.item ?? from.item)); trip = { kind: 'dive', t: 0, span: from.item && to.item ? 1.25 : 1.15, p0: cam.position.clone(), q0: cam.quaternion.clone(), m, across: !!(from.item && to.item), out: !to.item, done, there };
       blast = { x: mx * W / H * 0.6, y: -my * 0.6, s: 0.5, t: 0 }; return there;
     }
     const old = here, fwd = new Vector3(0, 0, -1).applyQuaternion(cam.quaternion), far = long || 210, side = (i) => (Math.random() * 0.5 + 0.5) * (Math.random() < 0.5 ? -1 : 1) * i;
@@ -126,7 +126,7 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
     for (const [i, v] of [curve.v0, curve.v1, curve.v2, curve.v3].entries()) S.leg['w' + i].value.copy(v).sub(p0); S.leg.w3.value.copy(pos).sub(p0); S.river.position.copy(p0); S.gas.position.copy(p0);
     const A = mood ?? moodWant; S.leg.ca.value.set(...mix(A.b, A.c, 0.6)); S.leg.cb.value.set(...mix(moodWant.b, moodWant.c, 0.65));
     { const w = WORLDS[SCENE[stations[to.s].id].past]; if (wonder) { grown.delete(wonder); wonder.dispose(); } wonder = new Cloud(w.make(), phone ? 9000 : 26000, { m: w.m, turn: [w.cam[0], 0.5] }); const k = 0.56, d = curve.getTangent(k), x = d.clone().cross(UP).normalize(); wonder.points.position.copy(curve.getPoint(k)).addScaledVector(x, (Math.random() < 0.5 ? -1 : 1) * 24).addScaledVector(UP, -3 + Math.random() * 9); wonder.points.quaternion.copy(cam.quaternion); wonder.points.scale.setScalar(5.4); wonder.level = 0; wonder.want = 0.95; scene.add(wonder.points); grow(wonder); }
-    trip = { kind: 'fly', t: 0, span: span || 3.7, q0: cam.quaternion.clone(), p0, curve, reach, old, done, there, roll: side(0.42), item: to.item }; blast = { x: 0, y: 0, s: long ? 0 : 0.55, t: 0 }; return there;
+    trip = { kind: 'fly', t: 0, span: span || 2.5, q0: cam.quaternion.clone(), p0, curve, reach, old, done, there, roll: side(0.42), item: to.item }; blast = { x: 0, y: 0, s: long ? 0 : 0.55, t: 0 }; return there;
   }
 
   const T = V[2], P = V[3], prev = new Vector3(), vel = new Vector3(), D = V[5];
@@ -135,18 +135,18 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
     if (!here) { cam.quaternion.identity(); cam.position.set(mx * 0.2, 0.25 - my * 0.12, 6.4); D.set(0, 0, 0); M.lookAt(cam.position, D, UP); cam.quaternion.setFromRotationMatrix(M); }
     else if (!trip) pose(here, now.item, cam.position, cam.quaternion);
     else if (trip.kind === 'fly') {
-      const r = trip; r.t = min(1, r.t + dt / r.span); const u = r.t, s = run(u); pose(here, r.item, P, Q[1]); r.curve.v3.lerp(P, 0.2 + 0.8 * smooth(0.5, 0.9, u));
+      const r = trip; r.t = min(1, r.t + dt * (r.rate ?? 1) / r.span); const u = r.t, s = run(u); pose(here, r.item, P, Q[1]); r.curve.v3.lerp(P, 0.2 + 0.8 * smooth(0.5, 0.9, u));
       r.curve.getPoint(s, cam.position); r.curve.getTangent(min(0.999, max(0.001, s)), T); D.copy(UP).applyAxisAngle(T, r.roll * sin(PI * smooth(0.05, 0.8, u))); M.lookAt(V[6].set(0, 0, 0), T, D); Q[2].setFromRotationMatrix(M);
       cam.quaternion.copy(r.q0).slerp(Q[2], smooth(0, 0.16, u)).slerp(Q[1], smooth(0.5, 0.94, u));
       const v = SPEED(u) / 0.42; warp = clamp(0, 1, v * 1.08 - 0.06); fov += 44 * smooth(0.05, 1, v); form = smooth(0.36, 0.98, u); here.main.u.form.value = form; S.leg.on.value = smooth(0, 0.1, u) * (1 - 0.86 * smooth(0.72, 1, u));
       here.back.want = u > 0.45 ? (r.item ? 0.3 : 1) : 0; for (const m of here.minis) if (!m.on) m.c.want = u > 0.72 ? (r.item ? 0.06 : 1.15) : 0;
       if (r.old && u > 0.1) { r.old.main.u.form.value = max(0, r.old.main.u.form.value - dt * 1.3); } if (r.old && u > 0.55) { drop(r.old); r.old = null; } if (wonder && u > 0.84) wonder.want = 0;
-      if (u > 0.9) r.done(); if (u >= 1) trip = null;
+      if (u > 0.6) r.done(); if (u >= 1) trip = null;
     } else {
-      const r = trip; r.t = min(1, r.t + dt / r.span); const u = r.t; pose(here, now.item, P, Q[1]); const k = smooth(0, 1, smooth(0, 1, u) * 0.55 + u * 0.45);
+      const r = trip; r.t = min(1, r.t + dt * (r.rate ?? 1) / r.span); const u = r.t; pose(here, now.item, P, Q[1]); const k = smooth(0, 1, smooth(0, 1, u) * 0.55 + u * 0.45);
       if (r.across) { cam.position.lerpVectors(r.p0, P, k); D.set(0, 0, 1).applyQuaternion(here.g.quaternion); cam.position.addScaledVector(D, sin(PI * k) * here.shot.d * 0.24); }
       else { r.m.g.getWorldPosition(D); V[6].copy(r.p0).sub(D); V[7].copy(P).sub(D); const a = V[6].length(), b = V[7].length(), l = exp(lerp(log(a), log(b), k)); V[6].divideScalar(a).lerp(V[7].divideScalar(b), r.out ? smooth(0.2, 1, k) : smooth(0, 0.75, k)).normalize().multiplyScalar(l); cam.position.copy(D).add(V[6]); }
-      cam.quaternion.copy(r.q0).slerp(Q[1], smooth(0, 0.85, k)); const v = sin(PI * u); warp = v * (r.out ? 0.16 : 0.34); fov += v * 13; if (u > 0.86) r.done(); if (u >= 1) trip = null;
+      cam.quaternion.copy(r.q0).slerp(Q[1], smooth(0, 0.85, k)); const v = sin(PI * u); warp = v * (r.out ? 0.16 : 0.34); fov += v * 13; if (u > 0.55) r.done(); if (u >= 1) trip = null;
     }
     vel.copy(cam.position).sub(prev).divideScalar(max(dt, 0.004)); if (vel.length() > 700) vel.setLength(700); prev.copy(cam.position); S.shared.vel.value.lerp(vel, trip?.kind === 'fly' ? 0.6 : 0.4); if (trip?.kind === 'dive') S.shared.vel.value.multiplyScalar(0.98); S.shared.warp.value += (warp - S.shared.warp.value) * min(1, dt * 14); cam.fov = W < H ? lerp(46, min(96, fov * 1.05), smooth(46, 60, fov)) : fov;
   }
@@ -155,14 +155,14 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
   const spots = [];
   function report() {
     const p = here; spots.length = 0; if (!p) return; const m = now.item ? p.minis.find((o) => o.id === now.item) : null, list = m ? m.nodes : p.minis; cam.updateMatrixWorld();
-    list.forEach((o, i) => { if (m) V[4].set(o.x, o.y, o.z).applyMatrix4(m.g.matrixWorld); else o.g.getWorldPosition(V[4]); V[4].project(cam); spots.push({ i, x: (V[4].x + 1) / 2 * W, y: (1 - V[4].y) / 2 * H, r: m ? m.nodes[i].r / (m.shot.d - o.z) * NEAR * H / 2 * 1.36 : o.r }); }); follow(spots, !trip);
+    list.forEach((o, i) => { if (m) V[4].set(o.x, o.y, o.z).applyMatrix4(m.g.matrixWorld); else o.g.getWorldPosition(V[4]); V[4].project(cam); spots.push({ i, x: (V[4].x + 1) / 2 * W, y: (1 - V[4].y) / 2 * H, r: (m ? m.nodes[i].r / (m.shot.d - o.z) * NEAR * H / 2 * 1.36 : o.r) * exp(zoom) }); }); follow(spots, !trip || trip.t > 0.9);
   }
   let last = 0;
   function frame(ms) {
     requestAnimationFrame(frame); if (document.hidden || lost) { last = ms; return; } const raw = (ms - last) / 1000 || 0.016, dt = min(0.05, raw), step = min(0.12, raw); last = ms;
     const t = (shared.t.value += dt * (calm.matches ? 0.25 : 1)); shared.calm.value = +calm.matches; listen(t, dt);
     const until = performance.now() + (trip || !here ? 6 : 9), order = [...grown].sort((a, b) => (b === here?.main) - (a === here?.main) || a.most - b.most); for (const c of order) { if (c.grow(c.most, until)) grown.delete(c); if (performance.now() > until) break; }
-    if (!trip) { ax *= exp(-dt * 0.12); ay *= exp(-dt * 0.35); } move(step);
+    if (!trip) { ax *= exp(-dt * 0.12); ay *= exp(-dt * 0.35); zoom += (zoomWant - zoom) * (1 - exp(-dt * 9)); } move(step);
     if (moodWant) { mood ??= moodWant; const k = 1 - exp(-dt * (trip?.kind === 'fly' ? 1.5 : 2.4)); mood = { a: mix(mood.a, moodWant.a, k), b: mix(mood.b, moodWant.b, k), c: mix(mood.c, moodWant.c, k), ink: moodWant.ink }; for (const n of ['a', 'b', 'c']) S.shared[n].value.set(...mood[n]); }
     S.shared.born.value += (bornWant - S.shared.born.value) * (1 - exp(-dt * 0.9));
     for (const p of near) { p.main.tick(dt, 0, few); p.back.tick(dt, t * 0.004, few); p.minis.forEach((m, i) => { const over = hot === i && p === here && !now.item, on = m.on ? 1 : over ? 1.28 : 1; m.size = lerp(m.size ?? 1, on, min(1, dt * 7)); m.g.scale.setScalar(m.k * m.size); m.spin = m.on ? m.spin * exp(-dt * 2.2) : m.spin + dt * (over ? 1.4 : 0.22); m.c.limit = m.on ? undefined : max(m.c.few, floor((m.c.limit ?? m.c.made) * exp(-dt * 1.6))); if (over) m.c.level = min(2, m.c.level + dt * 5); m.c.tick(dt, sin(m.spin) * (m.on ? 1 : 0.6), few); m.c.u.mini.value += ((m.on ? 0 : 1) - m.c.u.mini.value) * min(1, dt * 2.5); if (m.flow) { m.flow.u.form.value = clamp(0, 1, m.flow.u.form.value + dt * (m.on && (!trip || trip.t > 0.5) ? 0.8 : -1.5)); if (calm.matches && m.on) m.flow.u.form.value = 1; m.flow.tick(dt, 0, 1); } }); }
@@ -175,20 +175,25 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
   }
   // Fewer particles, then fewer pixels, then less glow, until the device is comfortable
   const full = root.dataset.full;
-  function pace(raw) { if (full || root.dataset.full || raw > 0.5 || ++frames < 40) return; slow = slow * 0.94 + raw * 0.06; if (frames % 40) return; if (slow > 0.023) { if (few > 0.36) few *= 0.8; else if (cap > 1) { cap = max(1, cap - 0.3); S.size(W, H, cap); } else S.bloom.enabled = slow < 0.036; } }
+  function pace(raw) { if (full || root.dataset.full || raw > 0.5 || ++frames < 20) return; slow = slow * 0.9 + raw * 0.1; if (frames % 20) return; if (slow > 0.0215) { if (few > 0.36) few *= 0.8; else if (cap > 1) { cap = max(1, cap - 0.3); S.size(W, H, cap); } else S.bloom.enabled = slow < 0.036; } }
 
   S.size(W, H, cap); addEventListener('resize', resize);
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; }); canvas.addEventListener('webglcontextrestored', () => { lost = false; S.size(W, H, cap); });
   prev.set(0, 0, 6);
-  if (intro) { S.first.visible = S.heart.visible = true; moodWant = mood = paint('origin'); } else { cam.position.set(0, 0, 0); mood = skyFor(first); if (calm.matches) go(first); else go(first, { long: 150, span: 2.6 }); }
+  if (intro) { S.first.visible = S.heart.visible = true; moodWant = mood = paint('origin'); } else { cam.position.set(0, 0, 0); mood = skyFor(first); if (calm.matches) go(first); else go(first, { long: 150, span: 1.9 }); }
   requestAnimationFrame(frame);
   return {
     go, get at() { return now; }, get moving() { return !!trip; }, get ink() { return moodWant?.ink; },
     hear(a) { track = a; }, hover(i) { hot = i; },
     point(e) { mx = e.clientX / W * 2 - 1; my = e.clientY / H * 2 - 1; },
+    /* Come closer or step back. x and y say where to look, from -1 to 1. Returns how close the visitor now wants to be */
+    zoom(by, x, y) { if (trip) return 0; if (by > 0 && x !== undefined) { const k = zoomWant < 0.05 ? 1 : 0.25; aimX += (clamp(-0.6, 0.6, x) - aimX) * k; aimY += (clamp(-0.35, 0.6, y) - aimY) * k; } return (zoomWant = clamp(-0.7, now.item || !here?.minis.length ? 1.15 : 0.85, zoomWant + by)); },
+    settle() { zoomWant = 0; }, get closeness() { return zoomWant; },
+    /* An impatient visitor arrives sooner */
+    hurry() { if (trip) trip.rate = 3.2; },
     drag(x, y) { ax = clamp(-1.1, 1.1, ax + x / W * 1.6); ay = clamp(-0.45, 0.45, ay + y / H * 0.9); },
     /* Let there be light */
-    async enter() { if (!waiting) return; waiting = false; bang = 0; flash = 1.5; blast = { x: 0, y: 0, s: 1, t: 0 }; bornWant = 1; S.shared.born.value = 0.25; await go({ s: 0, item: null }, { long: 330, span: 6.4 }); },
+    async enter() { if (!waiting) return; waiting = false; bang = 0; flash = 1.5; blast = { x: 0, y: 0, s: 1, t: 0 }; bornWant = 1; S.shared.born.value = 0.25; await go({ s: 0, item: null }, { long: 330, span: 4.8 }); },
     info() { return { few: +few.toFixed(2), cap, places: near.length, form: here?.main.u.form.value, made: here?.main.made, calls: S.gl.info.render.calls, slow: +slow.toFixed(3) }; },
   };
 }
