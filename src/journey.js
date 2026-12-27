@@ -1,4 +1,4 @@
-/* The interface: a few words, a map of the ring, and names on the things you can enter. */
+/* The interface: a few words, a map, and names on the things you can enter. */
 import { startWorld, calm } from './world.js';
 import { startMusic } from './music.js';
 
@@ -24,6 +24,7 @@ const out = (href, label, key) => make('a', { href, target: '_blank', rel: 'noop
 
 /* ---------- Words ---------- */
 function tell() {
+  document.documentElement.style.setProperty('--star', world.ink);
   const s = stations[now.s], it = items[now.item], list = [];
   word.textContent = it?.word ?? s.word; line.textContent = it ? it.line : s.line; back.hidden = !it; if (it) back.textContent = s.menu; more.hidden = true;
   if (it?.live) list.push(out(it.live, 'Try it', true));
@@ -74,13 +75,12 @@ addEventListener('popstate', () => { if (old() || location.hash === '#words') re
 
 /* ---------- Begin ---------- */
 if (world) {
-  window.ring = world; listen($('#space')); chart(); body.classList.add('ready');
+  window.universe = world; world.hear(track); listen($('#space')); chart(); body.classList.add('ready');
   if (!intro) setTimeout(tell, 400);
-  else { // the ring is seen from space first. The same press that enters it lets the music begin
+  else { // before the beginning there is one point of light. The press that sets it off lets the music begin
     body.classList.add('arriving'); word.textContent = NAME; text.classList.add('in'); enter.hidden = false;
     let gone = false; const go = async () => { if (gone) return; gone = true; clearTimeout(late); removeEventListener('keydown', key); enter.hidden = true; text.classList.remove('in'); await world.enter(); body.classList.remove('arriving'); tell(); }, key = (e) => { if (['Enter', ' ', 'ArrowRight'].includes(e.key)) { e.preventDefault(); go(); } }, late = setTimeout(go, 9000);
     enter.onclick = go; $('#space').addEventListener('pointerup', go, { once: true }); addEventListener('keydown', key);
   }
 } else if ($('#words')) body.classList.add('plain'); // no WebGL: the words alone
 else location.replace('/read/');
-void track;

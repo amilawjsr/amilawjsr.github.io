@@ -1,163 +1,194 @@
-/* The journey through the ring: light, camera, travel, and the chamber that opens for every piece of work. */
-import * as T from './three.js';
-import { V, TAU, Build, clock, lineSize, tile, box, extrude, hoop, curve, CYAN, AMBER, ICE, GOLD, MINT, VIOLET } from './kit.js';
-import { R, LONG, fogs, makeRing, plaza, craft } from './ring.js';
-import { construct } from './places.js';
+/* The journey. Every place is a sculpture of particles in open space, and its projects float in front of it as small living worlds.
+   Going somewhere is a real flight: through the heart of one place, past a wonder, into the next. Opening a project is a dive into something tiny. */
+import { Group, Vector3, Quaternion, Matrix4, Euler, CubicBezierCurve3 } from './three.js';
+import { makeSpace } from './space.js';
+import { Cloud, world as shared, phone } from './cloud.js';
+import { WORLDS } from './worlds.js';
+import { SCULPTURES } from './sculptures.js';
+import { strokes } from './glyphs.js';
+import { TAU, R, G, hex, mix, out, string, stamp, BODY } from './clay.js';
 
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const { min, max, sin, cos, tan, PI, abs, round, floor, hypot } = Math;
-const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2), soft = (a, b, v) => { const k = min(1, max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
-const seeded = (n) => () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 4294967296; };
-const SKY = 104; // how high above a plaza its chambers open
+const { min, max, abs, floor, sin, cos, sqrt, PI, exp, log, tan } = Math, NEAR = 2.35;
+const clamp = (a, b, v) => min(b, max(a, v)), smooth = (a, b, v) => { const k = clamp(0, 1, (v - a) / (b - a)); return k * k * (3 - 2 * k); }, lerp = (a, b, k) => a + (b - a) * k;
 
-const FINISH = {
-  uniforms: { tDiffuse: { value: null }, uTime: clock, uSpeed: { value: 0 }, uDim: { value: 1 }, uAspect: { value: 1 } },
-  vertexShader: 'varying vec2 q; void main(){ q=uv; gl_Position=vec4(position.xy,0.,1.); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime,uSpeed,uDim,uAspect; varying vec2 q;
-vec3 film(vec3 x){ x*=.92; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
-void main(){ vec2 d=q-.5; float r=dot(d,d); vec3 c; if(uSpeed>.01){ c=vec3(0.); float w=0.; for(int i=0;i<9;i++){ float k=float(i)/8., s=1.-k*uSpeed*.16*smoothstep(0.,.25,r); vec2 p=.5+d*s; float a=1.-k*.6; c+=vec3(texture2D(tDiffuse,.5+d*s*(1.+uSpeed*.012)).r,texture2D(tDiffuse,p).g,texture2D(tDiffuse,.5+d*s*(1.-uSpeed*.012)).b)*a; w+=a; } c/=w; } else { vec2 o=d*r*.006; c=vec3(texture2D(tDiffuse,q+o).r,texture2D(tDiffuse,q).g,texture2D(tDiffuse,q-o).b); }
- c=film(c*uDim)*(1.-.62*smoothstep(.12,.62,r)); c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c)); c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+fract(uTime))*43758.5453)-.5)/160.; gl_FragColor=vec4(c,1.); }` };
+/* What each place looks like. `art` stands in front, `behind` is a wonder in its sky: [name, position, size, tilt]. `past` is what the flight to it sweeps by */
+const SCENE = {
+  home: { art: 'emblem', sky: 'origin', behind: ['origin', [0, -3.4, -15], 4.6, 0.36], past: 'origin', turn: 0 },
+  networks: { art: 'tower', behind: ['signal', [2, -7, -26], 7, 0.05], past: 'origin' },
+  integration: { art: 'bridge', behind: ['season', [7.5, -1.2, -15], 3.4, 0], past: 'season' },
+  table: { art: 'city', behind: ['dawn', [0, -5.5, -20], 5, 0.05], past: 'weight' },
+  foundry: { art: 'forge', behind: ['mind', [-7, 3.4, -16], 3, 0.1], past: 'mind' },
+  arena: { art: 'bloom', dim: 0.5, behind: ['together', [0, 2, -10], 3.6, 0], past: 'bloom' },
+  research: { art: 'sight', behind: ['weight', [3.5, 6.5, -24], 3.4, 0.2], past: 'weight' },
+  contact: { art: 'vision', behind: ['dawn', [0, -7, -20], 5.4, 0.05], past: 'origin' },
+};
+const thing = (id) => SCULPTURES[id] ?? WORLDS[id];
+
+/* The machine inside a project: its signs, drawn with light, and the energy that runs from one to the next */
+function machine(nodes, links, colours) {
+  const [, B, C, D] = colours.map(hex), W = [1, 0.97, 0.9], ink = nodes.map((n) => mix(mix(B, C, 0.6), D ?? W, n.k * 0.8)), S = nodes.map((n) => { const s = strokes(n.g); let t = 0; return { s, cum: s.map((v) => (t += v[4])), t }; });
+  const list = [...nodes.flatMap(() => ['sign', 'sign', 'ring']), ...links.map(() => 'link'), ...links.map(() => 'link')];
+  return () => {
+    const what = list[floor(R() * list.length)];
+    if (what === 'link') { const [a, b] = links[floor(R() * links.length)].map((i) => nodes[i]), f = R(), dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy), s = floor(R() * 5), e = sin(PI * f), x0 = a.r * 1.35 / l, u = x0 + (1 - 2 * x0) * f, bow = min(l * 0.24, a.r * 1.6) * (1 + (s - 2) * 0.16);
+      return out(a.x + dx * u - dy / l * bow * e * (dy ? 0.4 : 0), a.y + dy * u + abs(dx) / l * bow * e, a.z + (s - 2) * 0.03 * e, string(1 + s, f), mix(ink[nodes.indexOf(a)], ink[nodes.indexOf(b)], f), 0.62, 0.16); }
+    const i = floor(R() * nodes.length), n = nodes[i];
+    if (what === 'ring') { const a = R() * TAU, q = floor(R() * 2); return out(n.x + cos(a) * n.r * (1.24 + q * 0.09), n.y + sin(a) * n.r * (1.24 + q * 0.09), n.z + (q ? 0.02 : -0.02), 1 + min(0.998, a / TAU), ink[i], 0.6, 0.15); }
+    const { s, cum, t } = S[i], q = R() * t, [a, b, c, d] = s[cum.findIndex((v) => v >= q)], f = R(), k = n.r * 0.78; return out(n.x + (a + (c - a) * f) * k + G() * 0.004, n.y + (b + (d - b) * f) * k + G() * 0.004, n.z, 0.1, mix(ink[i], W, 0.6), 1, 0.22);
+  };
+}
 
 export function startWorld(canvas, { stations, items, first, intro, follow }) {
-  const lite = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) < 5, N = stations.length, STEP = TAU / N, full = document.documentElement.dataset.full;
-  const gl = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); gl.toneMapping = T.NoToneMapping; gl.outputColorSpace = T.LinearSRGBColorSpace; gl.setClearColor(0x010309);
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(46, 1, 0.5, 9000); scene.fog = new T.FogExp2(0x010308, 0.0019);
+  const test = document.createElement('canvas').getContext('webgl2'); if (!test) return null; test.getExtension('WEBGL_lose_context')?.loseContext();
+  const S = makeSpace(canvas), { cam, scene } = S, root = document.documentElement, near = [];
+  let W = innerWidth, H = innerHeight, cap = min(devicePixelRatio || 1, phone ? 2 : 1.75), few = 1, now = { s: first.s, item: first.item }, here = null, trip = null, waiting = intro, hot = -1, frames = 0, slow = 0.016, lost = false;
+  let mx = 0, my = 0, ax = 0, ay = 0, blast = { x: 0, y: 0, s: 0, t: 9 }, flash = 0, bang = -1, mood = null, moodWant = null, bornWant = intro ? 0 : 1; S.shared.born.value = bornWant;
+  const grown = new Set(), grow = (c, n = c.n) => { if (c) { c.most = max(c.most ?? 0, n); grown.add(c); } };
 
-  /* ---------- Light ---------- */
-  { // a studio of soft panels, reflected in every metal surface
-    const s = new T.Scene(), add = (x, y, z, w, h, c, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
-    s.add(new T.Mesh(new T.SphereGeometry(60, 24, 16), new T.MeshBasicMaterial({ color: '#0a1626', side: T.BackSide }))); add(0, 30, 6, 30, 16, '#cfe4ff', 3.4); add(-32, 8, 14, 6, 34, '#6fc4ff', 6); add(32, 10, 8, 5, 34, '#ffb27a', 5); add(0, 4, 40, 44, 3, '#a8d8ff', 3); add(0, -30, 0, 50, 50, '#06243a', 1.5); add(12, 16, -34, 18, 5, '#8ab8ff', 3);
-    const p = new T.PMREMGenerator(gl); scene.environment = p.fromScene(s, 0.03).texture; scene.environmentIntensity = 0.95; p.dispose();
-  }
-  const rig = new T.Group(), key = new T.DirectionalLight('#ffe8cf', 2.4), rim = new T.DirectionalLight('#58b8ff', 1.7); key.position.set(-30, 60, 50); rim.position.set(40, 20, -50); rig.add(key, key.target, rim, rim.target); scene.add(rig);
+  /* The energy of the track, measured beforehand, so light can follow the music on every phone */
+  let score = null, track = null; fetch('/assets/audio/aethelgard.json').then((r) => r.json()).then((j) => { score = { fps: j.fps, d: Uint8Array.from(atob(j.data), (c) => c.charCodeAt(0)) }; }).catch(() => {});
+  const beat = shared.beat.value;
+  function listen(t, dt) { for (let k = 0; k < 3; k++) { let v = 0.36 + 0.16 * sin(t * (0.7 + k * 0.33) + k * 2); if (score && track && !track.paused) { const x = track.currentTime * score.fps, i = floor(x), n = score.d.length / 3, a = score.d[(i % n) * 3 + k], b = score.d[((i + 1) % n) * 3 + k]; v = (a + (b - a) * (x - i)) / 255; } beat[k] += (v - beat[k]) * (1 - exp(-dt * (v > beat[k] ? 12 : 4))); } }
 
-  const ring = makeRing(N, lite, seeded(77)); scene.add(ring.g);
-  const guide = craft(CYAN); guide.visible = false; scene.add(guide);
+  /* ---------- Places ---------- */
+  function build(s, pos, quat) {
+    const st = stations[s], def = SCENE[st.id], a = thing(def.art), g = new Group(), p = { s, def, g, minis: [], cam: a.cam, art: a }; g.position.copy(pos); g.quaternion.copy(quat); scene.add(g);
+    const recipe = a.make(), still = !a.fig || a.fig.still, fig = still ? null : stamp(a.fig, hex(a.sky[2]));
+    p.main = new Cloud(fig ? (i) => (i < BODY ? fig(i) : recipe(i)) : recipe, phone ? 46000 : 116000, { m: a.m ?? 9, turn: a.cam.slice(0, 2), sway: a.cam[4], form: 0 }); g.add(p.main.points); p.main.share = def.dim ?? 0.86; grow(p.main);
+    { const [id, at, k, tilt] = def.behind, w = WORLDS[id]; p.back = new Cloud(w.make(), phone ? 12000 : 34000, { m: w.m, turn: [w.cam[0], tilt], form: 1 }); p.back.points.position.set(...at); p.back.points.scale.setScalar(k); p.back.share = 0.62; p.back.level = 0; g.add(p.back.points); grow(p.back); }
+    p.minis = (st.items ?? []).map((id) => { const q = SCULPTURES[id], h = new Group(), c = new Cloud(q.make(), phone ? 30000 : 78000, { turn: q.cam.slice(0, 2), sway: q.cam[4], mini: 1 }); c.few = phone ? 2600 : 4600; c.level = 0; c.share = 1.2; h.add(c.points); g.add(h); grow(c, c.few); return { id, g: h, c, art: q, spin: 0 }; });
+    arrange(p); near.push(p); return p;
+  }
+  const drop = (p) => { near.splice(near.indexOf(p), 1); for (const c of [p.main, p.back, ...p.minis.flatMap((m) => [m.c, m.flow].filter(Boolean))]) { grown.delete(c); c.dispose(); } p.g.removeFromParent(); };
 
-  /* ---------- Frames: every place has its own up, down and forward ---------- */
-  const frame = (a) => { const g = new T.Group(), inner = new T.Group(); g.rotation.x = a; inner.position.y = -R; g.add(inner); scene.add(g); return { g, inner }; };
-  const places = [], copy = [];
-  function raise(i) { // builds the plaza, its construct and its tiles, once
-    if (places[i]) return places[i];
-    const s = stations[i], f = frame(i * STEP), b = construct(s.id), p = (places[i] = { ...f, ticks: b.ticks, tiles: [] }); f.inner.add(plaza(), b.g); p.model = b.g;
-    (s.items ?? []).forEach((id) => { const t = tile(items[id].g, s.id === 'arena' ? [CYAN, AMBER, VIOLET][p.tiles.length % 3] : CYAN, 5.2); f.inner.add(t.g); p.tiles.push({ id, word: items[id].word, g: t.g, size: 5.2, lift: 0 }); });
-    seat(p); return p;
+  /* Everything is arranged on the screen first, in pixels, and then given a place in space. So it fits every screen */
+  const view = () => ({ tall: W / H < 0.85, low: H < 520, nav: H < 520 ? 58 : 66 });
+  const seat = (x, y, z, cy, d, sx = 0) => { const k = (d - z) / NEAR; return [(x / W * 2 - 1) * W / H * k - sx * d / NEAR, cy + (1 - y / H * 2) * k, z]; }; // screen to space, for a camera at height cy and distance d
+  function frameFor(c, top, bottom, left, right, wide = 2.95, high = 1.72) { // how far away, and how high and far to the side, so a sculpture fills a part of the screen
+    const h = (bottom - top) / H, w = (right - left) / H, size = c[2] / 6.6, d = max(NEAR * high * size / h, NEAR * wide * size / w); return { d, y: -(1 - (top + bottom) / H) * d / NEAR, sx: (left + right) / H - W / H };
   }
-  /* Tiles stand in a gentle arc in front of the construct, or on steps when the screen is tall */
-  function seat(p) {
-    const n = p.tiles.length, tall = view.tall, per = tall ? 3 : n; p.tiles.forEach((t, i) => { const r = floor(i / per), inRow = min(per, n - r * per), c = (i % per) - (inRow - 1) / 2; t.home = tall ? V(c * 8.9, 5.4 + (Math.ceil(n / per) - 1 - r) * 4.6, 42 - (Math.ceil(n / per) - 1 - r) * 10) : V(c * min(8, (58 / n) * min(1, view.w / view.h / 1.62)), 3.3, 27.5 - (c * 6) ** 2 / 120); t.g.rotation.set(tall ? -0.3 : -0.14, tall ? 0 : -c * 0.055, 0); });
-  }
-  /* The reflection beneath the glass */
-  let mirror = null; const mirrored = new T.Group();
-  function reflect(i) {
-    if (mirror?.i === i || quality.low) return; mirrored.removeFromParent(); mirrored.clear(); const p = places[i], twin = p.model.clone(true), pairs = [], walk = (a, b) => { pairs.push([a, b]); if (a.isInstancedMesh) b.instanceMatrix = a.instanceMatrix; a.children.forEach((c, k) => walk(c, b.children[k])); }; walk(p.model, twin);
-    mirrored.scale.y = -1; mirrored.add(twin); p.inner.add(mirrored); mirror = { i, pairs };
-  }
-
-  /* ---------- Chambers: the machine inside one piece of work ---------- */
-  let room = null;
-  function open(i, id) {
-    if (room?.id === id && room.tall === view.tall) return room; shut();
-    const it = items[id], p = raise(i), b = new Build(), nodes = [], g = new T.Group(); g.position.set(0, SKY, 0); p.inner.add(g); const tall = view.tall;
-    let w, h;
-    if (it.flow) {
-      const S = it.flow.length, most = max(...it.flow.map((s) => s.length)), size = tall ? 6 : 6.4, dx = tall ? 14 : 11.4, dy = tall ? 10.3 : 9.8, C = [CYAN, MINT, VIOLET, CYAN, AMBER, GOLD], at = (s, k, n) => (tall ? V((k - (n - 1) / 2) * dx, ((S - 1) / 2 - s) * dy, 0) : V((s - (S - 1) / 2) * dx, ((n - 1) / 2 - k) * dy, -abs(s - (S - 1) / 2) * -0.6));
-      w = tall ? (most - 1) * dx + size : (S - 1) * dx + size; h = tall ? (S - 1) * dy + size : (most - 1) * dy + size;
-      it.flow.forEach((stage, s) => stage.forEach((n, k) => { const c = s === S - 1 ? GOLD : C[s % 4], t = tile(n.g, c, size); g.add(t.g); nodes.push({ word: n.word, g: t.g, size, home: at(s, k, stage.length), s, lift: 0 }); if (s) it.flow[s - 1].forEach((_, j) => { const A = at(s - 1, j, it.flow[s - 1].length), B = nodes.at(-1).home, e = size * 0.52; const a = tall ? [A.x, A.y - e - 1.6, A.z] : [A.x + e, A.y, A.z], z = tall ? [B.x, B.y + e, B.z] : [B.x - e, B.y, B.z], m = tall ? [[A.x, (A.y - 1.6 + B.y) / 2 + 0.4, 0.4], [B.x, (A.y - 1.6 + B.y) / 2 - 0.4, 0.4]] : [[(A.x + B.x) / 2 - 0.5, A.y, A.z + 0.4], [(A.x + B.x) / 2 + 0.5, B.y, B.z + 0.4]]; b.pipe(curve([a, ...m, z]), c, { r: 0.17, speed: 1.3 }); }); }));
-    } else {
-      w = 24; h = 24; const c = [CYAN, AMBER, VIOLET][stations[i].items.indexOf(id) % 3];
-      b.put(hoop(11.4, 1.1, 1.8, 110), { mat: 'plate', edge: c, ek: 1.2, turn: 40, w: 1.8 }).glow(hoop(10, 0.2, 1, 110), c, 2.8).put(extrude([[-9, 0], [9, 0], [6.5, 2.4], [-6.5, 2.4]], 5, 0.2), { p: [0, -13.4, 0], edge: c, ek: 0.9 });
-      b.part((o) => { for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; o.put(box(1.6, 0.5, 0.7), { p: [cos(a) * 13.2, sin(a) * 13.2, 0], r: [0, 0, a + PI / 2], mat: 'plate', edge: k % 3 ? ICE : c, ek: k % 3 ? 0.6 : 2 }); } }, (q, t) => { q.rotation.z = t * 0.12; });
-      const t = tile(it.g, c, 11); g.add(t.g); nodes.push({ g: t.g, size: 11, home: V(), lift: 0, s: 0, sway: true });
+  function arrange(p) {
+    const { tall, low, nav } = view(), n = p.minis.length;
+    if (!n) p.shot = tall ? frameFor(p.cam, H * 0.3, H - nav - H * 0.08, -W * 0.12, W * 1.12) : frameFor(p.cam, H * 0.1, H - nav - H * 0.06, W * (low ? 0.36 : 0.24), W * (low ? 1 : 0.98));
+    else {
+      const per = tall ? (n > 6 ? 3 : n > 4 ? 3 : min(n, 3)) : n, rows = Math.ceil(n / per), label = low ? 37 : tall ? 34 : 46, cell = (tall ? W : min(W - 40, 1240)) / per, r = tall ? min(cell * 0.32, (H * 0.44 - nav) / rows / 2 - label / 2) : min(low ? 23 : 62, cell * 0.38, H * 0.085), high = r * 2 + label + (tall ? 6 : 0);
+      const start = H - nav - rows * high + r; p.r = r;
+      p.shot = tall ? frameFor(p.cam, H * 0.2, start - r, -W * 0.16, W * 1.16) : frameFor(p.cam, low ? 8 : H * 0.05, start - r * 0.5, W * (low ? 0.32 : 0.23), W * (low ? 1 : 0.98));
+      p.minis.forEach((m, i) => {
+        const row = floor(i / per), many = min(per, n - row * per), x = W / 2 + (i % per - (many - 1) / 2) * cell, f = (x / W * 2 - 1), y = start + row * high - (tall ? 0 : f * f * H * (low ? 0.05 : 0.1)), z = p.shot.d * (tall ? 0.3 : 0.32);
+        const [X, Y, Z] = seat(x, y, z, p.shot.y, p.shot.d, p.shot.sx), k = r / H * 2 * (p.shot.d - z) / NEAR / (2.05 * m.art.cam[2] / 6.6); m.g.position.set(X, Y, Z); m.k = k; m.g.rotation.set(0, -f * 0.5, 0); m.r = r; inside(m);
+      });
     }
-    g.add(b.done().g); return (room = { id, i, g, nodes, ticks: b.ticks, w, h, tall, born: clock.value });
   }
-  function shut() { if (!room) return; room.g.traverse((o) => { if (o.geometry && !o.isInstancedMesh) o.geometry.dispose(); }); room.g.removeFromParent(); room = null; }
+  /* The picture inside a project: the sculpture above, its machine below */
+  function inside(m) {
+    const { tall, low, nav } = view(), flow = items[m.id].flow, flat = flow?.flat() ?? [], n = flat.length; m.nodes = [];
+    if (!n) { m.shot = tall ? frameFor(m.art.cam, H * 0.3, H - nav - H * 0.12, -W * 0.04, W * 1.04) : frameFor(m.art.cam, H * 0.1, H - nav - 10, W * (low ? 0.4 : 0.24), W * 0.98); return; }
+    const per = tall ? (n > 8 ? 4 : n > 4 ? Math.ceil(n / 2) > 4 ? 4 : Math.ceil(n / 2) : n) : n, rows = Math.ceil(n / per), label = low ? 23 : 27, cell = (tall ? W - 12 : min(W - 60, max(560, n * 150))) / per, r = min(low ? 17 : tall ? 25 : 34, cell * 0.27), high = r * 2.72 + label + (tall ? 8 : 0), start = H - nav - rows * high + r * 1.36;
+    m.shot = tall ? frameFor(m.art.cam, H * 0.27, start - r * 1.8, -W * 0.06, W * 1.06) : frameFor(m.art.cam, low ? 8 : H * 0.06, start - r * 2.2, W * (low ? 0.4 : 0.2), W * 0.97);
+    const step = flow.flatMap((s, i) => s.map(() => i)), z = m.shot.d * 0.12;
+    m.nodes = flat.map((v, i) => { const row = floor(i / per), many = min(per, n - row * per), [x, y] = seat(W / 2 + (i % per - (many - 1) / 2) * cell, start + row * high, z, m.shot.y, m.shot.d, m.shot.sx); return { x, y, z, r: r / H * 2 * (m.shot.d - z) / NEAR, g: v.g, k: flow.length > 1 ? step[i] / (flow.length - 1) : 1 }; });
+    m.links = flat.flatMap((_, i) => flat.map((_, j) => [i, j]).filter(([a, b]) => step[b] === step[a] + 1 && floor(a / per) === floor(b / per))); if (m.flow) { grown.delete(m.flow); m.flow.dispose(); m.flow = null; }
+  }
 
-  /* ---------- Camera ---------- */
-  const view = { w: 1, h: 1, tall: innerWidth / innerHeight < 0.85 }, pose = { a: 0, p: V(), t: V(), fov: 46, x: 0, y: 0 }, hand = { x: 0, y: 0, sx: 0, sy: 0, yaw: 0, tilt: 0, syaw: 0, stilt: 0 };
-  function shot({ s, item }) {
-    const tall = view.tall, W = view.w, H = view.h, o = stations[s];
-    if (!item) return tall ? { a: s * STEP, p: V(o.items ? 0.6 : 3, o.items ? 34 : 24, o.items ? 86 : 76), t: V(0, o.items ? 7 : 12, 0), fov: 58, x: 0, y: 0 } : { a: s * STEP, p: V(o.side ?? 5, o.items ? 21 : 17, o.near ?? (o.items ? 70 : 64)), t: V(0, o.items ? 8.6 : o.near ? 8 : 13, 0), fov: 46, x: W * (o.items ? 0.05 : 0.1), y: o.items ? (H < 520 ? -34 : -8) : 0 };
-    // a chamber fits into the free part of the screen, beside the words or below them
-    const size0 = max(34, W * 0.042), r = open(s, item), fov = tall ? 50 : 42, k = tan((fov * PI) / 360), low = H < 520, top = low ? 58 : 64, wraps = (items[item].line.length * 8.8 > W - 40 ? 24 : 0) + (items[item].word.length * size0 * 0.62 > W - 40 ? size0 : 0), foot = H - (low ? 62 : 92), size = min(64, max(34, W * 0.042));
-    const rooms = tall ? [[14, (H < 700 ? 240 : 256) + wraps, W - 14, H - (H < 700 ? 78 : 96)]] : [[max(W * 0.4, 330, W * 0.04 + items[item].word.length * size * 0.64 + 24), top, W - 24, foot], [W * 0.05, low ? 9999 : 84 + 30 + size + 104, W * 0.95, foot]];
-    const fits = rooms.filter(([, y0, , y1]) => y1 - y0 > 90).map(([x0, y0, x1, y1]) => ({ d: max(((r.h + 1.6) * H) / (y1 - y0), ((r.w + 1.5) * W) / ((x1 - x0) * (W / H))) / (2 * k), x: (x0 + x1 - W) / 2, y: (y0 + y1 - H) / 2 - (0.8 * H) / 90 })), best = fits.sort((a, b) => a.d - b.d)[0], d = max(best.d + 1.5, 20);
-    return { a: s * STEP, p: V(tall ? 2 : d * 0.1, SKY + d * 0.07, d), t: V(0, SKY, 0), fov, x: best.x, y: best.y };
+  /* ---------- Where the visitor looks from ---------- */
+  const V = Array.from({ length: 8 }, () => new Vector3()), Q = Array.from({ length: 5 }, () => new Quaternion()), M = new Matrix4(), E = new Euler(), UP = new Vector3(0, 1, 0);
+  function pose(p, item, pos, quat) {
+    const m = item ? p.minis.find((o) => o.id === item) : null, s = (m ?? p).shot, k = m ? m.k : 1; p.g.updateMatrixWorld();
+    E.set(-ay * 0.9 + my * 0.035, -ax * 1.1 - mx * 0.07, 0, 'YXZ'); Q[4].setFromEuler(E); pos.set(-s.sx * s.d / NEAR, s.y, s.d).applyQuaternion(Q[4]).multiplyScalar(k); quat.copy(Q[4]);
+    if (m) { pos.applyQuaternion(m.g.quaternion).add(m.g.position); quat.premultiply(m.g.quaternion); } pos.applyQuaternion(p.g.quaternion).add(p.g.position); quat.premultiply(p.g.quaternion); return m;
   }
-  const look = new T.Matrix4(), turn = new T.Matrix4(), eye = V(), aim = V(), up = V(), q1 = new T.Quaternion(), space = { on: 0, from: view.tall ? V(-1500, 640, 1500) : V(-960, 400, 960), q: new T.Quaternion() };
-  space.q.setFromRotationMatrix(look.lookAt(space.from, view.tall ? V(0, 60, 0) : V(-190, 10, -190), V(0, 1, 0)));
-  function aimCamera(t) {
-    const k = 1 - space.on, yaw = (hand.syaw + hand.sx * -0.07) * k, tilt = (hand.stilt + hand.sy * 0.035) * k; eye.copy(pose.p).sub(pose.t); const flat = hypot(eye.x, eye.z), d = eye.length(), a0 = Math.atan2(eye.x, eye.z) + yaw + (calm.matches ? 0 : 0.018 * sin(t * 0.23)), e0 = min(1.2, max(-0.12, Math.atan2(eye.y, flat) + tilt + (calm.matches ? 0 : 0.008 * sin(t * 0.31))));
-    eye.set(sin(a0) * cos(e0) * d, sin(e0) * d, cos(a0) * cos(e0) * d).add(pose.t); aim.copy(pose.t); turn.makeRotationX(pose.a); eye.y -= R; aim.y -= R; eye.applyMatrix4(turn); aim.applyMatrix4(turn); up.set(0, 1, 0).applyMatrix4(turn);
-    cam.quaternion.setFromRotationMatrix(look.lookAt(eye, aim, up)); cam.position.copy(eye);
-    if (space.on > 0) { const w = 1 - space.on, m = V(-560, -150, 420), a = space.from.clone().lerp(m, w), b = m.lerp(eye, w); q1.copy(cam.quaternion); cam.position.copy(a.lerp(b, w)); cam.quaternion.copy(space.q).slerp(q1, soft(0, 1, w)); if (space.on === 1) cam.position.applyAxisAngle(V(0, 1, 0), 0.05 * sin(t * 0.12)); }
-    fogs.value = scene.fog.density = 0.0019 * (1 - space.on) ** 2; rig.rotation.x = pose.a; scene.environmentRotation.x = pose.a; ring.sky.position.copy(cam.position);
-    const fov = pose.fov + kick * 26; cam.fov = fov; cam.setViewOffset(view.w, view.h, -pose.x * (1 - space.on), -pose.y * (1 - space.on), view.w, view.h); cam.updateMatrixWorld();
-  }
+  const paint = (id) => { const c = thing(id).colours ?? thing(id).sky, s = thing(id).sky.map(hex); return { a: mix([0.002, 0.004, 0.014], s[0], 0.4), b: mix(s[0], s[1], 0.62), c: s[2], ink: c[2] }; };
+  const skyFor = (to) => paint(to.item ?? SCENE[stations[to.s].id].sky ?? SCENE[stations[to.s].id].art);
 
   /* ---------- Travel ---------- */
-  let now = { ...first }, trip = null, kick = 0;
-  const put = (o) => { pose.a = o.a; pose.p.copy(o.p); pose.t.copy(o.t); pose.fov = o.fov; pose.x = o.x; pose.y = o.y; };
-  function go(to, instant) {
-    raise(to.s); const from = { a: pose.a, p: pose.p.clone(), t: pose.t.clone(), fov: pose.fov, x: pose.x, y: pose.y }, end = shot(to); if (!to.item && !calm.matches) reflect(to.s);
-    let d = (end.a - from.a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; const steps = abs(d) / STEP; now = { ...to }; hand.yaw = hand.tilt = 0; busy.hover = -1; trip?.done(false);
-    if (instant || calm.matches) { put(end); trip = null; tidy(); return Promise.resolve(true); }
-    return new Promise((done) => { trip = { k: 0, from, end: { ...end, a: from.a + d }, d, steps, time: space.on > 0 ? 5.4 : steps > 0.5 ? 2.7 + steps * 0.42 : 1.7, done, enter: space.on > 0 }; });
+  function light(p, item) { // what shines, seen from where we are going
+    for (const o of near) { const mine = o === p; o.main.want = mine ? (item ? 0.05 : 1) : 0; o.back.want = mine ? (item ? 0.3 : 1) : 0; for (const m of o.minis) { const it = mine && m.id === item; m.c.want = mine ? (it ? 1 : item ? 0.06 : 1.15) : 0; if (m.flow) m.flow.want = it ? 1 : 0; m.on = it; } }
+    if (item) { const m = p.minis.find((o) => o.id === item); grow(m.c); if (m.nodes.length && !m.flow) { m.flow = new Cloud(machine(m.nodes, m.links, m.art.colours), (phone ? 900 : 1500) * m.nodes.length + 1500, { form: 0 }); m.flow.level = 0; m.flow.share = 1.5; m.flow.want = 1; m.g.add(m.flow.points); grow(m.flow); } }
   }
-  function tidy() { if (!now.item) shut(); if (!quality.low) reflect(now.s); mirrored.visible = !now.item; }
-  function travel(dt) {
-    if (!trip) { kick *= Math.exp(-dt * 5); return; }
-    trip.k = min(1, trip.k + dt / trip.time); const { from, end, k, steps, d } = trip, e = ease(k), far = steps > 0.5;
-    if (trip.enter) { space.on = 1 - soft(0, 1, k); put(end); kick = 0.35 * sin(k * PI) ** 2; }
-    else { pose.a = from.a + d * e; const rise = far ? soft(0, 0.2, k) * soft(1, 0.72, k) : 0; pose.p.lerpVectors(from.p, end.p, e); pose.t.lerpVectors(from.t, end.t, e); pose.p.y += rise * (38 + steps * 10); pose.t.y += rise * (22 + steps * 4); pose.p.x += rise * 6; for (const n of ['fov', 'x', 'y']) pose[n] = from[n] + (end[n] - from[n]) * e; kick = far ? min(1, (1 - abs(2 * k - 1)) ** 1.6 * 1.25) * min(1, 0.6 + steps * 0.2) : 0.12 * sin(k * PI); }
-    { // the guide flies ahead
-      const show = far && !trip.enter, w = ring.wall; guide.visible = show && k > 0.06; w.uA.value = show ? soft(0.05, 0.25, k) * soft(1, 0.9, k) : 0;
-      if (show) { const dir = Math.sign(d), s = (from.a + d * ease(min(1, k * 1.12)) + dir * (0.16 + 0.1 * k)) * R, a = s / R; guide.position.set(7.4, -(R - 9) * cos(a), -(R - 9) * sin(a)); guide.rotation.set(a, 0, 0); guide.rotation.x = a; guide.children[0] && (guide.scale.z = dir); w.uHead.value = ((s / LONG) % 1 + 1) % 1; w.uDir.value = dir; }
+  const SPEED = (u) => smooth(0, 0.2, u) * Math.pow(1 - u, 1.75), RUN = (() => { const t = [0]; for (let i = 1; i <= 200; i++) t.push(t[i - 1] + SPEED((i - 0.5) / 200)); return t.map((v) => v / t[200]); })(), run = (u) => { const x = clamp(0, 199.999, u * 200), i = floor(x); return lerp(RUN[i], RUN[i + 1], x - i); };
+  let wonder = null;
+  function go(to, { long = 0, span = 0 } = {}) {
+    const from = now; now = { ...to }; ax *= 0.3; ay *= 0.3; trip?.done(); hot = -1; moodWant = skyFor(to); let done; const there = new Promise((r) => (done = r));
+    if (calm.matches) { if (!here || here.s !== to.s) { const old = here; here = build(to.s, here ? here.g.position.clone() : new Vector3(), here ? here.g.quaternion.clone() : new Quaternion()); if (old) drop(old); } light(here, to.item); for (const c of [here.main, here.back, ...here.minis.flatMap((m) => [m.c, m.flow])]) if (c) { c.level = c.want; c.u.form.value = 1; } mood = moodWant; trip = null; done(); return there; }
+    if (here && here.s === to.s && here.main.u.form.value > 0.5) { // a dive: into something small, back out, or across
+      light(here, to.item); const m = here.minis.find((o) => o.id === (to.item ?? from.item)); trip = { kind: 'dive', t: 0, span: from.item && to.item ? 2 : 1.9, p0: cam.position.clone(), q0: cam.quaternion.clone(), m, across: !!(from.item && to.item), out: !to.item, done, there };
+      blast = { x: mx * W / H * 0.6, y: -my * 0.6, s: 0.5, t: 0 }; return there;
     }
-    if (k === 1) { const t = trip; trip = null; space.on = 0; guide.visible = false; ring.wall.uA.value = 0; tidy(); t.done(true); }
+    const old = here, fwd = new Vector3(0, 0, -1).applyQuaternion(cam.quaternion), far = long || 210, side = (i) => (Math.random() * 0.5 + 0.5) * (Math.random() < 0.5 ? -1 : 1) * i;
+    const pos = cam.position.clone().addScaledVector(fwd, far).add(V[0].set(side(46), side(17), 0).applyQuaternion(cam.quaternion)), quat = cam.quaternion.clone().multiply(new Quaternion().setFromEuler(new Euler(side(0.09), side(0.34), 0)));
+    { const f = new Vector3(0, 0, -1).applyQuaternion(quat), m = new Matrix4().lookAt(new Vector3(), f, UP); quat.setFromRotationMatrix(m); } // arrive upright
+    for (const o of [...near]) if (o !== old) drop(o);
+    here = build(to.s, pos, quat); light(here, to.item);
+    const P3 = V[1], q3 = Q[0]; pose(here, to.item, P3, q3); const reach = P3.distanceTo(cam.position), p0 = cam.position.clone(), b = new Vector3(0, 0, 1).applyQuaternion(q3);
+    const curve = new CubicBezierCurve3(p0, p0.clone().addScaledVector(fwd, reach * 0.4), P3.clone().addScaledVector(b, reach * 0.42), P3.clone());
+    for (const [i, v] of [curve.v0, curve.v1, curve.v2, curve.v3].entries()) S.leg['w' + i].value.copy(v).sub(p0); S.leg.w3.value.copy(pos).sub(p0); S.river.position.copy(p0); S.gas.position.copy(p0);
+    const A = mood ?? moodWant; S.leg.ca.value.set(...mix(A.b, A.c, 0.6)); S.leg.cb.value.set(...mix(moodWant.b, moodWant.c, 0.65));
+    { const w = WORLDS[SCENE[stations[to.s].id].past]; if (wonder) { grown.delete(wonder); wonder.dispose(); } wonder = new Cloud(w.make(), phone ? 9000 : 26000, { m: w.m, turn: [w.cam[0], 0.5] }); const k = 0.56, d = curve.getTangent(k), x = d.clone().cross(UP).normalize(); wonder.points.position.copy(curve.getPoint(k)).addScaledVector(x, (Math.random() < 0.5 ? -1 : 1) * 24).addScaledVector(UP, -3 + Math.random() * 9); wonder.points.quaternion.copy(cam.quaternion); wonder.points.scale.setScalar(5.4); wonder.level = 0; wonder.want = 0.95; scene.add(wonder.points); grow(wonder); }
+    trip = { kind: 'fly', t: 0, span: span || 3.7, q0: cam.quaternion.clone(), p0, curve, reach, old, done, there, roll: side(0.42), item: to.item }; blast = { x: 0, y: 0, s: long ? 0 : 0.55, t: 0 }; return there;
   }
 
-  /* ---------- Names beside things ---------- */
-  const busy = { hover: -1 }, P = V(), shown = [];
-  function tell(t, dt) {
-    const arrived = !trip || trip.k > 0.82, list = now.item ? room?.nodes ?? [] : places[now.s]?.tiles ?? []; shown.length = 0;
-    const each = (nodes, live) => nodes.forEach((n, i) => { const on = live && busy.hover === i, go = n.s === undefined ? 1 : soft(0, 0.6, t - room.born - 0.5 - n.s * 0.16); n.lift += ((on ? 1 : 0) - n.lift) * min(1, dt * 10); n.g.position.copy(n.home); n.g.position.y += n.lift * 0.7 + (calm.matches ? 0 : 0.12 * sin(t * 1.1 + i * 0.9)); n.g.position.z += n.lift * 1.6; n.g.scale.setScalar(max(0.001, (1 + n.lift * 0.1) * go)); if (n.sway) n.g.rotation.y = 0.5 * sin(t * 0.6); });
-    places.forEach((p, i) => each(p.tiles, i === now.s && !now.item)); if (room) each(room.nodes, !!now.item);
-    if (arrived && space.on === 0) list.forEach((n, i) => { n.g.getWorldPosition(P); const d = P.distanceTo(cam.position), px = (n.size * view.h) / (2 * d * tan((cam.fov * PI) / 360)); P.project(cam); shown.push({ i, x: (P.x * 0.5 + 0.5) * view.w, y: (-P.y * 0.5 + 0.5) * view.h, r: px / 2, on: P.z < 1 }); });
-    follow?.(shown, arrived && space.on === 0);
+  const T = V[2], P = V[3], prev = new Vector3(), vel = new Vector3(), D = V[5];
+  function move(dt) {
+    let warp = 0, fov = 46, form = 1;
+    if (!here) { cam.quaternion.identity(); cam.position.set(mx * 0.2, 0.25 - my * 0.12, 6.4); D.set(0, 0, 0); M.lookAt(cam.position, D, UP); cam.quaternion.setFromRotationMatrix(M); }
+    else if (!trip) pose(here, now.item, cam.position, cam.quaternion);
+    else if (trip.kind === 'fly') {
+      const r = trip; r.t = min(1, r.t + dt / r.span); const u = r.t, s = run(u); pose(here, r.item, P, Q[1]); r.curve.v3.lerp(P, 0.2 + 0.8 * smooth(0.5, 0.9, u));
+      r.curve.getPoint(s, cam.position); r.curve.getTangent(min(0.999, max(0.001, s)), T); D.copy(UP).applyAxisAngle(T, r.roll * sin(PI * smooth(0.05, 0.8, u))); M.lookAt(V[6].set(0, 0, 0), T, D); Q[2].setFromRotationMatrix(M);
+      cam.quaternion.copy(r.q0).slerp(Q[2], smooth(0, 0.16, u)).slerp(Q[1], smooth(0.5, 0.94, u));
+      const v = SPEED(u) / 0.42; warp = clamp(0, 1, v * 1.08 - 0.06); fov += 44 * smooth(0.05, 1, v); form = smooth(0.36, 0.98, u); here.main.u.form.value = form; S.leg.on.value = smooth(0, 0.1, u) * (1 - 0.86 * smooth(0.72, 1, u));
+      here.back.want = u > 0.45 ? (r.item ? 0.3 : 1) : 0; for (const m of here.minis) if (!m.on) m.c.want = u > 0.72 ? (r.item ? 0.06 : 1.15) : 0;
+      if (r.old && u > 0.1) { r.old.main.u.form.value = max(0, r.old.main.u.form.value - dt * 1.3); } if (r.old && u > 0.55) { drop(r.old); r.old = null; } if (wonder && u > 0.84) wonder.want = 0;
+      if (u > 0.9) r.done(); if (u >= 1) trip = null;
+    } else {
+      const r = trip; r.t = min(1, r.t + dt / r.span); const u = r.t; pose(here, now.item, P, Q[1]); const k = smooth(0, 1, smooth(0, 1, u) * 0.55 + u * 0.45);
+      if (r.across) { cam.position.lerpVectors(r.p0, P, k); D.set(0, 0, 1).applyQuaternion(here.g.quaternion); cam.position.addScaledVector(D, sin(PI * k) * here.shot.d * 0.24); }
+      else { r.m.g.getWorldPosition(D); V[6].copy(r.p0).sub(D); V[7].copy(P).sub(D); const a = V[6].length(), b = V[7].length(), l = exp(lerp(log(a), log(b), k)); V[6].divideScalar(a).lerp(V[7].divideScalar(b), r.out ? smooth(0.2, 1, k) : smooth(0, 0.75, k)).normalize().multiplyScalar(l); cam.position.copy(D).add(V[6]); }
+      cam.quaternion.copy(r.q0).slerp(Q[1], smooth(0, 0.85, k)); const v = sin(PI * u); warp = v * (r.out ? 0.16 : 0.34); fov += v * 13; if (u > 0.86) r.done(); if (u >= 1) trip = null;
+    }
+    vel.copy(cam.position).sub(prev).divideScalar(max(dt, 0.004)); if (vel.length() > 700) vel.setLength(700); prev.copy(cam.position); S.shared.vel.value.lerp(vel, trip?.kind === 'fly' ? 0.6 : 0.4); if (trip?.kind === 'dive') S.shared.vel.value.multiplyScalar(0.98); S.shared.warp.value += (warp - S.shared.warp.value) * min(1, dt * 14); cam.fov = W < H ? lerp(46, min(96, fov * 1.05), smooth(46, 60, fov)) : fov;
   }
 
-  /* ---------- Picture ---------- */
-  const quality = { low: false, scale: min(devicePixelRatio || 1, lite ? 1.75 : 2), slow: 0, n: 0, sum: 0 };
-  const target = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 }), film = new T.EffectComposer(gl, target), bloom = new T.UnrealBloomPass(new T.Vector2(4, 4), 0.42, 0.5, 0.86), finish = new T.ShaderPass(FINISH);
-  film.addPass(new T.RenderPass(scene, cam)); film.addPass(bloom); film.addPass(finish);
-  function size() {
-    view.w = canvas.clientWidth || innerWidth; view.h = canvas.clientHeight || innerHeight; view.tall = view.w / view.h < 0.85; cam.aspect = view.w / view.h; gl.setPixelRatio(quality.scale); gl.setSize(view.w, view.h, false); film.setPixelRatio(quality.scale); film.setSize(view.w, view.h); lineSize(view.w, view.h, view.h < 500 ? 0.75 : 1);
-    places.forEach((p) => p && seat(p)); if (!trip) put(shot(now));
+  function resize() { W = innerWidth; H = innerHeight; S.size(W, H, cap); for (const p of near) { arrange(p); if (p === here && now.item) light(p, now.item); } }
+  const spots = [];
+  function report() {
+    const p = here; spots.length = 0; if (!p) return; const m = now.item ? p.minis.find((o) => o.id === now.item) : null, list = m ? m.nodes : p.minis; cam.updateMatrixWorld();
+    list.forEach((o, i) => { if (m) V[4].set(o.x, o.y, o.z).applyMatrix4(m.g.matrixWorld); else o.g.getWorldPosition(V[4]); V[4].project(cam); spots.push({ i, x: (V[4].x + 1) / 2 * W, y: (1 - V[4].y) / 2 * H, r: m ? m.nodes[i].r / (m.shot.d - o.z) * NEAR * H / 2 * 1.36 : o.r }); }); follow(spots, !trip);
   }
-  function pace(ms) { // a slow device gets fewer pixels first, then no reflection
-    if (full || document.hidden || ms > 400) return; quality.sum += ms; if (++quality.n < 45) return; const mean = quality.sum / quality.n; quality.sum = quality.n = 0; if (mean < 26 || trip) return;
-    if (quality.scale > 0.8) { quality.scale = max(0.75, quality.scale * 0.82); size(); } else if (!quality.low) { quality.low = true; mirrored.removeFromParent(); mirror = null; bloom.enabled = mean < 45; }
+  let last = 0;
+  function frame(ms) {
+    requestAnimationFrame(frame); if (document.hidden || lost) { last = ms; return; } const raw = (ms - last) / 1000 || 0.016, dt = min(0.05, raw), step = min(0.12, raw); last = ms;
+    const t = (shared.t.value += dt * (calm.matches ? 0.25 : 1)); shared.calm.value = +calm.matches; listen(t, dt);
+    const until = performance.now() + (trip || !here ? 6 : 9), order = [...grown].sort((a, b) => (b === here?.main) - (a === here?.main) || a.most - b.most); for (const c of order) { if (c.grow(c.most, until)) grown.delete(c); if (performance.now() > until) break; }
+    if (!trip) { ax *= exp(-dt * 0.12); ay *= exp(-dt * 0.35); } move(step);
+    if (moodWant) { mood ??= moodWant; const k = 1 - exp(-dt * (trip?.kind === 'fly' ? 1.5 : 2.4)); mood = { a: mix(mood.a, moodWant.a, k), b: mix(mood.b, moodWant.b, k), c: mix(mood.c, moodWant.c, k), ink: moodWant.ink }; for (const n of ['a', 'b', 'c']) S.shared[n].value.set(...mood[n]); }
+    S.shared.born.value += (bornWant - S.shared.born.value) * (1 - exp(-dt * 0.9));
+    for (const p of near) { p.main.tick(dt, 0, few); p.back.tick(dt, t * 0.004, few); p.minis.forEach((m, i) => { const over = hot === i && p === here && !now.item, on = m.on ? 1 : over ? 1.28 : 1; m.size = lerp(m.size ?? 1, on, min(1, dt * 7)); m.g.scale.setScalar(m.k * m.size); m.spin = m.on ? m.spin * exp(-dt * 2.2) : m.spin + dt * (over ? 1.4 : 0.22); m.c.limit = m.on ? undefined : max(m.c.few, floor((m.c.limit ?? m.c.made) * exp(-dt * 1.6))); if (over) m.c.level = min(2, m.c.level + dt * 5); m.c.tick(dt, sin(m.spin) * (m.on ? 1 : 0.6), few); m.c.u.mini.value += ((m.on ? 0 : 1) - m.c.u.mini.value) * min(1, dt * 2.5); if (m.flow) { m.flow.u.form.value = clamp(0, 1, m.flow.u.form.value + dt * (m.on && (!trip || trip.t > 0.5) ? 0.8 : -1.5)); if (calm.matches && m.on) m.flow.u.form.value = 1; m.flow.tick(dt, 0, 1); } }); }
+    if (wonder) { wonder.tick(dt, 0, few); if (!wonder.want && wonder.level < 0.005) { grown.delete(wonder); wonder.dispose(); wonder = null; } }
+    if (!trip && S.leg.on.value > 0.001) S.leg.on.value += ((now.item ? 0.03 : 0.14) - S.leg.on.value) * min(1, dt * 2);
+    // before the beginning, and the beginning
+    if (S.first.visible) { if (bang >= 0) bang += dt; S.bang.age.value = bang; if (bang > 7) S.first.visible = false; } if (S.heart.visible) { const u = S.heart.material.uniforms; u.power.value = bang < 0 ? min(1, u.power.value + dt * 0.7) : u.power.value * exp(-dt * 7); u.size.value = bang < 0 ? 2.4 + 0.4 * beat[0] + 0.1 * sin(t * 2.1) : u.size.value + dt * 30; if (bang > 1) S.heart.visible = false; }
+    blast.t += dt; flash *= exp(-dt * 2.6); S.lens.blast.value.set(blast.x, blast.y, blast.s); S.lens.age.value = blast.t; S.lens.flash.value = flash;
+    S.render(dt); report(); pace(raw);
   }
-  let last = 0, alive = true, dim = 0, dead = false;
-  function draw(ms) {
-    if (!alive) return; requestAnimationFrame(draw); if (document.hidden || dead) return; const real = ms - last, dt = min(0.05, real / 1000 || 0.016); last = ms; if (!calm.matches || clock.value < 2) clock.value += dt; const t = clock.value; pace(real);
-    const f = 1 - Math.exp(-dt * 4); hand.sx += (hand.x - hand.sx) * f; hand.sy += (hand.y - hand.sy) * f; hand.syaw += (hand.yaw - hand.syaw) * f * 1.6; hand.stilt += (hand.tilt - hand.stilt) * f * 1.6;
-    travel(dt); aimCamera(t); const here = pose.a / STEP; places.forEach((p, i) => { if (!p) return; let d = abs((((here - i) % N) + N) % N); d = min(d, N - d); p.g.visible = space.on > 0.3 ? i === now.s : d < 2.2; if (d < 0.75) p.ticks.forEach((k) => k(t, dt)); }); if (room) { room.ticks.forEach((k) => k(t, dt)); room.g.visible = true; } ring.ticks.forEach((k) => k(t));
-    if (mirror && mirrored.visible && !now.item) for (const [a, b] of mirror.pairs) { b.position.copy(a.position); b.quaternion.copy(a.quaternion); b.scale.copy(a.scale); b.visible = a.visible; }
-    scene.updateMatrixWorld(); tell(t, dt); dim += (1 - dim) * min(1, dt * 1.6); finish.uniforms.uDim.value = dim; finish.uniforms.uSpeed.value = kick; film.render(dt);
-  }
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true; }); canvas.addEventListener('webglcontextrestored', () => { dead = false; });
+  // Fewer particles, then fewer pixels, then less glow, until the device is comfortable
+  const full = root.dataset.full;
+  function pace(raw) { if (full || root.dataset.full || raw > 0.5 || ++frames < 40) return; slow = slow * 0.94 + raw * 0.06; if (frames % 40) return; if (slow > 0.023) { if (few > 0.36) few *= 0.8; else if (cap > 1) { cap = max(1, cap - 0.3); S.size(W, H, cap); } else S.bloom.enabled = slow < 0.036; } }
 
-  raise(first.s); if (first.item) open(first.s, first.item); space.on = intro ? 1 : 0; size(); put(shot(now)); if (!first.item) reflect(first.s); addEventListener('resize', size);
-  let k = 0; const more = () => { if (k++ < N) { raise((first.s + k) % N); setTimeout(more, 90); } }; setTimeout(more, intro ? 700 : 1500);
-  requestAnimationFrame((ms) => { last = ms; draw(ms); });
-
+  S.size(W, H, cap); addEventListener('resize', resize);
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; }); canvas.addEventListener('webglcontextrestored', () => { lost = false; S.size(W, H, cap); });
+  prev.set(0, 0, 6);
+  if (intro) { S.first.visible = S.heart.visible = true; moodWant = mood = paint('origin'); } else { cam.position.set(0, 0, 0); mood = skyFor(first); if (calm.matches) go(first); else go(first, { long: 150, span: 2.6 }); }
+  requestAnimationFrame(frame);
   return {
-    go, get at() { return now; }, get moving() { return !!trip; }, hover(i) { busy.hover = i; },
-    point(e) { hand.x = (e.clientX / innerWidth) * 2 - 1; hand.y = (e.clientY / innerHeight) * 2 - 1; },
-    drag(dx, dy) { hand.yaw = max(-1.1, min(1.1, hand.yaw - dx * 0.0052)); hand.tilt = max(-0.22, min(0.62, hand.tilt + dy * 0.004)); },
-    enter: () => go({ ...now }), info: () => ({ scale: quality.scale, low: quality.low, places: places.filter(Boolean).length }),
+    go, get at() { return now; }, get moving() { return !!trip; }, get ink() { return moodWant?.ink; },
+    hear(a) { track = a; }, hover(i) { hot = i; },
+    point(e) { mx = e.clientX / W * 2 - 1; my = e.clientY / H * 2 - 1; },
+    drag(x, y) { ax = clamp(-1.1, 1.1, ax + x / W * 1.6); ay = clamp(-0.45, 0.45, ay + y / H * 0.9); },
+    /* Let there be light */
+    async enter() { if (!waiting) return; waiting = false; bang = 0; flash = 1.5; blast = { x: 0, y: 0, s: 1, t: 0 }; bornWant = 1; S.shared.born.value = 0.25; await go({ s: 0, item: null }, { long: 330, span: 6.4 }); },
+    info() { return { few: +few.toFixed(2), cap, places: near.length, form: here?.main.u.form.value, made: here?.main.made, calls: S.gl.info.render.calls, slow: +slow.toFixed(3) }; },
   };
 }

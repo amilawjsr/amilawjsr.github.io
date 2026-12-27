@@ -1,6 +1,7 @@
-/* Symbols as short straight strokes. They are engraved on every tile in the world.
+/* Symbols as short straight strokes, and the body, for shapes made of particles.
    c x y r [from to]: circle or arc. e x y rx ry [from to]: ellipse. l x y x y ...: line. d x y r: dot. w x y r n: spokes. */
-const { sin, cos, PI, hypot } = Math, TAU = PI * 2;
+import { TAU, R, G } from './clay.js';
+const { sin, cos, sqrt, floor, min, max, PI, hypot } = Math;
 const GLYPHS = {
   person: 'c 0 .5 .3;e 0 -.8 .65 .75 0 180;l -.65 -.8 .65 -.8',
   people: 'c 0 .55 .25;c -.65 .25 .2;c .65 .25 .2;e 0 -.7 .45 .75 0 180;e -.75 -.7 .35 .55 60 180;e .75 -.7 .35 .55 0 120',
@@ -83,4 +84,18 @@ export function strokes(name) { // short straight pieces: [x, y, x, y, length]
     else { const [x, y, rx] = v, e = k === 'e', ry = e ? v[3] : rx, a0 = (v[e ? 4 : 3] ?? 0) * PI / 180, a1 = (v[e ? 5 : 4] ?? 360) * PI / 180, m = 30; for (let i = 0; i < m; i++) { const a = a0 + (a1 - a0) * i / m, b = a0 + (a1 - a0) * (i + 1) / m; put(x + cos(a) * rx, y + sin(a) * ry, x + cos(b) * rx, y + sin(b) * ry); } }
   }
   return (shapes[name] = s);
+}
+/* One symbol as a cloud of points, for use inside a sculpture */
+export function sign(name) { const S = strokes(name); let sum = 0; const cum = S.map((s) => (sum += s[4])); return () => { const q = R() * sum, [a, b, c, d] = S[cum.findIndex((v) => v >= q)], t = R(); return [a + (c - a) * t, b + (d - b) * t]; }; }
+const wrap = (v) => min(0.998, max(0, v - floor(v)));
+
+/* The body, woven from threads. Height 1, feet at zero. Returns x, y, z and how far along a thread. */
+export function body() {
+  const q = R(), u = R(), g = () => G() * 0.004;
+  if (q < 0.17) { const i = floor(R() * 9) / 9 * PI, a = R() * TAU, r = 0.068; return [cos(i) * sin(a) * r, 0.93 + cos(a) * r * 1.2, sin(i) * sin(a) * r, wrap(u)]; }
+  const strand = floor(R() * 13) / 12 * 2 - 1, depth = (R() < 0.5 ? -1 : 1) * sqrt(max(0, 1 - strand * strand));
+  if (q < 0.55) { const y = 0.85 - u * 0.42, w = (u < 0.1 ? 0.03 + u * 0.9 : 0.12 - sin((u - 0.1) * PI * 0.9) * 0.035); return [strand * w + g(), y, depth * w * 0.55, u]; }
+  const side = R() < 0.5 ? -1 : 1;
+  if (q < 0.8) { const w = 0.045 - u * 0.022; return [side * (0.05 + u * 0.03) + strand * w + g(), 0.43 - u * 0.43, depth * w, u]; }
+  const w = 0.022 - u * 0.009, x = 0.11 + sin(u * PI * 0.55) * 0.17, y = 0.81 - u * 0.36; return [side * x + strand * w * 0.8 + g(), y + strand * w * 0.5, depth * w + u * 0.06, u];
 }

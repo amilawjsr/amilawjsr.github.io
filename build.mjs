@@ -5,6 +5,7 @@ import { WORK } from './content/work.js';
 import { STATIONS, MOVED } from './content/journey.js';
 import { SIGN, HOW } from './content/signs.js';
 import { strokes } from './src/glyphs.js';
+import { SCULPTURES } from './src/sculptures.js';
 import { CONTEXT_LAYER, APPS, LEARNING, SOURCE_NOTES } from './content/projects.js';
 
 const OUT = 'dist';
@@ -21,7 +22,7 @@ const sound = `<button class="sound" id="sound" type="button" hidden data-src="$
 /* The emblem: a standing figure that is an A, its head the first spark, its heart a vibrating string shaped like a W, inside a universe left open for the light */
 const mark = fs.readFileSync('assets/brand/emblem.svg', 'utf8').trim().replace('<svg ', '<svg class="mark" aria-hidden="true" ');
 
-/* ---------- The work, placed on the ring ---------- */
+/* ---------- The work, placed in the universe ---------- */
 const PROJECTS = Object.fromEntries([...APPS, ...LEARNING.items, CONTEXT_LAYER].map((p) => [p.repo, p]));
 const machine = (id) => HOW[id]?.split(' > ').map((stage) => stage.split(' + ').map((x) => { const [g, word] = x.split(':'); return { g, word }; }));
 const about = (id) => {
@@ -37,7 +38,8 @@ const WORLD = {
 };
 { // every piece of work must have one place, a sign and, if it has a flow, a machine of the same shape
   const ids = STATIONS.flatMap((s) => s.items ?? []), fail = (why, list) => { if (list.length) throw new Error(`${why}: ${list}`); }, form = (list) => list.map((s) => s.length).join();
-  fail('Not on the ring', [...cases.map((c) => c.id), ...Object.keys(PROJECTS)].filter((id) => !ids.includes(id)));
+  fail('Has no place', [...cases.map((c) => c.id), ...Object.keys(PROJECTS)].filter((id) => !ids.includes(id)));
+  fail('Has no shape', ids.filter((id) => !SCULPTURES[id]));
   fail('In two places', ids.filter((id, i) => ids.indexOf(id) !== i));
   fail('Picture and flow differ', [...cases, { ...CONTEXT_LAYER, id: CONTEXT_LAYER.repo }].filter((c) => form(c.flow) !== form(machine(c.id))).map((c) => c.id));
   for (const v of Object.values(WORLD.items)) for (const g of [v.g, ...(v.flow ?? []).flat().map((n) => n.g)]) strokes(g); // throws when a drawing is missing
@@ -61,8 +63,8 @@ const head = ({ title, description, path, script }) => `<!doctype html>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${SITE.url}${path}">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
-<meta property="og:url" content="${SITE.url}${path}"><meta property="og:image" content="${SITE.url}/assets/og.jpg?v=3"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#03050d">
+<meta property="og:url" content="${SITE.url}${path}"><meta property="og:image" content="${SITE.url}/assets/og.jpg?v=4"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#04040e">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2"><link rel="apple-touch-icon" href="/assets/brand/icon-180.png">
 <link rel="preload" href="/assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css?v=${version}">
@@ -70,17 +72,17 @@ ${script ? `<script type="module" src="/${script}?v=${version}"></script>` : ''}
 ${path === '/' || path === '/read/' ? jsonld : ''}
 </head>`;
 
-/* ---------- The ring, which can be entered at any piece of work ---------- */
+/* ---------- The journey, which can be entered at any piece of work ---------- */
 const journey = ({ title, description, path, start }) => `${head({ title, description, path, script: 'journey.js' })}
 <body class="journey">
 <a class="skip" href="${start ? '#words' : '/read/'}">In words</a>
-<canvas id="space" role="img" aria-label="A ring-shaped world in space. A glowing construct stands at each place. Drag to look around."></canvas>
+<canvas id="space" role="img" aria-label="A universe made of particles of light. A living sculpture stands at each place. Drag to look around."></canvas>
 <header class="bar"><a class="name" href="/" aria-label="Home">${mark}</a>${sound}</header>
 <main>
 <div id="text" aria-live="polite"><button id="back" type="button" hidden></button><h1 id="word"></h1><p id="line"></p><div id="acts"></div><div id="more" hidden></div></div>
 <div id="nodes"></div>
 </main>
-<nav id="map" aria-label="Places on the ring"><button id="prev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><ol></ol><button id="next" type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></nav>
+<nav id="map" aria-label="Places"><button id="prev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><ol></ol><button id="next" type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></nav>
 <button id="enter" type="button" hidden>Enter</button>
 ${start ? `<div id="words" tabindex="-1">${words(start)}</div>` : ''}
 <script type="application/json" id="scenes">${JSON.stringify(WORLD).replace(/</g, '\\u003c')}</script>
@@ -102,7 +104,7 @@ ${part('foundry', 'work')}${part('table')}${part('integration')}${part('networks
 </main>`;
 const page = ({ body, ...o }) => `${head({ ...o, script: 'read.js' })}
 <body class="read">
-<header class="bar"><a class="name" href="/" aria-label="Back to the ring">${mark}</a><a class="quiet" href="/">Enter the ring</a>${sound}</header>
+<header class="bar"><a class="name" href="/" aria-label="Back to the journey">${mark}</a><a class="quiet" href="/">Enter the journey</a>${sound}</header>
 ${body}
 </body>
 </html>`;
@@ -113,7 +115,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 write('index.html', journey({ title: SITE.name, description: SITE.description, path: '/' }));
 write('read/index.html', page({ title: `${SITE.name}, in words`, description: SITE.description, path: '/read/', body: read }));
 for (const c of cases) write(`work/${c.id}/index.html`, journey({ title: `${c.title} | ${SITE.name}`, description: c.outcome, path: caseUrl(c.id), start: c }));
-write('404.html', page({ title: `Lost in space | ${SITE.name}`, description: 'This page does not exist.', path: '/404.html', body: '<main id="main"><section class="first"><h1>Lost in space</h1><p class="lead">This page does not exist.</p><p><a class="home-link" href="/">Return to the ring</a></p></section></main>' }));
+write('404.html', page({ title: `Lost in space | ${SITE.name}`, description: 'This page does not exist.', path: '/404.html', body: '<main id="main"><section class="first"><h1>Lost in space</h1><p class="lead">This page does not exist.</p><p><a class="home-link" href="/">Return to the journey</a></p></section></main>' }));
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', '/read/', ...cases.map((c) => caseUrl(c.id))].map((u) => `<url><loc>${SITE.url}${u}</loc></url>`).join('')}</urlset>`);
 write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE.url}/sitemap.xml\n`);
 fs.cpSync('src', OUT, { recursive: true });
