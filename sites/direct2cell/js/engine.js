@@ -89,7 +89,7 @@ export class Engine {
 
   loop(now) {
     requestAnimationFrame(this.loop);
-    const raw = (now - this.last) / 1000, dt = Math.min(.05, raw); this.last = now; if (document.hidden || !this.cur || !this.rect) return;
+    const raw = (now - this.last) / 1000, dt = Math.min(.05, raw); this.last = now; if (document.hidden) return; if (this.guest) return this.guest.frame(dt); if (!this.cur || !this.rect) return;
     this.t += dt; const t = this.t, st = this.still ? this.m0 : t, cur = this.cur, k = 1 - Math.exp(-dt * 5.5);
     // Drop detail if this device can't keep up
     if (t > 3 && t - this.m0 > 1.6) { this.slow = this.slow * .97 + raw * .03; if (this.slow > .03 && this.dpr > 1 && t - (this.cut || 0) > 2) { this.dpr = Math.max(1, this.dpr - .35); this.cut = t; this.size(); } }
