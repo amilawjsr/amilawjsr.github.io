@@ -1,6 +1,8 @@
 import { Engine, HEX } from './engine.js';
 import { SCENES, mapScene } from './scenes.js';
 import { CHAPTERS as CH, STAGES as ST, SOURCES, AS_OF } from './content.js';
+import { Ride } from './ride.js';
+import { Big } from './big.js';
 import { LIBRARY, READ_ORDER, DOCS, FOUND, docsFor } from './library.js';
 
 const $ = s => document.querySelector(s), esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]), root = document.documentElement;
@@ -8,12 +10,13 @@ const stageOf = {}, topicOf = {}; ST.forEach(s => { stageOf[s.id] = s; s.topics.
 const chap = id => CH.find(c => c.id === id), arrow = '<svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>', cross = '<svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>';
 const seen = new Set(JSON.parse(localStorage.d2c || '[]')), saw = id => { seen.add(id); try { localStorage.d2c = JSON.stringify([...seen]); } catch {} };
 const card = $('#card'), sheet = $('#sheet'), LEVELS = [['p', 'Idea'], ['h', 'How it works'], ['d', 'Deep']];
-let cur = { mode: '', key: '' }, stage = ST[0], topic = null, level = 0, vals = {}, playing = 0, steps = 0, from = 'start';
+let cur = { mode: '', key: '' }, stage = ST[0], topic = null, level = 0, vals = {}, playing = 0, steps = 0, from = 'start', last = 'ride';
 
 let eng; try { eng = new Engine($('#sky'), $('#labels'), id => id ? tap(id) : topic && close()); }
 catch (e) { document.body.classList.add('flat'); $('#head').innerHTML = '<h1>This device can’t draw 3D here</h1><p>You can still read everything with the search button.</p>'; }
 
 const go = h => { if (location.hash !== '#/' + h) { steps++; location.hash = '/' + h; } }, back = h => { if (steps > 0) { steps -= 2; history.back(); } else location.replace('#/' + h); };
+const ride = eng && new Ride(eng, $('#ride'), (h, then) => { go(h); then?.(); }), big = eng && new Big(eng, $('#big'), go);
 const base = () => cur.mode === 'map' ? 'map/' + stage.id : stage.id;
 function tap(id) { stop(); if (cur.mode === 'map' && !topicOf[id]) return go(id === 'home' ? 'map' : 'map/' + id); go(base() + '/' + id); }
 const close = () => go(base());
@@ -21,7 +24,10 @@ const close = () => go(base());
 /* ---------- Routes: every view has an address, so the browser's own back button works too ---------- */
 function route() {
   const [a, b, c] = decodeURIComponent(location.hash.slice(2)).split('/');
-  if (a === 'find' || a === 'sources' || a === 'library') return openSheet(a, b); if (sheet.open) sheet.close();
+  if (a === 'find' || a === 'sources' || a === 'library') return openSheet(a, b); if (sheet.open) sheet.close(); last = location.hash.slice(2) || 'ride';
+  const tab = eng && (!a || a === 'ride') ? 'ride' : eng && a === 'big' ? 'big' : 'learn'; document.querySelectorAll('#tabs a').forEach(t => t.dataset.tab === tab ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')); $('#tabs [data-tab=learn]').hash = '/' + from;
+  if (tab !== 'learn') { stop(); cur = { mode: tab, key: '' }; topic = null; document.body.classList.remove('reading'); card.hidden = true; document.title = (tab === 'ride' ? 'Ride the signal' : 'The big picture') + ' | Direct to Cell'; root.style.setProperty('--c', tab === 'ride' ? '#ff8a4a' : '#ffc74d'); }
+  if (tab === 'ride') { big.close(); return ride.open(b || '', c); } ride?.close(); if (tab === 'big') return big.open(b || ''); big?.close();
   if (a === 'map') { const f = chap(b) || (stageOf[b] && stageOf[b].id === b ? stageOf[b] : null); showMap(f, topicOf[c] && f && stageOf[c] === f ? topicOf[c] : null); return; }
   const s = stageOf[a] && stageOf[a].id === a ? stageOf[a] : ST[0]; showStage(s, topicOf[b] && stageOf[b] === s ? topicOf[b] : null);
 }
@@ -121,20 +127,20 @@ function library(group) {
   const doc = d => `<div class="doc" style="--k:${d.g.c}"><a href="${d.url}" target="_blank" rel="noopener"><b>${esc(d.n)}</b><small>${esc(d.kind)}</small><span>${esc(d.learn)}</span>${out}</a>${FOUND[d.n] ? `<p class="found"><b>Found</b>${esc(FOUND[d.n])}</p>` : ''}<div class="see"><span>See it here</span>${d.parts.map(p => `<a href="#/${stageOf[p].id}/${p}" style="--k:${chap(stageOf[p].ch).c}"><i></i>${esc(topicOf[p].n)}</a>`).join('')}</div></div>`;
   sheet.innerHTML = `<div class="stop"><h2>Reading library</h2><button type="button" data-x aria-label="Close">${cross}</button></div><nav class="chips" aria-label="Kinds of document">${chip('', 'Start here', '#fff', !g)}${LIBRARY.map(x => chip(x.id, `${x.n} <small>${x.docs.length}</small>`, x.c, x === g)).join('')}</nav><div class="list">${g ? `<p>${g.s}</p>${DOCS.filter(d => d.g === g).map(doc).join('')}` : `<p>${DOCS.length} original documents. New to this? Read these ${READ_ORDER.length} in order. Touch a name to open the document, or a part below it to see the idea move.</p><div class="path">${READ_ORDER.map(n => doc(DOCS.find(d => d.n === n))).join('')}</div>`}</div>`;
 }
-const shut = () => back(from); sheet.addEventListener('cancel', e => { e.preventDefault(); shut(); }); sheet.onclick = e => { const g = e.target.closest('.chips a'); if (g) { e.preventDefault(); location.replace(g.hash); } else if (e.target.closest('[data-x]')) shut(); else if (e.target.closest('a[href^="#/"]')) { steps++; level = 0; } };
+const shut = () => back(last); sheet.addEventListener('cancel', e => { e.preventDefault(); shut(); }); sheet.onclick = e => { const g = e.target.closest('.chips a'); if (g) { e.preventDefault(); location.replace(g.hash); } else if (e.target.closest('[data-x]')) shut(); else if (e.target.closest('a[href^="#/"]')) { steps++; level = 0; } };
 
 /* ---------- Moving between stages ---------- */
 const move = d => { const i = ST.indexOf(stageOf[from]) + d; if (i < 0) return; go(ST[i >= ST.length ? 0 : i].id); };
 $('#prev').onclick = () => { stop(); cur.mode === 'map' ? back(from) : move(-1); };
 $('#next').onclick = () => { stop(); cur.mode === 'map' ? go(cur.key && stageOf[cur.key] ? cur.key : from) : move(1); };
 $('#map').onclick = () => { stop(); go(cur.mode === 'map' ? 'map' : 'map/' + stage.id); }; $('#where').onclick = () => { stop(); go(cur.mode === 'map' ? 'map' : 'map/' + stage.ch); }; $('#find').onclick = () => { stop(); go('find'); };
-$('#head').onclick = e => { if (e.target.closest('[data-play]')) play(); else if (e.target.closest('a')) steps++; };
+$('#tabs').onclick = e => { if (e.target.closest('a') && !e.target.closest('[aria-current]')) steps++; }; $('#head').onclick = e => { if (e.target.closest('[data-play]')) play(); else if (e.target.closest('a')) steps++; };
 function play() { document.body.classList.add('playing'); clearInterval(playing); move(1); playing = setInterval(() => { const i = ST.indexOf(stage); if (i === ST.length - 1) return stop(); const b = document.body; b.classList.remove('playing'); b.offsetWidth; b.classList.add('playing'); move(1); }, 9000); }
 function stop() { if (playing) { clearInterval(playing); playing = 0; document.body.classList.remove('playing'); } }
 $('#sky').addEventListener('pointerdown', stop);
-addEventListener('keydown', e => { if (e.target.matches('input') || sheet.open) return; if (e.key === 'Escape') { stop(); topic ? close() : cur.mode === 'map' && go(from); } const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { stop(); if (topic) { const n = stage.topics[stage.topics.indexOf(topic) + d]; if (n) go(base() + '/' + n.id); } else if (cur.mode === 'stage') move(d); } });
+addEventListener('keydown', e => { if (e.target.matches('input') || sheet.open || eng?.guest) return; if (e.key === 'Escape') { stop(); topic ? close() : cur.mode === 'map' && go(from); } const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { stop(); if (topic) { const n = stage.topics[stage.topics.indexOf(topic) + d]; if (n) go(base() + '/' + n.id); } else if (cur.mode === 'stage') move(d); } });
 { let x0, y0; const h = $('#app'); h.addEventListener('touchstart', e => { if (e.target.matches('input')) return x0 = null; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true }); h.addEventListener('touchend', e => { if (x0 == null || cur.mode !== 'stage' || topic) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 60 && Math.abs(dx) > 1.6 * Math.abs(e.changedTouches[0].clientY - y0)) { stop(); move(dx < 0 ? 1 : -1); } }); }
 addEventListener('hashchange', route); addEventListener('popstate', () => { if (steps < 0) steps = 0; });
-if (location.hash.match(/^#\/(find|sources|library)/)) showStage(ST[0], null); route(); document.body.classList.add('ready');
+if (location.hash.match(/^#\/(find|sources|library)/)) { last = 'start'; showStage(ST[0], null); } route(); document.body.classList.add('ready');
 export { eng };
-if (location.search.includes('dev')) window.eng = eng;
+if (location.search.includes('dev')) Object.assign(window, { eng, ride, big });
