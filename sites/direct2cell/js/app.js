@@ -3,6 +3,7 @@ import { SCENES, mapScene } from './scenes.js';
 import { CHAPTERS as CH, STAGES as ST, SOURCES, AS_OF } from './content.js';
 import { Ride } from './ride.js';
 import { Big } from './big.js';
+import { SEE } from './basics.js';
 import { LIBRARY, READ_ORDER, DOCS, FOUND, docsFor } from './library.js';
 
 const $ = s => document.querySelector(s), esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]), root = document.documentElement;
@@ -25,9 +26,9 @@ const close = () => go(base());
 function route() {
   const [a, b, c] = decodeURIComponent(location.hash.slice(2)).split('/');
   if (a === 'find' || a === 'sources' || a === 'library') return openSheet(a, b); if (sheet.open) sheet.close(); last = location.hash.slice(2) || 'ride';
-  const tab = eng && (!a || a === 'ride') ? 'ride' : eng && a === 'big' ? 'big' : 'learn'; document.querySelectorAll('#tabs a').forEach(t => t.dataset.tab === tab ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')); $('#tabs [data-tab=learn]').hash = '/' + from;
-  if (tab !== 'learn') { stop(); cur = { mode: tab, key: '' }; topic = null; document.body.classList.remove('reading'); card.hidden = true; document.title = (tab === 'ride' ? 'Ride the signal' : 'The big picture') + ' | Direct to Cell'; root.style.setProperty('--c', tab === 'ride' ? '#ff8a4a' : '#ffc74d'); }
-  if (tab === 'ride') { big.close(); return ride.open(b || '', c); } ride?.close(); if (tab === 'big') return big.open(b || ''); big?.close();
+  const tab = eng && (!a || a === 'ride') ? 'ride' : eng && a === 'basics' ? 'basics' : eng && a === 'big' ? 'big' : 'learn'; document.querySelectorAll('#tabs a').forEach(t => t.dataset.tab === tab ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')); $('#tabs [data-tab=learn]').hash = '/' + from;
+  if (tab !== 'learn') { stop(); cur = { mode: tab, key: '' }; topic = null; document.body.classList.remove('reading'); card.hidden = true; document.title = ({ ride: 'Ride the signal', basics: 'Basics' }[tab] || 'The big picture') + ' | Direct to Cell'; root.style.setProperty('--c', { ride: '#ff8a4a', basics: '#4debb8' }[tab] || '#ffc74d'); }
+  if (tab === 'ride') { big.close(); return ride.open(b || '', c); } if (tab === 'basics') { big.close(); return ride.basics(b); } ride?.close(); if (tab === 'big') return big.open(b || ''); big?.close();
   if (a === 'map') { const f = chap(b) || (stageOf[b] && stageOf[b].id === b ? stageOf[b] : null); showMap(f, topicOf[c] && f && stageOf[c] === f ? topicOf[c] : null); return; }
   const s = stageOf[a] && stageOf[a].id === a ? stageOf[a] : ST[0]; showStage(s, topicOf[b] && stageOf[b] === s ? topicOf[b] : null);
 }
@@ -40,7 +41,7 @@ function showStage(s, t) {
   const same = cur.mode === 'stage' && stage === s; stage = s; from = s.id; const i = ST.indexOf(s), c = chap(s.ch), mine = ST.filter(x => x.ch === s.ch), nx = ST[i + 1];
   if (!same) {
     cur = { mode: 'stage' }; vals = Object.fromEntries((s.ctl || []).map(x => [x.id, x.val]));
-    frame(c, `<i>${CH.indexOf(c) + 1}</i>${c.n}<span>${mine.indexOf(s) + 1} of ${mine.length}</span>`, `<h1>${title(s.t)}</h1><p>${esc(s.s)}</p>` + (i ? i === ST.length - 1 ? '<div class="acts"><a href="#/library">Read the originals</a><a href="#/sources">Sources</a><a href="#/map">See it all as a map</a></div>' : '' : '<div class="acts"><button class="go" data-play><svg viewBox="0 0 12 12"><path d="M2 1v10l9-5z"/></svg>Play the story</button><a href="#/library">Library</a></div>'), i);
+    frame(c, `<i>${CH.indexOf(c) + 1}</i>${c.n}<span>${mine.indexOf(s) + 1} of ${mine.length}</span>`, `<h1>${title(s.t)}</h1><p>${esc(s.s)}</p>` + (i ? i === ST.length - 1 ? '<div class="acts"><a href="#/library">Read the originals</a><a href="#/sources">Sources</a><a href="#/map">See it all as a map</a></div>' : '' : '<div class="acts"><button class="go" data-play><svg viewBox="0 0 12 12"><path d="M2 1v10l9-5z"/></svg>Play the story</button><a href="#/library">Library</a></div>') + (i && SEE[s.id] ? `<div class="acts see1"><a href="#/basics/${SEE[s.id]}">See it from first principles</a></div>` : ''), i);
     document.title = `${s.n} | Direct to Cell`; tools(); $('#prev').disabled = !i;
     $('#next small').textContent = nx ? nx.ch !== s.ch ? 'Chapter ' + (CH.indexOf(chap(nx.ch)) + 1) + ' begins' : 'Next' : 'The end'; $('#next b').textContent = nx ? nx.n : 'Start again';
   }
