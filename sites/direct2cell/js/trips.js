@@ -1,5 +1,6 @@
 // The four rides: what you pass, how far you have come, how long it took, and the few words that go with each moment.
 import * as P from './phys.js';
+import { stopsFor } from './lab.js';
 export const KINDS = {
   'tower-4g': { n: '4G tower', c: '#ffc74d', f: 1.8, sym: '71 µs', slot: '1 ms', ant: '8' },
   'tower-5g': { n: '5G tower', c: '#ff739e', f: 3.5, sym: '36 µs', slot: '0.5 ms', ant: '64' },
@@ -41,6 +42,7 @@ export function legs(k) {
   add('fibre', 0, 1, 8, 'Into glass', 'A thread thinner than a hair', 'glass', { km: FIB, ms: glass(FIB), w: [w, g], m: () => ['Your speed', '68% of light'], spots: ['glass'] });
   add('core', 0, .74, 9, 'The network decides', 'Who you are, where you go', 'core', { w: [g, g + .6], m: () => ['You are', 'a packet'], spots: k.endsWith('5g') ? ['amf', 'smf', 'udm', 'upf'] : ['mme', 'hss', 'sgw', 'pgw'] });
   add('core', .74, 1, 5, 'Hello', 'Now the answer flies back', 'hello', { w: [g + .6, g + 1], m: () => ['You are', 'heard'] });
+  const S = stopsFor(k), last = {}; L.forEach((l, i) => { if (S[l.info]) last[l.info] = i; }); for (const n in last) L[last[n]].stop = S[n];
   return L;
 }
 /** Flight time only, for the comparison at the end */
@@ -69,7 +71,7 @@ export const INFO = {
   mirror: ['The mirror', 'mirror', 'It never reads you. It shifts your pitch, makes you louder and sends you on. The base station is on the ground.', 'payload/transparent'],
   laser: ['Laser link', 'laser', 'No ground station below? Hand over to the next satellite by laser, in empty space.', 'fleet/isl'],
   dish: ['The gateway', 'dish', 'A large dish follows the satellite across the sky and joins space to the ground network.', 'link/gateway'],
-  glass: ['Light in glass', 'glass', 'You bounce along inside the glass, never leaking out. It is slower than space: about two thirds of light speed.', 'link/core'],
+  glass: ['Light in glass', 'glass', 'The light stays in a core thinner than a hair, because the glass around it is slightly different. It moves at about two thirds of light speed.', 'link/core'],
   core: ['The core', 'core', 'One part checks who you are. One part sets the rules. One part carries you. Satellites plug into the same core.', 'link/core'],
   amf: ['AMF', 'core', 'The front desk of 5G. It knows you are here and keeps track as you move.', 'stack/nas'], smf: ['SMF', 'core', 'The planner. It sets up your session and picks the route.', 'link/core'], udm: ['UDM', 'core', 'The address book. It holds your subscription.', 'link/core'], upf: ['UPF', 'core', 'The road itself. All your data passes through this ring.', 'link/core'],
   mme: ['MME', 'core', 'The front desk of 4G. It knows you are here and keeps track as you move.', 'stack/nas'], hss: ['HSS', 'core', 'The address book. It holds your subscription.', 'link/core'], sgw: ['SGW', 'core', 'It holds your path steady while you change cells.', 'link/core'], pgw: ['PGW', 'core', 'The door to the internet. All your data passes through this ring.', 'link/core'],
@@ -98,7 +100,7 @@ export const VIZ = {
   mirror(c, w, h, t) { wave(c, 0, w * .45, h / 2, 9, 44, t * 4, GR, 2.5); c.fillStyle = PK; c.globalAlpha = .85; c.beginPath(); c.roundRect(w * .47, h * .16, w * .06, h * .68, 8); c.fill(); c.globalAlpha = 1; wave(c, w * .55, w, h / 2, h * .32, 17, t * 6, PK, 3); },
   laser(c, w, h, t) { const A = [w * .16, h * .35], B = [w * .84, h * .35]; c.strokeStyle = BL; c.lineWidth = 2; c.globalAlpha = .6; c.beginPath(); c.arc(w / 2, h * 3.2, h * 2.45, PI * 1.2, PI * 1.8); c.stroke(); c.globalAlpha = 1; ln(c, ...A, ...B, GR, 2); for (let i = 0; i < 7; i++) dot(c, A[0] + (B[0] - A[0]) * fr(i / 7 + t * .5), A[1], 4, GR); sat(c, ...A); sat(c, ...B); },
   dish(c, w, h, t) { const a = sin(t * .5) * .55, X = w / 2 + sin(a) * h * .8, Y = h * .95 - cos(a) * h * .78, g = [w / 2, h * .8]; for (let i = 0; i < 6; i++) { const u = fr(i / 6 + t * .6); dot(c, X + (g[0] - X) * u, Y + (g[1] - Y) * u, 3.5, PK); } sat(c, X, Y); c.save(); c.translate(...g); c.rotate(a); c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); c.arc(0, -26, 28, PI * .18, PI * .82); c.stroke(); c.restore(); ln(c, w / 2, h * .84, w / 2, h, INK, 4); },
-  glass(c, w, h, t) { const a = h * .24, b = h * .76; c.fillStyle = '#7fa6ff22'; c.fillRect(0, a, w, b - a); ln(c, 0, a, w, a, BL, 2); ln(c, 0, b, w, b, BL, 2); const s = w / 4, y = x => { const u = fr(x / s / 2) * 2; return a + 4 + (u < 1 ? u : 2 - u) * (b - a - 8); }; c.strokeStyle = PK; c.globalAlpha = .4; c.lineWidth = 2; c.beginPath(); for (let x = 0; x <= w; x += 3) c.lineTo(x, y(x)); c.stroke(); c.globalAlpha = 1; for (let i = 0; i < 4; i++) { const x = fr(i / 4 + t * .22) * w; dot(c, x, y(x), 6, PK); dot(c, x, y(x), 12, PK, .25); } },
+  glass(c, w, h, t) { const m = h / 2; c.fillStyle = '#7fa6ff1c'; c.fillRect(0, h * .14, w, h * .72); c.fillStyle = '#7fa6ff30'; c.fillRect(0, h * .4, w, h * .2); for (const y of [.14, .86]) ln(c, 0, h * y, w, h * y, BL, 2); for (const y of [.4, .6]) ln(c, 0, h * y, w, h * y, '#ff739e90', 1.5); for (let i = 0; i < 8; i++) { if (!BITS[i]) continue; const x = fr(i / 8 + t * .12) * (w + 60) - 30, g = c.createRadialGradient(x, m, 0, x, m, 24); g.addColorStop(0, '#ffe6ee'); g.addColorStop(.35, PK); g.addColorStop(1, '#ff739e00'); c.fillStyle = g; c.fillRect(x - 26, m - 26, 52, 52); } },
   core(c, w, h, t) { const y = h * .72, N = [[.22, GO], [.5, PK], [.78, BL]]; ln(c, 0, y, w, y, GR, 2); N.forEach(([x, col], i) => { ln(c, x * w, h * .26, x * w, y); dot(c, x * w, h * .26, 12 + 2 * sin(t * 3 + i * 2), col); dot(c, x * w, h * .26 + fr(t * .7 + i / 3) * (y - h * .26), 3, col); }); for (let i = 0; i < 6; i++) dot(c, fr(i / 6 + t * .2) * w, y, 5, GR); },
   hello(c, w, h, t) { const u = fr(t * .25), A = w * .14, B = w * .86, b = u < .5, x = b ? A + (B - A) * u * 2 : B - (B - A) * (u - .5) * 2, k = b ? u * 2 : (u - .5) * 2; ph(c, A, h * .7); ph(c, B, h * .7); c.strokeStyle = DIM; c.lineWidth = 1.5; c.beginPath(); for (let i = 0; i <= 30; i++) c.lineTo(A + (B - A) * i / 30, h * .55 - sin(i / 30 * PI) * h * .4); c.stroke(); dot(c, x, h * .55 - sin(k * PI) * h * .4, 7, b ? GR : OR); },
 };
