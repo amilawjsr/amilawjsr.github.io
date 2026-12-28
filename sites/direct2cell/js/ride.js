@@ -57,6 +57,7 @@ export class Ride {
   /* ---- First screen: a phone, and two ways to go ---- */
   home(step) {
     this.leave(true);
+    if (this.map) { this.scene.remove(this.map.g); this.map.g.traverse(m => { m.geometry?.dispose(); m.material?.dispose?.(); }); this.map = null; } if (this.mode === 'whole') { this.mode = 'wave'; this.box.classList.remove('all'); }
     const was = this.state; this.state = 'home'; this.stepName = step; this.enter('outside', 'home'); this.room.fade.value = was === 'home' ? 1 : 0; this.wave.show(false); this.pins([]); this.homeT = this.t; this.dy = this.dp = 0; this.zoom = 1; this.hum.off();
     const pick = (id, a, b, c, cls = '') => `<button type="button" class="pick ${cls}" data-pick="${id}" style="--k:${c}"><b>${a}</b><span>${b}</span></button>`;
     this.$('.ui').innerHTML = !step ? `<div class="hi"><h1>Touch the phone</h1><p>Then leave it, as a wave.</p></div><button type="button" class="tapme" data-pick="pick" aria-label="Touch the phone"><i></i></button>`
