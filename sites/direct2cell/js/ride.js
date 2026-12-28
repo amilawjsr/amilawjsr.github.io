@@ -1,6 +1,7 @@
 // Be the signal. This runs the ride: where you are on the path, how the wave folds around you, where the camera looks, and the few controls.
 import { T, C } from './engine.js';
 import { ROOMS, U, V, Path, frame, mix, clamp, step, pts, quads } from './worlds.js';
+import { Lab } from './lab.js';
 import { KINDS, INFO, NAMES, VIZ, legs, totals, time, dist } from './trips.js';
 const { sin, cos, PI, abs, min, max, floor, exp, tan, atan } = Math, TAU = PI * 2, svg = (d, x = '') => `<svg viewBox="0 0 24 24" aria-hidden="true"${x}><path d="${d}"/></svg>`;
 const I = { x: svg('m6 6 12 12M18 6 6 18'), play: svg('M8 5.5v13l10-6.5z', ' class="f"'), pause: svg('M9 6v12M15 6v12'), prev: svg('m15 6-6 6 6 6'), next: svg('m9 6 6 6-6 6'), wave: svg('M2 12c2.5-9 5-9 7.500 0s5 9 7.500 0 3.500-6 5-6'), side: svg('M4 18 20 6M15 6h5v5M4 9v9h9'), whole: svg('M4 19a11 11 0 0 1 16 0M7 9.500a7 7 0 0 1 10 0M12 4v.01'), snd: svg('M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11'), mute: svg('M4 10v4h3l5 4V6L7 10zM16 10l5 5M21 10l-5 5'), back: svg('M19 12H5m6-6-6 6 6 6'), info: svg('M12 11v6M12 7.500v.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18') };
@@ -13,7 +14,7 @@ class Wave {
     for (let s = 0; s < 4; s++) for (let i = 0; i < N - 1; i++) { const a = (s * N + i) * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(this.pos, 3).setUsage(35048)); g.setAttribute('col', new T.BufferAttribute(this.col, 4).setUsage(35048)); g.setIndex(ix); this.g = g; this.fade = { value: 1 };
     this.m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: { fade: this.fade, near: U.near }, vertexShader: 'attribute vec4 col; uniform float near; varying vec4 v; void main(){ vec4 m=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*m; v=vec4(col.rgb,col.a*smoothstep(near*.25,near*1.3,-m.z)); }', fragmentShader: 'uniform float fade; varying vec4 v; void main(){ float a=v.a*fade; gl_FragColor=vec4(v.rgb*a,a*.45); }' })); this.m.frustumCulled = false; this.m.renderOrder = 8; scene.add(this.m); this.f = frame();
-    const R = { g: scene, fade: this.fade }; this.you = pts(R, 420, (o, i) => { const h = n => { const v = sin((i + 1) * n) * 4375.5; return v - floor(v); }, a = h(12.98) * TAU, y = h(78.23) * 2 - 1, w = Math.sqrt(1 - y * y), e = .03 + .2 * h(37.7) ** 2.4; o.x = cos(a) * w * e; o.y = y * e; o.z = sin(a) * w * e; o.c = i % 4 ? [1, .93, .8] : i % 8 ? B : E; o.a = .8; o.s = .004 + .008 * h(5.1); }, { max: 16 }); this.you.renderOrder = 9;
+    const R = { g: scene, fade: this.fade }; this.you = pts(R, 90, (o, i) => { const h = n => { const v = sin((i + 1) * n) * 4375.5; return v - floor(v); }, a = h(12.98) * TAU, y = h(78.23) * 2 - 1, w = Math.sqrt(1 - y * y), e = .03 + .2 * h(37.7) ** 2.4; o.x = cos(a) * w * e; o.y = y * e; o.z = sin(a) * w * e; o.c = i % 4 ? [1, .93, .8] : i % 8 ? B : E; o.a = .8; o.s = .004 + .008 * h(5.1); }, { max: 16 }); this.you.renderOrder = 9;
     this.halo = pts(R, 1, o => { o.c = [1, .82, .58]; o.a = .95; o.s = .26; }, { max: 170, soft: 1 }); this.halo.renderOrder = 9;
   }
   /** One value of the field, s wavelengths from you */
@@ -40,7 +41,7 @@ export class Ride {
   constructor(eng, box, go) {
     Object.assign(this, { eng, box, go, scene: new T.Scene(), cam: new T.PerspectiveCamera(70, 1, .05, 3000), t: 0, mode: 'wave', yaw: 0, pitch: 0, dy: 0, dp: 0, zoom: 1, slip: 0, play: true, flash: 0, hum: new Hum(), state: '', dir: V(0, 0, -1), up: V(0, 1, 0), pos: V(), f: frame(), calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
     const key = new T.DirectionalLight(0xffe2c4, 2.4), rim = new T.DirectionalLight(0x6f9bff, 2); key.position.set(3, 4, 6); rim.position.set(-6, 2, -4); this.scene.add(key, rim, new T.AmbientLight(0x8899bb, 1)); this.wave = new Wave(this.scene);
-    box.innerHTML = '<div class="touch"></div><svg class="pins" aria-hidden="true"><path/></svg><div class="names"></div><div class="flash"></div><div class="ui"></div>'; this.$ = s => box.querySelector(s); this.input(); this.keys = this.keys.bind(this);
+    box.innerHTML = '<div class="touch"></div><svg class="pins" aria-hidden="true"><path/></svg><div class="names"></div><div class="ltags"></div><div class="flash"></div><div class="ui"></div>'; this.lab = new Lab(box.querySelector('.ltags')); this.$ = s => box.querySelector(s); this.input(); this.keys = this.keys.bind(this);
   }
   /* ---- Open and close ---- */
   open(kind, leg) {
@@ -49,11 +50,12 @@ export class Ride {
     if (KINDS[kind]) { const n = clamp((leg | 0) - 1, 0, legs(kind).length - 1); if (this.state === 'fly' && this.kind === kind) { if (n !== this.i) this.jump(n); return; } this.start(kind, n); }
     else this.home(kind === 'tower' || kind === 'satellite' ? kind : kind === 'pick' ? 'pick' : '');
   }
-  close() { if (!this.live) return; this.live = false; this.eng.guest = null; this.box.hidden = true; document.body.classList.remove('riding', 'flying'); removeEventListener('keydown', this.keys); this.hum.off(); this.drop(); this.eng.r.setClearColor(0, 0); }
+  close() { if (!this.live) return; this.live = false; this.eng.guest = null; this.box.hidden = true; document.body.classList.remove('riding', 'flying'); removeEventListener('keydown', this.keys); this.hum.off(); this.leave(true); this.lab.v = 0; this.lab.clear(); this.drop(); this.eng.r.setClearColor(0, 0); }
   drop() { for (const R of [this.room, this.map]) if (R) { this.scene.remove(R.g); R.g.traverse(m => { m.geometry?.dispose(); m.material?.dispose?.(); }); } this.room = this.map = null; this.roomKey = ''; }
   enter(name, kind) { const key = name + kind; if (this.roomKey === key) return; if (this.room) { this.scene.remove(this.room.g); this.room.g.traverse(m => { m.geometry?.dispose(); m.material?.dispose?.(); }); } this.room = ROOMS[name](kind); this.roomKey = key; this.scene.add(this.room.g); this.cut = true; }
   /* ---- First screen: a phone, and two ways to go ---- */
   home(step) {
+    this.leave(true);
     const was = this.state; this.state = 'home'; this.stepName = step; this.enter('outside', 'home'); this.room.fade.value = was === 'home' ? 1 : 0; this.wave.show(false); this.pins([]); this.homeT = this.t; this.dy = this.dp = 0; this.zoom = 1; this.hum.off();
     const pick = (id, a, b, c, cls = '') => `<button type="button" class="pick ${cls}" data-pick="${id}" style="--k:${c}"><b>${a}</b><span>${b}</span></button>`;
     this.$('.ui').innerHTML = !step ? `<div class="hi"><h1>Touch the phone</h1><p>Then leave it, as a wave.</p></div><button type="button" class="tapme" data-pick="pick" aria-label="Touch the phone"><i></i></button>`
@@ -64,12 +66,21 @@ export class Ride {
     this.state = 'fly'; this.kind = kind; this.L = legs(kind); this.tot = this.L.reduce((a, l) => a + l.s, 0); this.play = !this.calm; this.dy = this.dp = 0; this.zoom = 1; if (this.map) { this.scene.remove(this.map.g); this.map = null; }
     const K = KINDS[kind]; this.box.style.setProperty('--k', K.c);
     this.$('.ui').innerHTML = `<div class="rtop"><button type="button" data-do="exit" aria-label="Leave the ride">${I.x}</button><b>${K.n}</b><button type="button" data-do="sound" aria-label="Sound" aria-pressed="${!!this.hum.live}">${this.hum.live ? I.snd : I.mute}</button></div><div class="say"></div>
-      <div class="rbot"><div class="nums"><div><b class="km"></b><span>From your phone</span></div><div><b class="ms"></b><span>Since you left</span></div><div><b class="mm"></b><span class="ml"></span></div></div>
-      <div class="line" role="slider" tabindex="0" aria-label="Where you are on the trip" aria-valuemin="1" aria-valuemax="${this.L.length}">${this.L.map(l => `<i style="flex:${l.s}"><u></u></i>`).join('')}</div>
+      <div class="lbar"></div><div class="rbot"><div class="nums"><div><b class="km"></b><span>From your phone</span></div><div><b class="ms"></b><span>Since you left</span></div><div><b class="mm"></b><span class="ml"></span></div></div>
+      <div class="line" role="slider" tabindex="0" aria-label="Where you are on the trip" aria-valuemin="1" aria-valuemax="${this.L.length}">${this.L.map(l => `<i class="${l.stop ? 'st' : ''}" style="flex:${l.s}"><u></u></i>`).join('')}</div>
       <div class="ctrl"><button type="button" data-do="prev" aria-label="Back one step">${I.prev}</button><button type="button" class="pp" data-do="play" aria-label="Pause">${I.pause}</button><button type="button" data-do="next" aria-label="Next step">${I.next}</button><div class="seg" role="group" aria-label="View">${[['wave', 'Be it', I.wave], ['side', 'Follow', I.side], ['whole', 'Whole trip', I.whole]].map(([m, n, s]) => `<button type="button" data-mode="${m}" aria-pressed="${m === this.mode}">${s}<span>${n}</span></button>`).join('')}</div></div></div>`;
     this.fill = [...this.box.querySelectorAll('.line u')]; this.el = { km: this.$('.km'), ms: this.$('.ms'), mm: this.$('.mm'), ml: this.$('.ml') }; this.jump(n, true);
   }
-  jump(n, first) { if (n < 0) n = 0; if (n >= this.L.length) return this.end(); const same = !first && this.L[n].r + this.kind === this.roomKey; this.i = n; this.x = 0; if (!same) this.flash = 1; this.arrive(); }
+  /* ---- Stop: the ride waits here until you say go ---- */
+  halt() { const l = this.L[this.i]; if (this.stopped) return; this.stopped = true; this.card(null); this.box.classList.add('stopped'); this.pins([]); this.lab.open(l.stop, this.kind); this.tell(); }
+  tell() {
+    const b = this.lab, [h, p] = b.text(), n = b.d.steps.length, seg = b.d.seg?.includes(b.i), names = { '4g': '4G', '5g': '5G', sat: 'Satellite' }; this.$('.say').innerHTML = `<div><h2>${h}</h2><p>${p}</p></div>`;
+    this.$('.lbar').innerHTML = `${seg ? `<div class="seg" role="group" aria-label="Compare">${(b.d.only || Object.keys(names)).map(k => `<button type="button" data-net="${k}" aria-pressed="${k === b.k}">${names[k]}</button>`).join('')}</div>` : ''}<div><button type="button" data-do="less" aria-label="Back">${I.prev}</button><span class="dots" aria-hidden="true">${b.d.steps.map((_, i) => `<i${i <= b.i ? ' class="on"' : ''}></i>`).join('')}</span><button type="button" class="on" data-do="more">${b.i < n - 1 ? 'Next' : 'Fly on'}${I.next}</button></div>`;
+  }
+  more(d) { const b = this.lab, i = b.i + d; if (i >= b.d.steps.length) return this.leave(); if (i < 0) { this.leave(true); this.x = 0; this.arrive(); return this.toggle(!this.eng.still); } b.go(i); this.tell(); }
+  /** Carry on along the path, or just put the stop away */
+  leave(quiet) { if (!this.stopped) return; this.stopped = false; this.lab.close(); this.box.classList.remove('stopped'); if (quiet) return; this.jump(this.i + 1); if (!this.over) this.toggle(!this.eng.still); }
+  jump(n, first) { this.leave(true); if (n < 0) n = 0; if (n >= this.L.length) return this.end(); const same = !first && this.L[n].r + this.kind === this.roomKey; this.i = n; this.x = 0; if (!same) this.flash = 1; this.slow = 0; this.arrive(); }
   arrive() {
     const l = this.L[this.i]; this.over = false; this.enter(l.r, this.kind); this.room.fade.value = 1; this.say(l); this.names(); this.dy = this.dp = 0;
     const h = `#/ride/${this.kind}${this.i ? '/' + (this.i + 1) : ''}`; if (location.hash !== h) history.replaceState(null, '', h); this.$('.line').setAttribute('aria-valuenow', this.i + 1); this.$('.line').setAttribute('aria-valuetext', l.h);
@@ -80,7 +91,7 @@ export class Ride {
   view(m) { if (this.mode !== 'whole') this.old = this.mode; this.mode = m; this.box.classList.toggle('all', m === 'whole'); this.box.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m)); if (m === 'whole' && !this.map) { this.map = ROOMS.whole(this.kind); this.map.fade.value = 0; this.scene.add(this.map.g); } this.dy = this.dp = 0; this.zoom = 1; this.names(); this.cut = true; }
   toggle(v = !this.play) { if (this.over) return; this.play = v; const b = this.$('.pp'); if (b) { b.innerHTML = v ? I.pause : I.play; b.setAttribute('aria-label', v ? 'Pause' : 'Play'); } }
   end() {
-    this.toggle(false); this.over = true; const all = totals(), top = Math.log10(all.at(-1).ms * 1000), low = 2.4; this.card(null);
+    this.toggle(false); this.over = true; this.leave(true); const all = totals(), top = Math.log10(all.at(-1).ms * 1000), low = 2.4; this.card(null);
     const d = document.createElement('div'); d.className = 'done'; d.innerHTML = `<h2>You made it</h2><p>${time(this.L.at(-1).ms[1])} in flight, ${dist(this.L.at(-1).km[1])}</p><div class="bars">${all.map(x => `<${x.k ? `button type="button" data-ride="${x.k}"` : 'div'} class="bar${x.k === this.kind ? ' me' : ''}" style="--k:${x.c};--w:${(Math.log10(x.ms * 1000) - low) / (top - low) * 100}%"><b>${x.n}</b><i></i><span>${time(x.ms)}</span></${x.k ? 'button' : 'div'}>`).join('')}</div><small>Time in flight only. Each step along a bar is ten times longer.</small><div class="acts"><a class="go" href="#/big">See the big picture</a><button type="button" data-do="again">Ride again</button></div>`; this.$('.done')?.remove(); this.$('.ui').append(d);
   }
   /* ---- A card: one moving picture, two or three short sentences ---- */
@@ -92,24 +103,24 @@ export class Ride {
   input() {
     const el = this.$('.touch'), P = new Map(); let sx, sy, mv, pd;
     el.onpointerdown = e => { P.set(e.pointerId, [e.clientX, e.clientY]); el.setPointerCapture(e.pointerId); if (P.size === 1) { sx = e.clientX; sy = e.clientY; mv = 0; } this.grab = true; };
-    el.onpointermove = e => { const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY; mv += abs(dx) + abs(dy); if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pd) this.zoom = clamp(this.zoom * pd / d, .5, 5); pd = d; return; } const s = this.state === 'home' ? .0016 : .0052; this.dy += dx * s; this.dp = clamp(this.dp + dy * s * .8, -1.2, 1.2); if (this.state === 'home') this.dy = clamp(this.dy, -.35, .35); };
+    el.onpointermove = e => { const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY; mv += abs(dx) + abs(dy); if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); const o = this.stopped ? this.lab : this; if (pd) o.zoom = clamp(o.zoom * pd / d, .5, this.stopped ? 1.6 : 5); pd = d; return; } if (this.stopped) { this.lab.dy += dx * .008; this.lab.dp = clamp(this.lab.dp + dy * .006, -1.2, 1.2); return; } const s = this.state === 'home' ? .0016 : .0052; this.dy += dx * s; this.dp = clamp(this.dp + dy * s * .8, -1.2, 1.2); if (this.state === 'home') this.dy = clamp(this.dy, -.35, .35); };
     el.onpointerup = el.onpointercancel = e => { P.delete(e.pointerId); pd = 0; if (!P.size) this.grab = false; if (e.type === 'pointerup' && mv < 9) this.tap(sx, sy); };
-    this.box.addEventListener('wheel', e => { if (e.target.closest('.rcard, .done')) return; e.preventDefault(); if (this.state === 'fly' && this.mode !== 'whole' && !this.over) this.move(e.deltaY * .0016); }, { passive: false });
+    this.box.addEventListener('wheel', e => { if (e.target.closest('.rcard, .done')) return; e.preventDefault(); if (this.state === 'fly' && this.mode !== 'whole' && !this.over && !this.stopped) this.move(e.deltaY * .0016); }, { passive: false });
     this.box.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-      if ('pick' in d) this.pick(d.pick); else if (d.mode) this.view(d.mode); else if (d.info) this.open1 ? this.card(null) : this.card(d.info); else if (d.ride) { this.state = ''; this.go('ride/' + d.ride); if (d.ride === this.kind) this.start(d.ride, 0); }
+      if ('pick' in d) this.pick(d.pick); else if (d.net) { this.lab.k = d.net; this.tell(); } else if (d.do === 'more') this.more(1); else if (d.do === 'less') this.more(-1); else if (d.mode) this.view(d.mode); else if (d.info) this.open1 ? this.card(null) : this.card(d.info); else if (d.ride) { this.state = ''; this.go('ride/' + d.ride); if (d.ride === this.kind) this.start(d.ride, 0); }
       else if (d.do === 'exit') this.go('ride'); else if (d.do === 'shut') this.card(null); else if (d.do === 'play') this.over ? this.again() : this.toggle(); else if (d.do === 'again') this.again(); else if (d.do === 'next') this.step(1); else if (d.do === 'prev') this.step(-1);
       else if (d.do === 'sound') { this.hum.live ? this.hum.off() : this.hum.on(); b.innerHTML = this.hum.live ? I.snd : I.mute; b.setAttribute('aria-pressed', !!this.hum.live); }
     });
     let line = null; const seek = e => { const r = line.getBoundingClientRect(); let s = clamp((e.clientX - r.left) / r.width, 0, .9999) * this.tot, i = 0; while (s > this.L[i].s) s -= this.L[i++].s; this.$('.done')?.remove(); if (i !== this.i || this.over) this.jump(i); this.x = s / this.L[i].s; };
     this.box.addEventListener('pointerdown', e => { line = e.target.closest('.line'); if (line) { line.setPointerCapture(e.pointerId); this.card(null); seek(e); } }); this.box.addEventListener('pointermove', e => line && seek(e)); this.box.addEventListener('pointerup', () => line = null); this.box.addEventListener('pointercancel', () => line = null);
   }
-  tap(x, y) { if (this.state === 'home') { if (!this.stepName) this.pick('pick'); return; } if (this.over) return; if (this.open1) return this.card(null); let b = null, bd = 60; for (const p of this.P) if (p.op > .4) { const d = Math.hypot(p.ax - x, p.ay - y); if (d < bd) { bd = d; b = p; } } if (b) b.el.click(); else if (this.mode !== 'whole') this.toggle(); }
+  tap(x, y) { if (this.state === 'home') { if (!this.stepName) this.pick('pick'); return; } if (this.over || this.stopped) return; if (this.open1) return this.card(null); let b = null, bd = 60; for (const p of this.P) if (p.op > .4) { const d = Math.hypot(p.ax - x, p.ay - y); if (d < bd) { bd = d; b = p; } } if (b) b.el.click(); else if (this.mode !== 'whole') this.toggle(); }
   pick(id) { if (KINDS[id]) { this.dive = { id, t: 0 }; this.$('.ui').innerHTML = ''; } else this.go(id ? 'ride/' + id : 'ride'); }
-  step(d) { this.card(null); this.$('.done')?.remove(); if (this.over && d < 0) { this.jump(this.L.length - 1); return this.toggle(true); } if (d < 0 && this.x > .3) { this.x = 0; return; } this.jump(this.i + d); if (!this.over && !this.calm) this.toggle(true); }
+  step(d) { if (this.stopped) return this.more(d); this.card(null); this.$('.done')?.remove(); if (this.over && d < 0) { this.jump(this.L.length - 1); return this.toggle(true); } if (d < 0 && this.x > .3) { this.x = 0; return; } if (d > 0 && !this.over && this.L[this.i].stop && this.mode !== 'whole') { this.x = .999; this.cut = true; return this.halt(); } this.jump(this.i + d); if (!this.over && !this.calm) this.toggle(true); }
   again() { this.$('.done')?.remove(); this.over = false; this.jump(0); this.toggle(true); }
-  move(v) { this.x += v; if (this.x < 0) { if (this.i) { const r = this.L[this.i - 1].r; this.i--; this.x = .999; if (r !== this.L[this.i + 1].r) this.flash = 1; this.arrive(); } else this.x = 0; } else if (this.x >= 1) { if (this.i + 1 < this.L.length) { const same = this.L[this.i + 1].r === this.L[this.i].r; this.i++; this.x = 0; const a = this.dy, b = this.dp; if (!same) this.flash = 1; this.arrive(); if (same) { this.dy = a; this.dp = b; } } else { this.x = 1; this.end(); } } }
-  keys(e) { if (e.target.matches('input') || this.state !== 'fly') { if (e.key === 'Escape' && this.state === 'home' && this.stepName) this.pick(this.stepName === 'pick' ? '' : 'pick'); return; } const k = e.key; if (k === 'Escape') this.open1 ? this.card(null) : this.mode === 'whole' ? this.view('wave') : this.go('ride'); else if (k === 'ArrowRight') this.step(1); else if (k === 'ArrowLeft') this.step(-1); else if (k === ' ' && !e.target.closest('button')) { e.preventDefault(); this.over ? this.again() : this.toggle(); } }
+  move(v) { this.x += v; if (this.x < 0) { if (this.i) { const r = this.L[this.i - 1].r; this.i--; this.x = .999; if (r !== this.L[this.i + 1].r) this.flash = 1; this.arrive(); } else this.x = 0; } else if (this.x >= 1) { if (this.L[this.i].stop && this.mode !== 'whole') { this.x = .999; return this.halt(); } if (this.i + 1 < this.L.length) { const same = this.L[this.i + 1].r === this.L[this.i].r; this.i++; this.x = 0; const a = this.dy, b = this.dp; if (!same) this.flash = 1; this.arrive(); if (same) { this.dy = a; this.dp = b; } } else { this.x = 1; this.end(); } } }
+  keys(e) { if (e.target.matches('input') || this.state !== 'fly') { if (e.key === 'Escape' && this.state === 'home' && this.stepName) this.pick(this.stepName === 'pick' ? '' : 'pick'); return; } const k = e.key; if (k === 'Escape') this.stopped ? this.leave() : this.open1 ? this.card(null) : this.mode === 'whole' ? this.view('wave') : this.go('ride'); else if (k === 'ArrowRight') this.step(1); else if (k === 'ArrowLeft') this.step(-1); else if (k === ' ' && !e.target.closest('button')) { e.preventDefault(); this.over ? this.again() : this.toggle(); } }
 
   /* ---- Every frame ---- */
   frame(dt) {
@@ -117,9 +128,10 @@ export class Ride {
     c.aspect = W / H; c.fov = W < H ? 74 : 60; U.t.value = t; U.dpr.value = e.dpr; const TAN = tan(c.fov * PI / 360); U.px.value = H * e.dpr / (2 * TAN);
     this.yaw += (this.dy - this.yaw) * k5 * 1.6; this.pitch += (this.dp - this.pitch) * k5 * 1.6;
     if (this.state === 'home') this.homeFrame(dt, t, c, W, H, TAN, k5); else this.flyFrame(dt, t, c, W, H, TAN, k5);
-    this.flash = max(0, this.flash - dt * 1.5); const fl = this.$f ||= this.$('.flash'), v = max(this.flash, this.pre || 0); if (v !== this.fv) fl.style.opacity = this.fv = v;
+    this.flash = max(0, this.flash - dt * .9); const fl = this.$f ||= this.$('.flash'), v = max(this.flash, this.pre || 0); if (v !== this.fv) fl.style.opacity = this.fv = v;
     if (this.open1) { const o = this.open1; o.t += dt; o.x.clearRect(0, 0, o.w, o.h); o.f(o.x, o.w, o.h, o.t); }
-    const bg = (this.mode === 'whole' && this.map && this.state === 'fly' ? this.map : this.room).bg; e.r.setClearColor((bg[0] * 255 << 16) | (bg[1] * 255 << 8) | bg[2] * 255 | 0, 1); e.r.render(this.scene, c); this.place(c, W, H, k5);
+    const bg = (this.mode === 'whole' && this.map && this.state === 'fly' ? this.map : this.room).bg; e.r.setClearColor((bg[0] * 255 << 16) | (bg[1] * 255 << 8) | bg[2] * 255 | 0, 1); if (this.lab.v < .999 || !this.stopped) e.r.render(this.scene, c); else e.r.clear(); this.place(c, W, H, k5);
+    if (this.stopped || this.lab.v) { const s = this.$('.say'), b = this.$('.lbar'), low = H < 520, r = { left: low ? W * .4 : 12, right: W - 12, top: low ? 56 : (s ? s.offsetTop + s.offsetHeight : 150) + 12, bot: H - (b?.offsetHeight || 60) - 26 }; if (this.lab.frame(dt, W, H, e.dpr, r) && this.lab.d) { U.px.value = H * e.dpr / (2 * tan(this.lab.cam.fov * PI / 360)); U.near.value = .01; e.r.autoClear = false; e.r.clearDepth(); e.r.render(this.lab.scene, this.lab.cam); e.r.autoClear = true; } }
     this.lag = (this.lag || .016) * .97 + dt * .03; if (t > 4 && this.lag > .032 && e.dpr > 1 && t - (this.trim || 0) > 2.500) { e.dpr = max(1, e.dpr - .35); this.trim = t; e.size(); }
   }
   homeFrame(dt, t, c, W, H, TAN, k) {
@@ -130,7 +142,7 @@ export class Ride {
     if (this.stepName === 'pick' && !this.dive) { let up; for (const [id, p] of [['satellite', V(1.05, 3.62, -3.2)], ['tower', V(-24, 15, -58)]]) { const b = this.$(`[data-pick=${id}]`), v = p.project(c), w = b.offsetWidth, x = clamp((v.x + 1) / 2 * W, w / 2 + 12, W - w / 2 - 12), h = b.offsetHeight; let y = clamp((1 - v.y) / 2 * H, 120, H - 200); if (up && x + w / 2 + 6 > up[0]) y = Math.max(y, up[1] + 8 - 46); up = [x - w / 2, y + 46 + h]; b.style.transform = `translate(${Math.round(x - w / 2)}px,${Math.round(y + 46)}px)`; } }
   }
   flyFrame(dt, t, c, W, H, TAN, k) {
-    if (this.play && !this.over) this.move(dt / this.L[this.i].s); const l = this.L[this.i], last = this.i === this.L.length - 1, R = this.room, x = this.x, u = mix(l.a, l.b, x), nextRoom = !last && this.L[this.i + 1].r !== l.r; this.pre = nextRoom && this.mode !== 'whole' ? step(.95, 1, x) : 0;
+    if (this.play && !this.over && !this.stopped) { this.slow = min(1, (this.slow || 0) + dt * .7); const l = this.L[this.i], out = (1 - this.x) * l.s; this.move(dt / l.s * this.slow * (l.stop ? clamp(.12 + out * .6) : 1)); } const l = this.L[this.i], last = this.i === this.L.length - 1, R = this.room, x = this.x, u = mix(l.a, l.b, x), nextRoom = !last && this.L[this.i + 1].r !== l.r; this.pre = nextRoom && !l.stop && this.mode !== 'whole' ? step(.93, 1, x) : 0;
     const all = this.mode === 'whole' && this.map; this.fold = clamp((this.fold || 0) + (all ? dt : -dt) * 3); const w = R.wave(u); if (!this.calm) this.slip += dt * (this.play ? .16 : .3) * (w.light ? 2 : 1); R.g.visible = !all; this.wave.show(!all);
     if (this.map) { this.map.g.visible = !!all; this.map.fade.value = min(1, this.map.fade.value + dt * 2); }
     const q = this.f; R.path.at(u, q); const ku = R.k(u); this.hum.pitch(mix(70, 190, clamp(1 - w.lam / 2)) * (w.shift ? 1.2 : 1));
@@ -147,7 +159,7 @@ export class Ride {
   place(c, W, H, k) {
     let d = ''; const all = this.mode === 'whole', used = []; for (const p of this.P || []) {
       const a = p.at(); if (!a) { p.el.style.opacity = 0; continue; } const v = V().copy(a).project(c), z = a.distanceTo(c.position), near = this.room.k?.(this.L ? mix(this.L[this.i].a, this.L[this.i].b, this.x) : 0) || 1; p.ax = (v.x + 1) / 2 * W; p.ay = (1 - v.y) / 2 * H;
-      const ok = v.z < 1 && p.ax > -30 && p.ax < W + 30 && p.ay > 40 && p.ay < H - 150 && (all || z > near * 1.2) && !this.over && !(this.open1 && W < 1000); p.op += ((ok ? 1 : 0) - p.op) * min(1, k * 1.5); if (!p.w) p.w = p.el.offsetWidth;
+      const ok = v.z < 1 && p.ax > -30 && p.ax < W + 30 && p.ay > 40 && p.ay < H - 150 && (all || z > near * 1.2) && !this.over && !this.stopped && !(this.open1 && W < 1000); p.op += ((ok ? 1 : 0) - p.op) * min(1, k * 1.5); if (!p.w) p.w = p.el.offsetWidth;
       const lx = clamp(p.ax, p.w / 2 + 10, W - p.w / 2 - 10); let ly = clamp(p.ay + (all ? 34 : -44), W < 1000 ? 158 : 196, H - 232); for (let n = 0; n < 4; n++) for (const [ux, uy, uw] of used) if (abs(ux - lx) < (uw + p.w) / 2 + 6 && abs(uy - ly) < 40) ly = uy + (ly >= uy ? 41 : -41); if (ok) used.push([lx, ly, p.w]);
       p.el.style.opacity = p.op; p.el.style.pointerEvents = p.op > .4 ? 'auto' : 'none'; p.el.style.transform = `translate(${(lx - p.w / 2).toFixed(1)}px,${(ly - 17).toFixed(1)}px)`; if (p.op > .5) d += `M${p.ax.toFixed(1)} ${p.ay.toFixed(1)}L${clamp(p.ax, lx - p.w / 2 + 12, lx + p.w / 2 - 12).toFixed(1)} ${(ly + (ly > p.ay ? -17 : 17)).toFixed(1)}`;
     } (this.$p ||= this.$('.pins path')).setAttribute('d', d);
