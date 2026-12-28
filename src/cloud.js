@@ -4,10 +4,10 @@ import { Points, BufferGeometry, BufferAttribute, ShaderMaterial, AdditiveBlendi
 
 export const phone = Math.min(innerWidth, innerHeight) < 700, MOST = phone ? 48000 : 120000;
 /* Shared by everything that moves: time, the music, pixels, and how calm to be */
-export const world = { t: { value: 0 }, beat: { value: [0.4, 0.4, 0.4] }, calm: { value: 0 }, px: { value: 1 }, force: { value: 0 }, hand: { value: [0, 0, 0, 1] } };
+export const world = { t: { value: 0 }, beat: { value: [0.4, 0.4, 0.4] }, calm: { value: 0 }, px: { value: 1 }, force: { value: 0 }, hand: { value: [0, 0, 0, 1] }, lamp: { value: [0, 0, 0, 30] } };
 
 const VERTEX = `
-attribute vec4 p,c,r; uniform float t,calm,px,force,form,scale,gain,mini,focus; uniform vec3 beat; uniform vec4 hand; uniform vec2 turn; uniform int M;
+attribute vec4 p,c,r; attribute float o; uniform vec4 lamp; uniform float t,calm,px,force,form,scale,gain,mini,focus; uniform vec3 beat; uniform vec4 hand; uniform vec2 turn; uniform int M;
 varying vec3 col; varying float atom,spin;
 vec3 path(float u,float f){ return vec3(2.5*sin(u*1.7+f*2.1),1.15*sin(u*2.3+f*1.3)+.25,1.5*cos(u*1.3+f*.9)); }
 vec3 flow(vec3 p,float w){ return vec3(sin(p.y*1.7+w)+cos(p.z*1.3-w*.7),sin(p.z*1.9+w*.8)+cos(p.x*1.5+w),sin(p.x*1.6-w)+cos(p.y*1.4+w*.6)); }
@@ -62,11 +62,15 @@ void main(){
   // Before it is a thing it is a stream of energy, turning around the way the visitor comes from
   float wait=r.x*.42+.13*r.y,e=smoothstep(wait,wait+.45,form),mid=sin(3.14159*e); e=e*e*(3.-2.*e);
   if(form<.999){ float w=6.28318*r.z+(1.-e)*4.+t*.3,R=.7+9.*r.y*r.y; vec3 s=vec3(cos(w)*R,sin(w)*R,(fract(r.w*7.)-.4)*64.); q=mix(s,q,e)+flow(q*.5+r.xyz,t*.4)*mid*.7; a=a*(.45+.55*e)*(1.+mid*1.1)+vec3(.25,.35,.6)*mid*.12; }
+  // A picture is only dust until the spark arrives
+  if(o>0.){ float l=smoothstep(o-.28,o+.06,focus),w=1.-l; q+=flow(q*2.1+r.xyz*5.,t*.35)*w*w*.2; a*=.07+.93*l+2.2*l*smoothstep(o+.9,o,focus); }
   // Colours drift, and a wave of light runs through everything with the music
   if(!person&&M!=10){ a=mix(a,a.gbr,.2*pow(.5+.5*sin(t*.33+q.y*.7+q.x*.45),2.)); a*=1.+(.5+1.3*beat.x)*pow(.5+.5*sin(length(q)*1.7-t*1.8),22.); }
   vec4 v=modelViewMatrix*vec4(q,1.); gl_Position=projectionMatrix*v; float z=-v.z/scale;
   // The visitor's hand stirs the particles, and they light up around it
   { vec2 s=gl_Position.xy/max(gl_Position.w,.001)*vec2(hand.w,1.)-hand.xy; float g=dot(s,s),h=exp(-g*16.); a*=1.+h*(.35+1.5*hand.z); gl_Position.xy+=(vec2(-s.y,s.x)*1.1+s*.5)*h*hand.z*vec2(1./hand.w,1.)*gl_Position.w*(.35+r.y); }
+  // The spark wakes whatever it passes
+  { vec2 s=gl_Position.xy/max(gl_Position.w,.001)*vec2(hand.w,1.)-lamp.xy; float h=exp(-dot(s,s)*lamp.w)*lamp.z; a*=1.+h*1.5; gl_Position.xy+=normalize(s+.0001)*vec2(1./hand.w,1.)*h*.018*r.y*gl_Position.w; }
   float w=c.a,size=mix(1.5,5.6,w*w*w)*(1.+beat.z*.3*w)*px*6./max(z,.05);
   float few=step(.94,r.w); size=clamp(size*1.22,px*1.5,px*mix(15.,150.,few));
   atom=smoothstep(px*20.,px*44.,size); spin=r.x*6.28318+t*(1.5+r.y*2.);
@@ -93,14 +97,16 @@ export class Cloud {
     this.points = new Points(g, new ShaderMaterial({ uniforms: this.u, vertexShader: VERTEX, fragmentShader: FRAGMENT, blending: AdditiveBlending, depthTest: false, depthWrite: false, transparent: true })); this.points.frustumCulled = false;
   }
   /* Make particles until `most` exist or the time is up. True when there is nothing left to do */
+  /* Particles of a story also carry the moment at which they wake */
+  told() { this.o = new BufferAttribute(new Float32Array(this.n), 1); this.points.geometry.setAttribute('o', this.o); return this; }
   grow(most, until) {
     const end = Math.min(this.n, most), from = this.made; if (from >= end) return true;
     let i = from; const P = this.p.array, C = this.c.array;
-    while (i < end) { const o = this.recipe(i); if (!o) return i === from ? false : this.sent(from, i, end); const j = i * 4; for (let k = 0; k < 4; k++) { P[j + k] = o[k]; C[j + k] = Math.max(0, Math.min(255, o[k + 4] * 255)); } if (!(++i & 127) && performance.now() > until) break; }
+    while (i < end) { const o = this.recipe(i); if (!o) return i === from ? false : this.sent(from, i, end); const j = i * 4; if (this.o) this.o.array[i] = o[8] ?? 0; for (let k = 0; k < 4; k++) { P[j + k] = o[k]; C[j + k] = Math.max(0, Math.min(255, o[k + 4] * 255)); } if (!(++i & 127) && performance.now() > until) break; }
     return this.sent(from, i, end);
   }
   sent(from, i, end) {
-    this.made = i; for (const b of [this.p, this.c]) { b.addUpdateRange(from * 4, (i - from) * 4); b.needsUpdate = true; } return i >= end;
+    this.made = i; for (const b of [this.p, this.c]) { b.addUpdateRange(from * 4, (i - from) * 4); b.needsUpdate = true; } if (this.o) { this.o.addUpdateRange(from, i - from); this.o.needsUpdate = true; } return i >= end;
   }
   /* `level` eases to `want`: how brightly it shines */
   tick(dt, x, few) {

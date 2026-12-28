@@ -15,7 +15,7 @@ const address = (v) => (v.item ? `/#${v.item}` : v.s ? `/#${stations[v.s].id}` :
 old();
 
 const track = startMusic($('#sound'));
-const text = $('#text'), word = $('#word'), line = $('#line'), acts = $('#acts'), more = $('#more'), nodes = $('#nodes'), back = $('#back'), enter = $('#enter'), map = $('#places ol'), all = $('#all'), places = $('#places'), body = document.body;
+const text = $('#text'), word = $('#word'), line = $('#line'), acts = $('#acts'), nodes = $('#nodes'), back = $('#back'), enter = $('#enter'), map = $('#places ol'), all = $('#all'), places = $('#places'), body = document.body;
 let now = here(), world = null; const intro = now.s === 0 && !now.item && !calm.matches;
 try { world = startWorld($('#space'), { stations, items, first: now, intro, follow }); } catch (e) { console.warn(e); }
 
@@ -26,9 +26,8 @@ const out = (href, label, key) => make('a', { href, target: '_blank', rel: 'noop
 function tell() {
   document.documentElement.style.setProperty('--star', world.ink);
   const s = stations[now.s], it = items[now.item], list = [];
-  word.textContent = it?.word ?? s.word; line.textContent = it ? it.line : s.line; more.hidden = true;
+  word.textContent = it?.word ?? s.word; line.textContent = (it ? it.line : s.line) ?? '';
   if (it?.live) list.push(out(it.live, 'Try it', true));
-  if (it) { const b = make('button', { type: 'button', ariaExpanded: 'false' }, it.kind ?? 'Details'); b.onclick = () => { more.hidden = !more.hidden; b.ariaExpanded = String(!more.hidden); }; list.push(b); more.replaceChildren(make('p', {}, it.more), ...(it.meta ? [make('small', {}, it.meta)] : [])); }
   if (it?.source) list.push(out(it.source, 'Source'));
   if (s.start && !it) { const b = make('button', { type: 'button', className: 'key' }, s.start); b.onclick = next; list.push(b); }
   if (!it) (s.links ?? []).forEach(([n, href], i) => list.push(make('a', { href, className: i ? '' : 'key' }, n)));
@@ -39,10 +38,10 @@ function tell() {
 }
 /* Called for every frame with the place of each small world on the screen */
 let spots = [];
-function follow(list, still) {
+function follow(list, still, lit) {
   spots = list; const close = world?.closeness ?? 0; text.classList.toggle('faint', close > 0.3);
   nodes?.classList.toggle('on', still && nodes.children.length > 0 && text.classList.contains('in'));
-  if (nodes?.children.length === list.length) for (const v of list) { const d = v.r * 2, e = nodes.children[v.i]; e.style.cssText = `width:${d.toFixed(1)}px;height:${d.toFixed(1)}px;transform:translate(${(v.x - v.r).toFixed(1)}px,${(v.y - v.r).toFixed(1)}px)`; }
+  if (nodes?.children.length === list.length) for (const v of list) { const d = v.r * 2, e = nodes.children[v.i]; if (now.item) e.classList.toggle('lit', v.i <= lit); e.style.cssText = `width:${d.toFixed(1)}px;height:${d.toFixed(1)}px;transform:translate(${(v.x - v.r).toFixed(1)}px,${(v.y - v.r).toFixed(1)}px)`; }
 }
 
 /* ---------- The map ---------- */
@@ -91,7 +90,7 @@ function zoom(by, x, y, button) {
 $('#in').onclick = () => zoom(0.4, undefined, undefined, true); $('#out').onclick = () => zoom(world.closeness > 0.1 ? -Math.min(0.5, world.closeness) : -0.6);
 /* A click on open space goes on. During a flight it arrives sooner */
 function tap() {
-  if (!places.hidden) return list(false); if (!more.hidden) { more.hidden = true; return; }
+  if (!places.hidden) return list(false);
   if (world.moving) return world.hurry(); if (!body.classList.contains('arriving')) next();
 }
 function listen(canvas) {
@@ -109,7 +108,7 @@ function listen(canvas) {
   addEventListener('pointercancel', (e) => down.delete(e.pointerId));
   nodes.addEventListener('click', (e) => { if (e.detail && (start?.moved || start?.two)) { e.preventDefault(); e.stopPropagation(); } }, true); // a drag or a pinch that began on a name is not a choice
   let heard = 0, rest = false; addEventListener('wheel', (e) => { // one gesture opens one thing: what is left of the spin is ignored
-    if (e.target.closest?.('#more, #words, #places')) return; e.preventDefault(); const t = performance.now(); if (t - heard > 160) rest = false; heard = t; if (rest || world.moving) { rest = true; return; }
+    if (e.target.closest?.('#words, #places')) return; e.preventDefault(); const t = performance.now(); if (t - heard > 160) rest = false; heard = t; if (rest || world.moving) { rest = true; return; }
     const by = -Math.max(-120, Math.min(120, e.deltaY * (e.deltaMode ? 30 : 1))) * (e.ctrlKey ? 0.012 : 0.0028); rest = zoom(by, ...at(e.clientX, e.clientY));
   }, { passive: false });
 }

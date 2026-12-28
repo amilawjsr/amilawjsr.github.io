@@ -10,6 +10,7 @@ The emblem (`assets/brand/`) says the same in one sign. It is a standing figure 
 
 - `/` begins before the beginning. `/#networks` and its neighbours begin at a place, `/#agents` or `/#musica` begins inside one craft or project.
 - Contact weaves the portrait from threads of light (`src/portrait.js`), using `assets/portrait-points.webp`.
+- One spark tells every story (`src/spark.js`, and `story` in `src/world.js`). Inside a craft or project it wakes each picture out of dust, then rises into the sculpture, which answers. Nothing is explained in sentences.
 - A click on open space goes on. Scroll or pinch to zoom: close enough to a project opens it, far enough back leaves it. Drag to look around, flick to move, or use the arrow keys and Escape.
 - `/read/` holds the same in words, for people in a hurry and browsers without WebGL.
 

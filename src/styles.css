@@ -38,14 +38,14 @@ body.read .name, .zoom { margin-left: 0; margin-right: auto; } .bar .zoom { marg
 .journey > #enter:not([hidden]), #acts > * { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 24px; border: 1px solid color-mix(in srgb, var(--star) 50%, transparent); border-radius: 99px; background: rgb(8 10 28 / .55); color: #f4f6ff; font: 500 1rem/1 Mona, system-ui, sans-serif; font-stretch: 108%; cursor: pointer; pointer-events: auto; transition: background .4s, color .4s, box-shadow .4s, border-color .8s; }
 #acts > .key, .journey > #enter:not([hidden]) { border-color: transparent; background: color-mix(in srgb, var(--star) 82%, #fff); color: #0a0a18; font-weight: 600; box-shadow: 0 0 34px -4px var(--star); }
 #acts > :hover { background: color-mix(in srgb, var(--star) 35%, transparent); } #acts > .key:hover, .journey > #enter:hover { background: #fff; color: #0a0a18; box-shadow: 0 0 60px var(--star); }
-#more { margin-top: 18px; padding: 18px 20px; max-width: 31em; max-height: 38vh; overflow-y: auto; border-radius: 18px; background: rgb(6 7 20 / .82); font-size: 1rem; line-height: 1.55; color: #e4edfa; pointer-events: auto; } #more small { display: block; margin-top: 10px; }
-#more[hidden], #back[hidden] { display: none; }
+#back[hidden] { display: none; }
 #back { display: inline-flex; align-items: center; min-height: 44px; margin: 0; padding: 0 14px 0 6px; border: 0; background: none; color: color-mix(in srgb, var(--star) 75%, #fff); font: 500 1rem/1 Mona, system-ui, sans-serif; cursor: pointer; pointer-events: auto; } #back::before { content: ''; width: 9px; height: 9px; margin: 0 10px 0 3px; border: solid currentColor; border-width: 0 0 2px 2px; rotate: 45deg; } #back:hover { color: #fff; }
 
 /* Names under the small worlds */
 #nodes { position: fixed; z-index: 2; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s; } #nodes.on { opacity: 1; transition-duration: .7s; }
 #nodes > * { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0; border: 0; background: none; color: #eef7ff; font: 500 .9375rem/1.2 Mona, system-ui, sans-serif; text-align: center; will-change: transform; }
 #nodes span { position: absolute; top: calc(100% + 7px); width: max-content; max-width: max(6.4em, 118%); text-wrap: balance; text-shadow: 0 0 8px #010409, 0 0 3px #010409, 0 1px 2px #010409; transition: color .25s; }
+#nodes div span { opacity: 0; translate: 0 6px; transition: opacity .6s, translate .6s; } #nodes .lit span { opacity: 1; translate: none; }
 #nodes.on button { touch-action: none; cursor: pointer; pointer-events: auto; } #nodes button:is(:hover, :focus-visible) span { color: color-mix(in srgb, var(--star) 70%, #fff); }
 
 /* Where to go: back, on, or anywhere */
@@ -62,7 +62,7 @@ body.read .name, .zoom { margin-left: 0; margin-right: auto; } .bar .zoom { marg
 .arriving :is(#map, .zoom, #back) { opacity: 0; visibility: hidden; }
 @media (max-aspect-ratio: 17/20) { .journey::before { background: linear-gradient(180deg, rgb(1 4 12 / .86), rgb(1 4 12 / .5) 24%, transparent 40%), linear-gradient(0deg, rgb(1 4 12 / .85), transparent 14%); } #nodes > * { font-size: .875rem; } #text { top: max(72px, calc(env(safe-area-inset-top) + 64px)); } #line { margin-top: 8px; } #acts { margin-top: 14px; } }
 @media (max-width: 380px) { #nodes > * { font-size: .8125rem; } }
-@media (max-height: 520px) { #text { top: 66px; width: min(20em, 40vw); } #word { font-size: 1.75rem; } #line { margin-top: 6px; font-size: .9375rem; } #acts { margin-top: 10px; } #nodes > * { font-size: .75rem; } #nodes span { max-width: 5.9em; } #map { bottom: 0; } #more { position: fixed; left: 45vw; top: 56px; margin: 0; max-width: 50vw; max-height: calc(100vh - 116px); } .journey > #enter { bottom: 24px; } }
+@media (max-height: 520px) { #text { top: 66px; width: min(20em, 40vw); } #word { font-size: 1.75rem; } #line { margin-top: 6px; font-size: .9375rem; } #acts { margin-top: 10px; } #nodes > * { font-size: .75rem; } #nodes span { max-width: 5.9em; } #map { bottom: 0; } .journey > #enter { bottom: 24px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important; } }
 
 /* The same work in plain words, for screen readers, search and browsers that cannot draw */

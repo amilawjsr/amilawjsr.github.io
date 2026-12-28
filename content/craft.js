@@ -1,44 +1,44 @@
-/* What years of work leave behind: chapters of a career and the crafts of each domain.
-   Only skills belong here. Never describe an employer's or a client's projects, systems, vendors, numbers or results.
-   `line` is the feeling, `more` is the understanding, `know` is the vocabulary. The flow of each one is in signs.js. */
+/* What years of work leave behind: chapters of a career and the crafts of each domain. They are shown, not explained:
+   the sculptures and the flows in signs.js tell each one. `line` is a year at most, `know` appears only on the page in words.
+   Only skills belong here. Never describe an employer's or a client's projects, systems, vendors, numbers or results. */
 export const CHAPTERS = [
-  { id: 'engineer', line: 'Until 2016. A coil, a field, and the wish to understand.', more: 'Electrical and electronic engineering at the University of Peradeniya. It taught me to begin with first principles: what is conserved, what is lost, and what the signal really says.', know: 'BSc Engineering (Hons), electrical and electronic' },
-  { id: 'telecom', line: '2016 to 2022. Learning what millions of people lean on without seeing.', more: 'Dialog Axiata, as a Specialist in network strategy and architecture. Six years of transport, mobile core and cloud thinking, where every decision has to survive a storm, a holiday and the next ten years.', know: 'Network strategy, architecture, evaluation, standards' },
-  { id: 'integrator', line: '2022 to 2024. Turning many voices into one design.', more: 'Just In Time Technologies, as a Consultant Architect for telecom, AI and emerging technology. I learned to hear what people need behind what they ask for, and to draw it so clearly that everyone can agree.', know: 'Consulting, solution architecture, building teams' },
-  { id: 'architect', line: '2024 to now. People and machines, building one world.', more: 'Sysco LABS Sri Lanka, as an AI Architect. I think about how agents earn trust, how knowledge reaches them, what they cost and how people come to rely on them. I study for an MSc in data science and AI at the same time.', know: 'AI architecture, enterprise architecture, strategy' },
-  { id: 'breadth', line: 'Different fields. The same music.', more: 'Radio taught me about noise, transport about failure, integration about people, finance about honesty, and AI about humility. The best ideas come from carrying one of them across to another.', know: 'Telecom, cloud, integration, security, economics, AI, people' },
+  { id: 'engineer', line: 'Until 2016', know: 'Electrical and electronic engineering, University of Peradeniya' },
+  { id: 'telecom', line: '2016 to 2022', know: 'Network strategy and architecture, Dialog Axiata' },
+  { id: 'integrator', line: '2022 to 2024', know: 'Solution architecture, Just In Time Technologies' },
+  { id: 'architect', line: '2024 to now', know: 'AI and enterprise architecture, Sysco LABS Sri Lanka' },
+  { id: 'breadth', know: 'Telecom, cloud, integration, security, economics, AI, people' },
 ];
 
 export const CRAFTS = {
   networks: [
-    { id: 'transport', line: 'A voice crosses an island before you finish a breath.', more: 'Radio is only the last step. Beneath it are paths that must heal in an instant, clocks that must agree and slices that must never disturb each other. I design from the traffic up, and from the failure back.', know: 'IP/MPLS, segment routing, SRv6, EVPN, 5G transport, timing, edge computing' },
-    { id: 'proof', line: 'Trust is a storm you have already lived through.', more: 'A network is believed only after it has been broken on purpose. I decide what to measure, create the worst day in a lab and let the evidence speak louder than any brochure.', know: 'Layer 2 to 7 testing, load, resilience, security testing, 5G core emulation' },
-    { id: 'fabric', line: 'Many roads, woven until they feel like one.', more: 'Branches, clouds and people move all the time. A software-defined fabric separates what is wanted from how it travels, so a change of mind no longer means a change of hardware.', know: 'SD-WAN, virtual edge devices, overlays, service orchestration' },
-    { id: 'trust', line: 'No walls. Only questions, asked every time.', more: 'When work happens everywhere, the edge of the network is a person. Identity, context and least privilege decide each request, and protection travels with the user.', know: 'Zero trust, SASE, SSE, ZTNA, cloud-native protection' },
-    { id: 'telco-cloud', line: 'Heavy machines, becoming weather.', more: 'Network functions moved from boxes to virtual machines to containers. The hard part is the crossing: state, latency, upgrades and the people who keep it alive at three in the morning.', know: 'NFV, containers, Kubernetes, disaggregated fabrics, data centre SDN' },
-    { id: 'conductor', line: 'Say what you wish. Let the network find the way.', more: 'Automation begins as scripts and ends as intent. I work with the models and standards that let many domains act as one, and with the levels of autonomy that let people let go safely.', know: 'Intent, orchestration, autonomous networks, MEF LSO, IETF ACTN, TM Forum' },
-    { id: 'light', line: 'A thread of glass, thinner than hair, carrying a home.', more: 'Access fibre is where physics meets the front door: light budgets, split ratios, coexistence and equipment that must understand its neighbours for decades.', know: 'GPON, optical access, interoperability, evaluation' },
+    { id: 'transport', know: 'IP/MPLS, segment routing, SRv6, EVPN, 5G transport, timing, edge computing' },
+    { id: 'proof', know: 'Layer 2 to 7 testing, load, resilience, security testing, 5G core emulation' },
+    { id: 'fabric', know: 'SD-WAN, virtual edge devices, overlays, service orchestration' },
+    { id: 'trust', know: 'Zero trust, SASE, SSE, ZTNA, cloud-native protection' },
+    { id: 'telco-cloud', know: 'NFV, containers, Kubernetes, disaggregated fabrics, data centre SDN' },
+    { id: 'conductor', know: 'Intent, orchestration, autonomous networks, MEF LSO, IETF ACTN, TM Forum' },
+    { id: 'light', know: 'GPON, optical access, interoperability, evaluation' },
   ],
   integration: [
-    { id: 'listening', line: 'Before the answer, the question behind the question.', more: 'Good architecture starts with listening. I turn scattered needs into a few clear principles, compare honest options with their full cost, and draw one picture that both a board and an engineer can use.', know: 'Requirements, solution architecture, option analysis, telecom business systems' },
-    { id: 'events', line: 'Systems that whisper instead of shout.', more: 'When systems call each other directly, one cough makes them all ill. Contracts, events and queues let each keep its own rhythm, fail alone and catch up later.', know: 'APIs, events, queues, idempotency, contracts, legacy systems' },
-    { id: 'identity', line: 'To be known, and still be safe.', more: 'Identity at scale is a promise: the right thing recognised every time, the wrong one refused, and privacy kept. It needs careful data, clear rules and a trail that can be questioned.', know: 'Digital identity, registries, data quality, audit, privacy' },
-    { id: 'recall', line: 'Every document, a voice waiting to be asked.', more: 'Retrieval gives a model something true to stand on. The craft is in the small things: how text is cut, what is remembered about its source and when to say that nothing was found.', know: 'RAG, embeddings, vector search, chunking, grounding, citations' },
+    { id: 'listening', know: 'Requirements, solution architecture, option analysis, telecom business systems' },
+    { id: 'events', know: 'APIs, events, queues, idempotency, contracts, legacy systems' },
+    { id: 'identity', know: 'Digital identity, registries, data quality, audit, privacy' },
+    { id: 'recall', know: 'RAG, embeddings, vector search, chunking, grounding, citations' },
   ],
   table: [
-    { id: 'finops', line: 'Every cloud casts a shadow. Weigh it.', more: 'Food is a business of thin margins and early mornings, so waste matters. I join clear rules with careful reasoning, so the cost of technology is visible, explained and owned by someone.', know: 'FinOps, cloud economics, capacity thinking, explainable decisions' },
-    { id: 'worth', line: 'What is a thought worth, when a machine has it?', more: 'Tokens are a new kind of raw material. The useful question is never the price of a call, but the value of an outcome and who should carry the cost.', know: 'Token economics, unit economics, usage metering, value measurement' },
-    { id: 'flow', line: 'From an idea to someone’s morning, without a pause.', more: 'Delivery should feel like breathing. The desired state is written down, the platform keeps it true, and each change can be tried in a world of its own before it touches anyone.', know: 'Platform engineering, GitOps, Kubernetes, CI/CD, sandboxes' },
-    { id: 'threats', line: 'Walk the maze before someone else does.', more: 'I imagine the ways a design could be hurt, by an attacker, a mistake or a bill that never stops growing. Then I place limits where trust changes hands.', know: 'Threat modelling, STRIDE, trust boundaries, guardrails' },
-    { id: 'fluency', line: 'One flame lights another, and loses nothing.', more: 'New tools change little until people feel at home with them. Learning by doing, friendly champions and honest evidence turn curiosity into habit.', know: 'Teaching, enablement, change leadership, public speaking' },
-    { id: 'teams', line: 'A few people, standing on solid ground.', more: 'Small teams can do great things when the ground holds: a platform that takes away toil, tools they trust and the freedom to decide.', know: 'Operating models, platform maturity, technology strategy' },
+    { id: 'finops', know: 'FinOps, cloud economics, capacity thinking, explainable decisions' },
+    { id: 'worth', know: 'Token economics, unit economics, usage metering, value measurement' },
+    { id: 'flow', know: 'Platform engineering, GitOps, Kubernetes, CI/CD, sandboxes' },
+    { id: 'threats', know: 'Threat modelling, STRIDE, trust boundaries, guardrails' },
+    { id: 'fluency', know: 'Teaching, enablement, change leadership, public speaking' },
+    { id: 'teams', know: 'Operating models, platform maturity, technology strategy' },
   ],
   foundry: [
-    { id: 'context', line: 'Memory, so that a machine can keep a promise.', more: 'A model knows the world but not your world. Context engineering gives it small, reviewed truths with a known origin, joined as a graph and searchable by meaning, that people can correct.', know: 'Context engineering, knowledge graphs, vector search, provenance, MCP' },
-    { id: 'agents', line: 'Many small minds. One clear purpose each.', more: 'I give each agent one job, the least access it needs and a way to prove what it did. Policy stands outside the model, and people hold the last word.', know: 'Multi-agent design, MCP, A2A, delegated identity, policy as code' },
-    { id: 'reliability', line: 'In the dark, one light looking for the cause.', more: 'When something breaks, evidence is scattered and time is short. Reasoning systems can gather the fragments and suggest a cause, if they always show how they know.', know: 'SRE, observability, root cause analysis, AI for operations' },
-    { id: 'gateway', line: 'One door to many minds.', more: 'A single, calm entrance to every model: who is asking, how much, how fast and what may leave. Models change every month, and nothing behind the door has to notice.', know: 'Model routing, limits, caching, observability, governance' },
-    { id: 'evolution', line: 'The way we build is growing a new spine.', more: 'AI changes the whole life of software, not only the typing. Strong models need a few good tools, trusted context and gentle guard rails more than heavy scaffolding.', know: 'AI-native engineering, developer experience, governance, measurement' },
-    { id: 'evaluation', line: 'Climb, look back, and tell the truth about the height.', more: 'A demonstration is a feeling and an evaluation is a fact. I write the test before the opinion, repeat it, and keep the failures, because they teach the most.', know: 'Benchmarks, agent evaluation, rulesets, evidence' },
+    { id: 'context', know: 'Context engineering, knowledge graphs, vector search, provenance, MCP' },
+    { id: 'agents', know: 'Multi-agent design, MCP, A2A, delegated identity, policy as code' },
+    { id: 'reliability', know: 'SRE, observability, root cause analysis, AI for operations' },
+    { id: 'gateway', know: 'Model routing, limits, caching, observability, governance' },
+    { id: 'evolution', know: 'AI-native engineering, developer experience, governance, measurement' },
+    { id: 'evaluation', know: 'Benchmarks, agent evaluation, rulesets, evidence' },
   ],
 };

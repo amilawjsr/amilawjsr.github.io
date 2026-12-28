@@ -11,7 +11,7 @@ import { CONTEXT_LAYER, APPS, LEARNING, SOURCE_NOTES } from './content/projects.
 const OUT = 'dist';
 const repos = JSON.parse(fs.readFileSync('github-repos.json', 'utf8'));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const SKILLS = Object.fromEntries([...CHAPTERS.map((c) => ({ ...c, kind: 'The story' })), ...Object.values(CRAFTS).flat().map((c) => ({ ...c, kind: 'What I know' }))].map((c) => [c.id, c]));
+const SKILLS = Object.fromEntries([...CHAPTERS, ...Object.values(CRAFTS).flat().map((c) => ({ ...c, kind: 'What I know' }))].map((c) => [c.id, c]));
 const repoUrl = (name) => `${SITE.github}/${name}`;
 const version = Date.now().toString(36);
 
@@ -26,8 +26,8 @@ const machine = (id) => HOW[id]?.split(' > ').map((stage) => stage.split(' + ').
 const about = (id) => {
   if (!SIGN[id]) throw new Error(`No sign for ${id}`);
   const [g, word] = SIGN[id], c = SKILLS[id], p = PROJECTS[id];
-  if (c) return { g, word, line: c.line, more: c.more, meta: c.know, kind: c.kind, flow: machine(id) };
-  if (p) return { g, word, line: p.title === word ? '' : p.title, more: p.text, meta: p.stack ?? '', live: p.live, source: repoUrl(id), flow: machine(id) };
+  if (c) return { g, word, line: c.line, flow: machine(id) };
+  if (p) return { g, word, live: p.live, source: repoUrl(id), flow: machine(id) };
   throw new Error(`Nothing is called ${id}`);
 };
 const WORLD = {
@@ -75,7 +75,7 @@ const journey = ({ title, description, path }) => `${head({ title, description, 
 <canvas id="space" role="img" aria-label="A universe made of particles of light. A living sculpture stands at each place. Click to go on, scroll or pinch to zoom, drag to look around."></canvas>
 <header class="bar"><a class="name" href="/" aria-label="Home">${mark}</a><button id="back" type="button" hidden></button><div class="zoom"><button id="out" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="in" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div>${sound}</header>
 <main>
-<div id="text" aria-live="polite"><h1 id="word"></h1><p id="line"></p><div id="acts"></div><div id="more" hidden></div></div>
+<div id="text" aria-live="polite"><h1 id="word"></h1><p id="line"></p><div id="acts"></div></div>
 <div id="nodes"></div>
 </main>
 <nav id="map" aria-label="Places"><button id="prev" type="button" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span></button><button id="all" type="button" aria-expanded="false" aria-controls="places">Places</button><button id="next" type="button"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></nav>
@@ -87,9 +87,9 @@ const journey = ({ title, description, path }) => `${head({ title, description, 
 </html>`;
 
 /* ---------- The page in words ---------- */
-const row = (id) => { const a = WORLD.items[id]; return a.kind ? `<li><a class="row" href="/#${id}"><b>${esc(a.word)}</b><span>${esc(a.more)}</span><small>${esc(a.meta)}</small></a></li>`
-  : `<li><div class="row"><b>${esc(a.word)}</b><span>${esc(a.more)}</span><span class="links">${a.live ? `<a href="${a.live}" aria-label="Try ${esc(a.word)}">Try it</a>` : ''}<a href="${a.source}" aria-label="${esc(a.word)} source">Source</a></span></div></li>`; };
-const part = (id, anchor = '') => { const s = STATIONS.find((p) => p.id === id); return `<section${anchor && ` id="${anchor}"`}><h2>${esc(s.word)}</h2><p class="lead">${esc(s.line)}</p><ul class="list">${s.items.map(row).join('')}</ul></section>`; };
+const row = (id) => { const a = WORLD.items[id]; return SKILLS[id] ? `<li><a class="row" href="/#${id}"><b>${esc(a.word)}</b><span>${esc(SKILLS[id].know)}</span></a></li>`
+  : `<li><div class="row"><b>${esc(a.word)}</b><span>${esc(PROJECTS[id].text)}</span><span class="links">${a.live ? `<a href="${a.live}" aria-label="Try ${esc(a.word)}">Try it</a>` : ''}<a href="${a.source}" aria-label="${esc(a.word)} source">Source</a></span></div></li>`; };
+const part = (id, anchor = '') => { const s = STATIONS.find((p) => p.id === id); return `<section${anchor && ` id="${anchor}"`}><h2>${esc(s.word)}</h2>${s.line ? `<p class="lead">${esc(s.line)}</p>` : ''}<ul class="list">${s.items.map(row).join('')}</ul></section>`; };
 const others = repos.filter((r) => !r.fork && !PROJECTS[r.name] && new Date(r.pushed_at).getUTCFullYear() >= 2020);
 const read = `<main id="main">
 <section class="first"><h1>${SITE.name}</h1><p class="lead">${esc(SITE.intro)}</p></section>
