@@ -147,6 +147,14 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weig
 .nums{max-height:300px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{padding:7px 8px;text-align:end;border-bottom:1px solid var(--line);vertical-align:top}th:first-child,td:first-child{text-align:start}
 dialog h3{font-size:16px;margin:12px 0 4px}dialog ul{padding-left:18px;font-size:15px;margin-bottom:16px}dialog li{padding:3px 0}dialog a{color:var(--c)}
 
+
+/* numbers that explain themselves */
+.numb{display:inline;font-weight:inherit;color:var(--c);line-height:inherit;text-decoration:underline dotted 3px;text-underline-offset:.16em;text-decoration-color:color-mix(in srgb,var(--c) 45%,transparent)}
+#card>.calc{display:block;border-top:1px solid var(--line);padding-top:4px;margin-top:10px;font-size:15px}.calc button{min-height:34px;font-weight:700;color:var(--c);text-decoration:underline;text-underline-offset:3px}.calc span{display:block;font-variant-numeric:tabular-nums;line-height:1.35}
+.how{background:var(--tint);border-radius:16px;padding:12px 14px;font-size:16px;line-height:1.45;overflow-wrap:anywhere}.how>*+*{margin-top:10px}.sum p{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;line-height:1.35}.sum p+p{margin-top:4px}
+.rule b,.rule span,.rule small{display:block}.rule small{font-size:14px;color:var(--soft)}
+.ver{color:var(--soft);font-size:14px}#rail .ver{text-align:center;padding-top:8px;flex:none}#map .ver{text-align:center;padding-top:8px}dialog .ver{display:block;margin-bottom:12px}
+
 @media(max-height:700px) and (max-width:999px){#beats li{min-height:0;font-size:16px}#sub{font-size:15px}main{gap:4px}}
 @media(min-width:700px){#next b{font-size:17px!important;font-stretch:90%!important}dialog{border-radius:22px;margin:auto}#card{left:auto;right:24px;width:400px}#mapBtn{flex-direction:row;font-size:16px;max-width:none;padding-inline:18px}#next{flex:0 1 330px;margin-left:auto}.tree{grid-template-columns:300px minmax(0,1fr);gap:90px}.node{font-size:19px!important}.top{display:flex;align-items:center;gap:16px;font-size:18px}.top svg{margin:0;width:150px}.top b{font-size:24px}#map{padding:20px 32px}#find{flex:1 1 260px;order:-1;max-width:420px}#map h2{order:-2}#map>header{flex-wrap:nowrap}}
 @media(min-width:1000px){
@@ -170,5 +178,8 @@ dialog h3{font-size:16px;margin:12px 0 4px}dialog ul{padding-left:18px;font-size
   .home main{flex-direction:column;gap:0}.home #words{width:auto;max-width:none;display:grid;grid-template-columns:auto max-content;column-gap:40px;align-items:center;justify-content:start;overflow:visible;padding-right:180px}.home #words h1,.home #words #sub{grid-column:1;margin-top:4px}.home #words #controls{grid-area:1/2/3/3;margin:0;flex-direction:column;align-items:stretch}.home #controls .btn{white-space:nowrap;text-align:center}.home #means{display:none}
   footer button{min-height:56px}#back{width:60px}#card{bottom:96px}
 }
+@media(min-width:1000px){[data-id=now] #words #controls{grid-area:1/2/3/3;flex-direction:row;flex-wrap:wrap;width:360px;gap:10px}[data-id=now] #controls .btn{flex:1 0 auto}[data-id=now] #controls .year{flex:0 0 100%;margin:0}[data-id=now] #words{align-content:center}[data-id=now] #words h1{align-self:end;font-size:clamp(28px,2.700vw,42px)}[data-id=now] #words #sub{align-self:start}}
 @media(max-height:480px) and (max-width:999px){.home main{flex-direction:column!important}.home #words{width:auto!important;display:flex;align-items:center;gap:16px}.home #sub{display:none}main{flex-direction:row}#words{width:42%;overflow:auto}h1{font-size:20px!important}#sub{font-size:14px!important}footer button{min-height:44px}#mapBtn{flex-direction:row}#top{min-height:0}footer{padding-top:4px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+@media(min-width:1000px) and (max-height:820px){#means{font-size:15px;margin-top:14px;padding:10px 14px}:lang(ta) #means{font-size:14px;line-height:1.35}}

@@ -1,5 +1,7 @@
 /* Reading the numbers and the district outlines. */
 const D = window.DATA;
+/* The size of the economy, 2015 to 2031: World Bank, then the IMF from 2025 */
+D.f_gdp = { lka: [2015, ...D.gdp.lka.slice(2015 - D.gdp.lka[0] + 1, 2025 - D.gdp.lka[0] + 1), ...window.MORE.road.map(r => r[1])] };
 export const GEO = window.GEO, L = window.LOCAL, ALL = Object.keys(window.COUNTRY), SOUTH = new Set(window.SOUTH), DIST = Object.keys(GEO);
 export const at = (k, c, y) => { const s = D[k]?.[c]; return s ? s[y - s[0] + 1] ?? null : null; };
 /** The value that year, or the nearest earlier one */

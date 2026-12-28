@@ -1,9 +1,11 @@
 /* One picture at a time: words, picture, next. */
 import { SCENES, CHAPTERS } from './scenes.js';
-import { series, last, L } from './data.js';
+import { last, L } from './data.js';
+import { workings, ruleLine } from './how.js';
+import { VERSION, LINKS } from './version.js';
 import { HUE, light, dark, esc } from './art.js';
 import { makeMap, nameOf } from './map.js';
-import { LANGS, getLang, setLang, t, w, fill, fmt, cname, dname, iname, pct } from './i18n.js';
+import { LANGS, getLang, setLang, t, w, fill, fmt, cname, dname, iname, pct, num, day } from './i18n.js';
 
 const $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg', calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const stage = $('#stage'), card = $('#card'), tip = $('#tip'), sheet = $('#sheet');
@@ -18,9 +20,9 @@ const text = () => { const s = scene(), v = s.vars(st()); if (s.idea) { const [a
 function words() {
   const s = scene(), T = text(), u = t('ui');
   $('#kind').textContent = s.kind ? u[s.kind] : ''; 
-  $('#title').innerHTML = rich(T.title); $('#sub').textContent = T.sub + (s.tap && s.id !== 'you' && innerHeight > 700 ? (/[.!?]$/.test(T.sub) ? ' ' : '. ') + u.tapPart : ''); $('#sub').hidden = !T.sub;
+  $('#title').innerHTML = s.idea ? rich(T.title) : rich(T.title).replace(/<b>([^<]*\d[^<]*)<\/b>/g, `<a href="#" class="numb" data-more title="${esc(u.how)}">$1</a>`); $('#sub').textContent = T.sub + (s.tap && !['you', 'facts', 'links'].includes(s.id) && innerHeight > 700 ? (/[.!?]$/.test(T.sub) ? ' ' : '. ') + u.tapPart : ''); $('#sub').hidden = !T.sub;
   $('#beats').hidden = !T.beats.length; $('#beats').innerHTML = T.beats.map((b, i) => `<li class="${i === st().k ? 'now' : i < st().k ? 'was' : 'yet'}"><i>${i + 1}</i><span>${esc(b)}</span></li>`).join('');
-  $('#means').innerHTML = s.idea ? '' : `<b>${esc(u.means)}</b><p>${esc(T.plain)}</p><button type="button" data-more>${esc(u.source)}</button>`; $('#means').hidden = !!s.idea;
+  $('#means').innerHTML = s.idea ? '' : `<b>${esc(u.means)}</b><p>${esc(T.plain)}</p><button type="button" data-more>${esc(u.how)}</button>`; $('#means').hidden = !!s.idea;
   $('#legend').innerHTML = (s.legend?.(st()) || []).map(([c, n]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('');
   document.title = `${T.name} · LKEconomy`;
 }
@@ -28,7 +30,7 @@ function words() {
 /* ---- picture ---- */
 /** how: 1 or -1 = new screen, [x, y] = dive into that point, 'step' = same screen moves on, 'live' = a slider is moving */
 function draw(how = 'live') {
-  const s = scene(); s.fix?.(st()); words(); tip.hidden = true;
+  const s = scene(); s.fix?.(st()); if (how === 'live') document.querySelectorAll('.year').forEach(r => r.sync?.()); words(); tip.hidden = true;
   const W = Math.round(stage.clientWidth), H = Math.round(stage.clientHeight), old = stage.querySelector('svg:last-of-type'), was = {};
   if (how === 'live' && old) old.querySelectorAll('[data-id]').forEach(e => was[e.dataset.id] = e.getAttribute('transform'));
   over = { line: (S, X, Y, f, more = []) => { over.read = { S, X, Y, f, more }; } };
@@ -49,18 +51,18 @@ function draw(how = 'live') {
 function controls() {
   const box = $('#controls'), s = scene(), q = st(), u = t('ui'); box.textContent = '';
   const make = (tag, props, kids = []) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-  if (s.id === 'home') { box.append(...[[u.start, () => next(), 'go'], [u.play, play, '']].map(([textContent, onclick, className]) => make('button', { type: 'button', className: 'btn ' + className, textContent, onclick }))); }
+  if (!s.ch) { box.append(...[[u.start, () => next(), 'go'], [u.play, play, '']].map(([textContent, onclick, className]) => make('button', { type: 'button', className: 'btn ' + className, textContent, onclick }))); }
   for (const c of s.controls?.(q) || []) {
     if (c.type === 'year') {
-      const out = make('output', { textContent: q[c.key] }), range = make('input', { type: 'range', id: 'year', min: c.min, max: c.max, value: q[c.key] }), name = u[c.label || 'year'], row = make('div', { className: 'year' }); range.setAttribute('aria-label', name);
-      range.oninput = () => { stopYears(); q[c.key] = +range.value; out.textContent = range.value; later(); };
+      const show = c.f || (v => v), out = make('output', { textContent: show(q[c.key]) }), range = make('input', { type: 'range', id: 'year', min: c.min, max: c.max, value: q[c.key] }), name = u[c.label || 'year'], row = make('div', { className: 'year' }); range.setAttribute('aria-label', name);
+      range.oninput = () => { stopYears(); q[c.key] = +range.value; out.textContent = show(range.value); later(); };
       if (s.play) { const b = make('button', { type: 'button', className: 'mini' }); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M7 4.500v15l12-7.500z"/><path class="q" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>'; b.setAttribute('aria-label', `${name} ${s.play.join('–')}`); b.onclick = () => (timer ? stopYears() : runYears()); row.append(b); } else row.append(make('label', { textContent: name, htmlFor: 'year' }));
-      row.append(range, out); row.sync = () => { range.value = q[c.key]; out.textContent = q[c.key]; }; box.append(row);
+      row.append(range, out); row.sync = () => { range.value = q[c.key]; out.textContent = show(q[c.key]); }; box.append(row);
     } else if (c.type === 'chips' || c.type === 'steps') {
       const opts = c.type === 'steps' ? [...Array(c.n)].map((_, i) => [i, i + 1]) : c.options, row = make('div', { className: 'chips ' + c.type });
       for (const [v, l] of opts) { const b = make('button', { type: 'button', textContent: l }); if (c.type === 'steps') b.setAttribute('aria-label', `${u.step} ${l}`); b.setAttribute('aria-pressed', q[c.key] === v); b.onclick = () => { quiet(); shut(); q[c.key] = v; controls(); chrome(); draw('step'); }; row.append(b); } box.append(row);
     } else {
-      const lab = { country: cname, district: dname, indicator: iname, measure: k => t('dm')[k][0] }[c.type], sel = make('select', { id: 'sel-' + c.key }), list = c.type === 'district' ? Object.keys(window.GEO) : c.list;
+      const lab = { country: cname, district: dname, indicator: iname, measure: k => t('dm')[k][0], weo: k => t('wk')[k][0] }[c.type], sel = make('select', { id: 'sel-' + c.key }), list = c.type === 'district' ? Object.keys(window.GEO) : c.list;
       for (const v of list) sel.append(new Option(lab(v), v, false, v === q[c.key])); sel.onchange = () => { q[c.key] = sel.value; s.fix?.(q); shut(); controls(); draw('step'); };
       box.append(make('label', { className: 'pick' }, [make('span', { textContent: u[{ country: 'compare', district: 'district' }[c.type] || 'show'] }), sel]));
     }
@@ -76,9 +78,9 @@ function runYears() {
 /* ---- a tapped part explains itself ---- */
 const LINK = { t_vat: 'share', t_income: 'share', t_excise: 'share', t_trade: 'share', s_interest: 'interest', s_help: 'ages', i_goods: 'crates', i_remit: 'abroad', o_oil: 'tank', o_left: 'tank', o_inc: 'debt', open: 'crates', peace: 'pulse', crash: 'storm', kids: 'babies', workAge: 'jobs', industry: 'crates' };
 function shut() { card.hidden = true; stage.querySelectorAll('.picked').forEach(e => e.classList.remove('picked')); }
-function tell({ title, big, body, rows, go: to, el }) {
+function tell({ title, big, body, rows, calc, go: to, el }) {
   shut(); el?.classList.add('picked'); const u = t('ui');
-  card.innerHTML = `<h2>${esc(title)}</h2>${big ? `<strong>${esc(big)}</strong>` : ''}${rows ? `<dl>${rows.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}${body ? `<p>${esc(body)}</p>` : ''}<div>${to ? `<button type="button" class="btn go" data-see>${esc(to[2] || u.see)}</button>` : ''}<button type="button" class="btn" data-ok>${esc(u.got)}</button></div>`; card.hidden = false;
+  card.innerHTML = `<h2>${esc(title)}</h2>${big ? `<strong>${esc(big)}</strong>` : ''}${rows ? `<dl>${rows.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}${body ? `<p>${esc(body)}</p>` : ''}<div class="calc"><button type="button" data-more>${esc(u.how)}</button>${calc ? `<span>${esc(calc)}</span>` : ''}</div><div>${to ? `<button type="button" class="btn go" data-see>${esc(to[2] || u.see)}</button>` : ''}<button type="button" class="btn" data-ok>${esc(u.got)}</button></div>`; card.hidden = false;
   card.querySelector('[data-ok]').onclick = shut; if (to) card.querySelector('[data-see]').onclick = () => open(to[0], to[1]);
 }
 function part(el, x, y) {
@@ -86,17 +88,21 @@ function part(el, x, y) {
   if (kind === 'ch') return go(SCENES.findIndex(s => s.ch === k), { how: where });
   if (kind === 'go') return open(k, null, where); if (kind === 'i') return open('explore', { k }, where);
   if (kind === 'k') { shut(); q.k = +k; controls(); return draw('step'); } if (kind === 'd') { q.d = k; controls(); return draw('live'); }
+  if (kind === 'y') { q.y = +k; controls(); return draw('live'); } if (kind === 'a') return open('ahead', { k }, where);
+  if (kind === 'u') { const a = Object.assign(document.createElement('a'), { href: LINKS[+k], target: '_blank', rel: 'noopener' }); return a.click(); }
+  if (kind === 'x') return tell({ ...over.pick(key), el });
   if (kind === 'p') return tell({ ...over.pick(key), el, go: ['district'] });
-  if (kind === 'c') { const m = { basket: 'inflation', interest: 'interest' }[s.id] || 'income', f = c => { const v = last(m, c); return v ? fmt(m, v.v) : '–'; }; return tell({ el, title: cname(k), rows: [...(k === 'lka' ? [] : [[cname(k), f(k)]]), [cname('lka'), f('lka')]], body: `${iname(m)}. ${t('ind')[m][1]}`, go: ['explore', k === 'lka' ? { k: m } : { k: m, c: k }] }); }
+  if (kind === 'c') { const m = { basket: 'inflation', interest: 'interest' }[s.id] || 'income', f = c => { const v = last(m, c); return v ? fmt(m, v.v) : '–'; }; return tell({ el, title: cname(k), rows: [...(k === 'lka' ? [] : [[cname(k), f(k)]]), [cname('lka'), f('lka')]], body: `${iname(m)}. ${t('ind')[m][1]}`, calc: ruleLine(m), go: ['explore', k === 'lka' ? { k: m } : { k: m, c: k }] }); }
   const n = k.slice(2), usd = [...L.usd.in, ...L.usd.out].find(p => p[0] === k), big = /^t_/.test(k) ? w('rsBn', L.tax[n].toLocaleString('en-US')) : /^s_/.test(k) ? w('rsBn', L.spend[n].toLocaleString('en-US')) : usd ? fmt('remit', usd[1] / 1000) : { agri: 1, industry: 1, services: 1 }[k] ? pct(last(k, 'lka').v) : ''; const to = LINK[k];
-  tell({ el, title: w(k), big, body: t('more')[k], go: to && to !== s.id ? [to] : null });
+  const part_ = /^t_/.test(k) ? [L.tax[n], L.tax.total] : /^s_/.test(k) ? [L.spend[n], L.spend.total] : null, calc = part_ ? `${num(part_[0])} ÷ ${num(part_[1])} × 100 = ${pct(100 * part_[0] / part_[1])}` : { agri: 1, industry: 1, services: 1 }[k] ? ruleLine(k) : '';
+  tell({ el, title: w(k), big, body: t('more')[k], calc, go: to && to !== s.id ? [to] : null });
 }
 
 /* ---- going places ---- */
 function go(i, { how, set, push = true } = {}) {
   stopYears(); shut(); map.hide(); const from = at; at = (i + SCENES.length) % SCENES.length; const s = scene(); if (set) Object.assign(st(), set); else if (s.steps) st().k = how === -1 ? s.steps - 1 : 0;
   const c = s.ch ? HUE[s.ch] : '#0c6f78', b = document.body.style; b.setProperty('--c', c); b.setProperty('--tint', light(c, .9)); b.setProperty('--deep', dark(c, .35)); document.body.dataset.id = s.id; document.body.classList.toggle('home', !s.ch); $('#words').scrollTop = 0;
-  controls(); words(); chrome(); draw(how ?? (at >= from ? 1 : -1)); const url = `#${getLang()}/${s.id}`; if (push && location.hash !== url) history.pushState(null, '', url); if (story) arm();
+  controls(); words(); chrome(); draw(how ?? (at >= from ? 1 : -1)); const url = `#${getLang()}/${s.id}`; if (push && location.hash !== url) history.pushState(null, '', url); if (story) arm(); else if (s.auto && !calm()) { s.auto = 0; const here = at; setTimeout(() => { if (at === here && !timer && !story && card.hidden && !sheet.open && !map.on) runYears(); }, 900); }
 }
 const next = () => { const s = scene(); shut(); if (s.steps && st().k < s.steps - 1) { st().k++; controls(); draw('step'); chrome(); if (story) arm(); return; } go(at + 1, { how: 1 }); };
 const back = () => { const s = scene(); shut(); if (s.steps && st().k > 0) { st().k--; controls(); draw('step'); chrome(); return; } if (at) go(at - 1, { how: -1 }); };
@@ -108,10 +114,10 @@ function chrome() {
   const s = scene(), u = t('ui'), n = CHAPTERS.indexOf(s.ch), mine = SCENES.filter(x => x.ch === s.ch), more = s.steps && st().k < s.steps - 1, nx = SCENES[at + 1];
   $('#here').hidden = !s.ch; if (s.ch) { $('#here i').textContent = n + 1; $('#here span').textContent = t('ch')[s.ch]; }
   $('#steps').innerHTML = s.ch ? mine.map(x => { const i = SCENES.indexOf(x); return `<button type="button" data-i="${i}" class="${i < at ? 'was' : i === at ? 'now' : ''}"${i === at ? ' aria-current="step"' : ''}><span>${esc(nameOf(x))}</span></button>`; }).join('') : '';
-  $('#rail').innerHTML = `<button type="button" class="logo" data-i="0"><img src="img/logo.svg" alt="" width="38" height="38">LKEconomy</button><button type="button" class="all${s.ch ? '' : ' now'}" data-i="0">${esc(u.town)}</button>` + CHAPTERS.map((c, i) => `<div class="${c === s.ch ? 'open' : ''}" style="--c:${HUE[c]}"><button type="button" class="chap" data-i="${SCENES.findIndex(x => x.ch === c)}"><i>${i + 1}</i>${esc(t('ch')[c])}</button>${c === s.ch ? mine.map(x => `<button type="button" class="${x === s ? 'now' : ''}" data-i="${SCENES.indexOf(x)}">${esc(nameOf(x))}</button>`).join('') : ''}</div>`).join('') + `<button type="button" class="btn" data-map>${esc(u.map)}</button>`;
+  $('#rail').innerHTML = `<button type="button" class="logo" data-i="0"><img src="img/logo.svg" alt="" width="38" height="38">LKEconomy</button>` + ['now', 'home'].map(k => `<button type="button" class="all${s.id === k ? ' now' : ''}" data-i="${idx(k)}">${esc(k === 'now' ? u.drive : u.town)}</button>`).join('') + CHAPTERS.map((c, i) => `<div class="${c === s.ch ? 'open' : ''}" style="--c:${HUE[c]}"><button type="button" class="chap" data-i="${SCENES.findIndex(x => x.ch === c)}"><i>${i + 1}</i>${esc(t('ch')[c])}</button>${c === s.ch ? mine.map(x => `<button type="button" class="${x === s ? 'now' : ''}" data-i="${SCENES.indexOf(x)}">${esc(nameOf(x))}</button>`).join('') : ''}</div>`).join('') + `<button type="button" class="btn" data-map>${esc(u.map)}</button><small class="ver">${esc(u.version)} ${VERSION}</small>`;
   $('#rail .now')?.scrollIntoView({ block: 'nearest' });
   const [a, b] = !nx && !more ? ['', u.again] : more ? [u.next, `${st().k + 2} / ${s.steps}`] : nx.ch !== s.ch ? [u.nextCh, t('ch')[nx.ch]] : [u.next, nameOf(nx)]; $('#next small').textContent = a; $('#next b').textContent = b; $('#next').setAttribute('aria-label', `${a} ${b}`);
-  $('#back').disabled = !at; $('#back').setAttribute('aria-label', u.back); $('#mapBtn span').textContent = u.map; $('#meansBtn span').textContent = u.means; $('#meansBtn').hidden = !!s.idea; $('#stop').textContent = u.stop;
+  $('#back').disabled = !at; $('#back').setAttribute('aria-label', u.back); $('#mapBtn span').textContent = u.map; $('#meansBtn span').textContent = u.howBtn; $('#meansBtn').hidden = !!s.idea; $('#stop').textContent = u.stop;
 }
 
 /* the story plays itself */
@@ -124,7 +130,7 @@ let down = null, scrub = false;
 function read(x) {
   const q = over.read, r = stage.getBoundingClientRect(), svg = stage.querySelector('svg:last-of-type'); svg?.querySelector('.cursor')?.remove(); if (!q) return;
   const p = q.S.reduce((m, p) => Math.abs(q.X(p[0]) - (x - r.left)) < Math.abs(q.X(m[0]) - (x - r.left)) ? p : m), px = q.X(p[0]), py = q.Y(p[1]);
-  tip.innerHTML = `<b>${p[0]}: ${esc(q.f(p[1]))}</b>` + q.more.map(([n, m]) => m.has(p[0]) ? `<span>${esc(n)}: ${esc(q.f(m.get(p[0])))}</span>` : '').join(''); tip.hidden = false; tip.style.transform = `translate(${Math.round(Math.min(innerWidth - tip.offsetWidth - 6, Math.max(6, r.left + px - tip.offsetWidth / 2)))}px,${Math.round(Math.max(6, r.top + py - tip.offsetHeight - 16))}px)`;
+  tip.innerHTML = `<b>${esc(q.lab ? q.lab(p[0]) : p[0])}: ${q.name ? esc(q.name) + ' ' : ''}${esc(q.f(p[1]))}</b>` + q.more.map(([n, m]) => m.has(p[0]) ? `<span>${esc(n)}: ${esc(q.f(m.get(p[0])))}</span>` : '').join(''); tip.hidden = false; tip.style.transform = `translate(${Math.round(Math.min(innerWidth - tip.offsetWidth - 6, Math.max(6, r.left + px - tip.offsetWidth / 2)))}px,${Math.round(Math.max(6, r.top + py - tip.offsetHeight - 16))}px)`;
   const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'cursor'); g.innerHTML = `<path d="M${px} 0V${stage.clientHeight - 30}"/><circle cx="${px}" cy="${py}" r="7"/>`; svg.append(g);
 }
 const unread = () => { tip.hidden = true; stage.querySelector('.cursor')?.remove(); };
@@ -135,7 +141,7 @@ stage.addEventListener('pointercancel', () => { down = null; scrub = false; unre
 stage.addEventListener('pointerup', e => {
   if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y, h = down.hot; down = null; if (scrub) { scrub = false; setTimeout(unread, 1600); return; } if (e.pointerType !== 'mouse') unread();
   if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) && !(over.read && e.pointerType === 'mouse')) { quiet(); return dx < 0 ? next() : back(); } if (Math.hypot(dx, dy) > 14) return;
-  if (h) return part(h, e.clientX, e.clientY); if (!card.hidden) return shut(); if (story) return quiet(); if (scene().id !== 'home') next();
+  if (h) return part(h, e.clientX, e.clientY); if (!card.hidden) return shut(); if (story) return quiet(); if (scene().ch) next();
 });
 stage.addEventListener('keydown', e => { const h = e.target.closest?.('.hot'); if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); const r = h.getBoundingClientRect(); part(h, r.left + r.width / 2, r.top + r.height / 2); } });
 let wheel = 0, spun = 0; stage.addEventListener('wheel', e => { const n = performance.now(), d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX, fresh = n - wheel > 180; wheel = n; if (Math.abs(d) < 8 || (!fresh && n - spun < 1400) || n - spun < 650) return; spun = n; quiet(); d > 0 ? next() : back(); }, { passive: true });
@@ -143,19 +149,13 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (map.on) return map.hide(); return shut(); } if (map.on || sheet.open || e.metaKey || e.ctrlKey || e.altKey || e.target.matches?.('input,select') || ((e.key === ' ' || e.key === 'Enter') && e.target.closest?.('button,summary,a'))) return;
   if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); quiet(); next(); } else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); quiet(); back(); } else if (e.key === 'Home') open('home'); else if (e.key === 'm') map.show();
 });
-document.addEventListener('click', e => { const b = e.target.closest('#rail button,#steps button'); if (b) { if ('map' in b.dataset) return map.show(); quiet(); return go(+b.dataset.i); } if (e.target.closest('[data-more]')) explain(); });
+document.addEventListener('click', e => { const b = e.target.closest('#rail button,#steps button'); if (b) { if ('map' in b.dataset) return map.show(); quiet(); return go(+b.dataset.i); } if (e.target.closest('[data-more]')) { e.preventDefault(); explain(); } });
 $('#next').onclick = () => { quiet(); next(); }; $('#back').onclick = () => { quiet(); back(); }; $('#mapBtn').onclick = $('#here').onclick = () => { quiet(); shut(); map.show(); }; $('#brand').onclick = () => open('home'); $('#meansBtn').onclick = explain; $('#stop').onclick = quiet;
 
-/* ---- what it means, the numbers and the sources ---- */
-const TABLE = { crowd: ['people'], babies: ['child', 'life'], ages: ['young', 'old'], mountain: ['income'], race: ['income'], pulse: ['growth'], note: ['inflation'], fire: ['inflation'], basket: ['inflation'], dollar: ['fx'], share: ['revenue'], debt: ['debt'], interest: ['interest'], crates: ['food', 'manuf'], abroad: ['remit', 'remitgdp'], tank: ['months'], jobs: ['agri', 'industry', 'services'], women: ['women'], galaxy: ['income', 'life'] };
-const label = k => ({ people: () => iname('pop'), young: () => w('kids'), debt: () => iname('govdebt') }[k] || (() => iname(k)))();
-const WB = ['World Bank, World Development Indicators', 'https://databank.worldbank.org/source/world-development-indicators'], GM = ['Gapminder: income, life expectancy and child deaths from 1940', 'https://www.gapminder.org/data/'], MF = ['IMF, World Economic Outlook, October 2026', 'https://www.imf.org/external/datamapper/profile/LKA'], CR = ['IMF Country Report 26/111, May 2026', 'https://www.imf.org/en/publications/cr/issues/2026/05/27/sri-lanka-fifth-and-sixth-reviews-under-the-extended-arrangement-under-the-extended-fund-576370'], CE = ['Census of Population and Housing 2024', 'https://www.statistics.gov.lk/Resource/en/Population/CPH_2024/CPH2024_Final_Eng.pdf'], PB = ['Department of Census and Statistics, Pocket Book 2026', 'https://www.statistics.gov.lk/Publication/PocketBook2026'], PR = ['Department of Census and Statistics, poor households by district', 'https://www.statistics.gov.lk/abstract2024/CHAP4/4.7.pdf'], PG = ['Central Bank of Sri Lanka, Provincial GDP 2024', 'https://www.cbsl.gov.lk/en/news/provincial-gross-domestic-product-2024'], PV = ['World Bank poverty estimates, reported by Daily FT', 'https://www.ft.lk/front-page/Poverty-declining-but-still-above-pre-crisis-levels-World-Bank/44-798344'], MD = ['Maddison Project 2020, population before 1960', 'https://www.rug.nl/ggdc/historicaldevelopment/maddison/'], GD = ['IMF, Global Debt Database', 'https://www.imf.org/external/datamapper/datasets/GDD'], MP = ['District outlines: lk_admin_regions', 'https://github.com/nuuuwan/lk_admin_regions'];
-const SRC = { home: [WB, MF, CR, CE], crowd: [MD, WB], babies: [GM], mountain: [GM], race: [GM], pulse: [GM, MD, WB], galaxy: [GM, WB], note: [WB, MF], fire: [WB, MF, ['Daily FT, national inflation, November 2026', 'https://www.ft.lk/front-page/NCPI-inflation-hits-three-and-a-half-year-high-of-9-8-in-Nov/44-801843']], basket: [WB, MF], taxin: [CR], taxout: [CR], jobs: [WB], women: [WB], ages: [WB], crates: [WB], dollar: [WB], share: [MF], debt: [GD, MF], interest: [MF, CR], dollars: [CR], abroad: [WB, MP], tank: [WB, CR], poor: [WB, PV], money: [PG, CE, MP], district: [CE, PB, PR, MP], ranks: [WB, MF, GM], explore: [WB, MF, GM], ahead: [MF], you: [CE], storm: [['IMF Country Report 22/91, March 2022', 'https://www.imf.org/en/publications/cr/issues/2022/03/25/sri-lanka-2021-article-iv-consultation-press-release-staff-report-and-statement-by-the-515737'], WB] };
+/* ---- what it means, how each number was worked out, and the sources ---- */
 function explain() {
-  const s = scene(), T = text(), u = t('ui'), keys = s.id === 'explore' ? [st().k] : TABLE[s.id]; let nums = '';
-  if (s.id === 'district') nums = `<table><tr><td></td><th>${esc(dname(st().d))}</th></tr>${Object.keys(L.d).map(k => `<tr><th>${esc(t('dm')[k][0])}</th><td>${fmt('d_' + k, L.d[k][st().d])}</td></tr>`).join('')}</table>`;
-  else if (keys) { const S = keys.map(k => new Map(series(k, 'lka'))), ys = [...new Set(S.flatMap(m => [...m.keys()]))].sort((a, b) => b - a); nums = `<table><tr><th>${esc(u.year)}</th>${keys.map(k => `<th>${esc(label(k))}</th>`).join('')}</tr>${ys.map(y => `<tr><td>${y}</td>${S.map((m, i) => `<td>${m.has(y) ? fmt(keys[i], m.get(y)) : '–'}</td>`).join('')}</tr>`).join('')}</table>`; }
-  sheet.innerHTML = `<div><h2>${esc(T.name)}</h2><p class="say">${esc(T.plain)}</p>${nums ? `<details><summary>${esc(u.nums)}</summary><div class="nums">${nums}</div></details>` : ''}<h3>${esc(u.source)}</h3><ul>${(SRC[s.id] || [WB]).map(([n, a]) => `<li><a href="${a}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul><button type="button" class="btn go" data-shut>${esc(u.close)}</button></div>`; sheet.showModal();
+  const s = scene(), T = text(), u = t('ui'), k = workings(s, st()); quiet(); stopYears();
+  sheet.innerHTML = `<div><h2>${esc(T.name)}</h2><p class="say">${esc(T.plain)}</p>${k.how ? `<h3>${esc(u.how)}</h3><section class="how">${k.how}</section>` : ''}${k.nums ? `<details><summary>${esc(u.nums)}</summary><div class="nums">${k.nums}</div></details>` : ''}<h3>${esc(u.source)}</h3><ul>${k.src.map(([n, a]) => `<li><a href="${a}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul><small class="ver">LKEconomy ${esc(u.version)} ${VERSION}, ${esc(day())}</small><button type="button" class="btn go" data-shut>${esc(u.close)}</button></div>`; if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0;
 }
 sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closest('[data-shut]')) sheet.close(); });
 
