@@ -27,7 +27,7 @@ export function legs(k) {
     add('outside', 0, .1, 5, 'Let go', 'At the speed of light', 'shell', { km: D * part[0], w: [0, .05], m: m(0) });
     add('outside', .1, .42, 9, 'Up through the sky', k === 'sat-5g' ? 'You already know where to aim' : 'The ground falls away', k === 'sat-5g' ? 'gnss' : 'gates', { km: D * part[1], w: [.05, .4], m: m(1), spots: k === 'sat-5g' ? ['gnss'] : [] });
     add('outside', .42, .78, 10, 'Getting faint', 'Same energy, spread ever wider', 'spread', { km: D * part[2], w: [.4, .8], m: m(2), spots: ['air', 'gates'] });
-    add('outside', .78, 1, 6, 'The catch', 'It races past at 27,000 km/h', 'doppler', { km: D * part[3], w: [.8, 1], m: m(3) });
+    add('outside', .78, 1, 6, 'The catch', 'It races past at over 27,000 km/h', 'doppler', { km: D * part[3], w: [.8, 1], m: m(3) });
     add('array', 0, .58, 6, 'Many ears, one signal', 'A whisper, added up', 'add', { w: [1, 1.02], m: () => ['Antennas', K.ant], spots: ['add'] });
     if (las) {
       add('array', .58, 1, 5, 'A tower in orbit', 'It reads every bit', 'brain', { w: [1.02, 1.05], m: () => ['You are', 'a bit again'], spots: ['brain'] });
@@ -47,7 +47,7 @@ export function legs(k) {
 }
 /** Flight time only, for the comparison at the end */
 export const totals = () => [...Object.keys(KINDS).map(k => { const l = legs(k).at(-1); return { k, n: KINDS[k].n, c: KINDS[k].c, km: l.km[1], ms: l.ms[1] }; }), (() => { const d = P.slant(P.GEO, 60); return { n: 'A geostationary satellite', c: '#8b95a8', km: 2 * d + FIB, ms: 2 * P.delay(d) + glass(FIB) }; })()];
-export const time = ms => ms < .001 ? '0' : ms < 1 ? (ms * 1000 < 10 ? (ms * 1000).toFixed(1) : Math.round(ms * 1000)) + ' µs' : ms.toFixed(ms < 100 ? 2 : 0) + ' ms';
+export const time = ms => ms < .00005 ? '0' : ms < 1 ? (ms * 1000 < 10 ? (ms * 1000).toFixed(1) : Math.round(ms * 1000)) + ' µs' : ms.toFixed(ms < 100 ? 2 : 0) + ' ms';
 export const dist = km => km <= 0 ? '0' : km < 1 ? Math.round(km * 1000) + ' m' : km < 10 ? km.toFixed(1) + ' km' : Math.round(km).toLocaleString('en-US') + ' km';
 
 /* What you can touch: [name, picture, words, where Learn explains it further] */

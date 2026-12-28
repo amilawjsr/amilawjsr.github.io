@@ -13,7 +13,7 @@ const WAY = {
   'Back to bits': 'The base station reads the wave, repairs the mistakes, and turns you back into clean bits.',
   'Up through the sky': k => sat4(k) ? 'The ground falls away. An ordinary 4G phone does not know that it is talking to space. The network hides that from it.' : 'The ground falls away. This phone knows where it is from GPS, and it knows the path of the satellite. So it knows exactly when to speak.',
   'Getting faint': 'Nothing here eats your energy. It only spreads over a bigger and bigger ball, so every patch of it gets less and less.',
-  'The catch': 'The satellite races past at 27,000 kilometres an hour. Its large antenna has to catch you as it flies.',
+  'The catch': 'The satellite races past at more than 27,000 kilometres an hour. Its large antenna has to catch you as it flies.',
   'A tower in orbit': 'This satellite carries a base station on board. It reads every bit, right here in space.',
   'Satellite to satellite': 'There may be no ground station in view. So a laser carries you to the next satellite, through empty space.',
   'A mirror in space': 'This satellite does not read you. It works like a mirror. It shifts your pitch, makes you stronger, and sends you on.',
@@ -46,7 +46,7 @@ const read = k => { try { return localStorage.getItem('d2c-' + k) !== 'off'; } c
 const LOOP = 76.8, PAD = .5;
 /** Plays the voice and the music. Nothing can sound until the first touch, so until then the ride runs without it. */
 export class Sound {
-  constructor() { this.voice = read('voice'); this.music = read('music'); this.bank = new Map(); this.q = []; this.id = 0; this.state = 'idle'; this.want = false; const wake = () => this.unlock(); addEventListener('pointerup', wake); addEventListener('keydown', wake); document.addEventListener('visibilitychange', () => { if (this.c) document.hidden ? this.c.suspend() : this.c.resume(); }); }
+  constructor() { this.voice = read('voice'); this.music = read('music'); this.bank = new Map(); this.q = []; this.id = 0; this.state = 'idle'; this.want = false; const wake = () => this.unlock(); addEventListener('pointerup', wake); addEventListener('keydown', wake); document.addEventListener('visibilitychange', () => { const c = this.c; if (!c) return; clearTimeout(this.nap); if (document.hidden) { this.out.gain.setTargetAtTime(0, c.currentTime, .04); this.nap = setTimeout(() => c.suspend(), 260); } else c.resume().then(() => this.out.gain.setTargetAtTime(1, c.currentTime, .25)); }); }
   get ready() { return this.c?.state === 'running'; }
   /** The first touch only wakes the sound */
   get asleep() { return (this.voice || this.music) && !this.c && !!(window.AudioContext || window.webkitAudioContext); }
@@ -55,7 +55,7 @@ export class Sound {
   /** Seconds of speech left */
   get left() { return !this.busy ? 0 : this.state === 'load' ? 3 : Math.max(0, this.node.buffer.duration - this.off - (this.c.currentTime - this.t0)) + (this.q.length ? 3 : 0); }
   unlock() {
-    if (!this.voice && !this.music) return; if (!this.c) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; if (navigator.audioSession) navigator.audioSession.type = 'playback'; const c = this.c = new A(); this.vg = c.createGain(); this.mg = c.createGain(); this.mg.gain.value = 0; this.vg.connect(c.destination); this.mg.connect(c.destination); }
+    if (!this.voice && !this.music) return; if (!this.c) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; if (navigator.audioSession) navigator.audioSession.type = 'playback'; const c = this.c = new A(); this.vg = c.createGain(); this.mg = c.createGain(); this.mg.gain.value = 0; this.out = c.createGain(); this.vg.connect(this.out); this.mg.connect(this.out); this.out.connect(c.destination); }
     const go = () => { if (this.ready && this.words && this.state === 'wait') this.say(this.words); this.tune(); }; if (this.ready) go(); else if (!document.hidden) this.c.resume().then(go);
   }
   get(f) { if (!this.bank.has(f)) { if (this.bank.size > 24) this.bank.delete(this.bank.keys().next().value); const p = fetch(new URL(`../audio/${f}.mp3`, import.meta.url)).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => new Promise((y, n) => this.c.decodeAudioData(b, y, n))); p.catch(() => this.bank.delete(f)); this.bank.set(f, p); } return this.bank.get(f); }
@@ -65,10 +65,12 @@ export class Sound {
     const s = this.q.shift(), id = this.id; if (!s) { this.state = 'done'; this.duck(); return; } this.state = 'load'; const slow = setTimeout(() => { if (id === this.id && this.state === 'load') { this.id++; this.state = 'fail'; this.duck(); } }, 6000);
     this.get(fileOf(s)).then(b => { clearTimeout(slow); if (id !== this.id) return; if (this.q[0]) this.get(fileOf(this.q[0])).catch(() => {}); this.play(b, 0); if (this.held) { this.held = false; this.hold(true); } }, () => { clearTimeout(slow); if (id === this.id) { this.state = 'fail'; this.duck(); } });
   }
-  play(b, off) { const n = this.node = this.c.createBufferSource(), id = this.id; n.buffer = b; n.connect(this.vg); n.onended = () => { if (this.node === n && id === this.id && !this.held) this.next(); }; this.off = off; this.t0 = this.c.currentTime; n.start(0, off); this.state = 'talk'; this.duck(); }
-  hush() { this.id++; this.q = []; this.words = null; this.state = 'idle'; const n = this.node; this.node = null; if (n) try { n.stop(); } catch { /* already over */ } this.duck(); }
+  play(b, off) { const n = this.node = this.c.createBufferSource(), id = this.id, g = n.fade = this.c.createGain(), now = this.c.currentTime; n.buffer = b; g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + (off ? .12 : .015)); n.connect(g).connect(this.vg); n.onended = () => { if (this.node === n && id === this.id && !this.held) this.next(); }; this.off = off; this.t0 = this.c.currentTime; n.start(0, off); this.state = 'talk'; this.duck(); }
+  /** Never cut a sound: let it fall away first */
+  soft(n) { const t = this.c.currentTime, g = n.fade.gain; if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t); else { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); } g.linearRampToValueAtTime(0, t + .09); try { n.stop(t + .1); } catch { /* already over */ } }
+  hush() { this.id++; this.q = []; this.words = null; this.state = 'idle'; const n = this.node; this.node = null; if (n) this.soft(n); this.duck(); }
   /** Pause mid-sentence, and carry on from the same place */
-  hold(v) { if (!!this.held === v) return; if (this.state === 'talk') { if (v) { this.off = Math.min(this.node.buffer.duration, this.off + this.c.currentTime - this.t0); this.held = true; this.node.stop(); this.duck(); return; } this.held = false; this.play(this.node.buffer, Math.max(0, this.off - .25)); return; } this.held = v; }
+  hold(v) { if (!!this.held === v) return; if (this.state === 'talk') { if (v) { this.off = Math.min(this.node.buffer.duration, this.off + this.c.currentTime - this.t0); this.held = true; this.soft(this.node); this.duck(); return; } this.held = false; this.play(this.node.buffer, Math.max(0, this.off - .25)); return; } this.held = v; }
   /** Fetch what comes next, so that there is no gap */
   ahead(lines) { if (this.voice && this.ready) for (const s of lines || []) this.get(fileOf(s)).catch(() => {}); }
   setVoice(v) { this.voice = v; keep('voice', v); if (v) { this.unlock(); return; } this.hush(); }
@@ -78,5 +80,8 @@ export class Sound {
   tune() {
     if (!this.c) return; if (this.music && this.want && !this.tape && this.ready) { this.tape = true; this.get('music').then(b => { this.bank.delete('music'); const n = this.c.createBufferSource(); n.buffer = b; n.loop = true; n.loopStart = PAD; n.loopEnd = PAD + LOOP; n.connect(this.mg); n.start(0, PAD); this.duck(); }, () => { this.tape = false; }); } this.duck();
   }
-  duck() { if (this.mg) this.mg.gain.setTargetAtTime(this.music && this.want ? this.state === 'talk' && !this.held ? .2 : .42 : 0, this.c.currentTime, this.want ? .5 : .25); }
+  duck() {
+    if (!this.mg) return; const on = this.music && this.want, quiet = this.voice && this.state !== 'idle' && this.state !== 'fail' && !this.held, v = on ? quiet ? .2 : .34 : 0; if (v === this.level) return; this.level = v;
+    this.mg.gain.setTargetAtTime(v, this.c.currentTime, !on ? .3 : quiet ? .6 : 1.4);
+  }
 }

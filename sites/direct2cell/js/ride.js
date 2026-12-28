@@ -2,6 +2,7 @@
 import { T, C } from './engine.js';
 import { ROOMS, U, V, Path, frame, mix, clamp, step, pts, quads } from './worlds.js';
 import { Lab } from './lab.js';
+import { home } from './home.js';
 import { Sound, DONE, wayLine, stopLines } from './voice.js';
 import { COURSE, LESSONS } from './basics.js';
 import { KINDS, INFO, NAMES, VIZ, legs, totals, time, dist } from './trips.js';
@@ -51,12 +52,12 @@ export class Ride {
   }
   close() { if (!this.live) return; this.live = false; this.eng.guest = null; this.box.hidden = true; document.body.classList.remove('riding', 'flying'); removeEventListener('keydown', this.keys); this.air.travel(false); this.leave(true); this.lab.v = 0; this.lab.clear(); this.drop(); this.eng.r.setClearColor(0, 0); }
   drop() { for (const R of [this.room, this.map]) if (R) { this.scene.remove(R.g); R.g.traverse(m => { m.geometry?.dispose(); m.material?.dispose?.(); }); } this.room = this.map = null; this.roomKey = ''; }
-  enter(name, kind) { const key = name + kind; if (this.roomKey === key) return; if (this.room) { this.scene.remove(this.room.g); this.room.g.traverse(m => { m.geometry?.dispose(); m.material?.dispose?.(); }); } this.room = ROOMS[name](kind); this.roomKey = key; this.scene.add(this.room.g); this.cut = true; }
+  enter(name, kind) { const key = name + kind; if (this.roomKey === key) return; if (this.room) { this.scene.remove(this.room.g); this.room.g.traverse(m => { m.geometry?.dispose(); m.material?.dispose?.(); }); } this.room = name === 'home' ? home() : ROOMS[name](kind); this.roomKey = key; this.scene.add(this.room.g); this.cut = true; }
   /* ---- First screen: a phone, and two ways to go ---- */
   home(step) {
     this.leave(true);
     if (this.map) { this.scene.remove(this.map.g); this.map.g.traverse(m => { m.geometry?.dispose(); m.material?.dispose?.(); }); this.map = null; } if (this.mode === 'whole') { this.mode = 'wave'; this.box.classList.remove('all'); }
-    const was = this.state; this.state = 'home'; this.stepName = step; this.enter('outside', 'home'); this.room.fade.value = was === 'home' ? 1 : 0; this.wave.show(false); this.pins([]); this.homeT = this.t; this.dy = this.dp = 0; this.zoom = 1; this.air.travel(false);
+    const was = this.state; this.state = 'home'; this.stepName = step; this.enter('home', ''); this.room.fade.value = was === 'home' ? 1 : 0; this.wave.show(false); this.pins([]); this.homeT = this.t; this.dy = this.dp = 0; this.zoom = 1; this.air.travel(false);
     const pick = (id, a, b, c, cls = '') => `<button type="button" class="pick ${cls}" data-pick="${id}" style="--k:${c}"><b>${a}</b><span>${b}</span></button>`;
     this.$('.ui').innerHTML = !step ? `<div class="hi"><h1>Touch the phone</h1><p>Then leave it, as a wave.</p></div><button type="button" class="tapme" data-pick="pick" aria-label="Touch the phone"><i></i></button>`
       : `<div class="hi"><h1>${step === 'pick' ? 'Where to?' : step === 'tower' ? 'Which tower?' : 'Which way up?'}</h1></div><div class="picks">${step === 'pick' ? pick('satellite', 'Satellite', 'Hundreds of km up', '#ff8a4a') + pick('tower', 'Cell tower', 'Across the town', '#ffc74d') : step === 'tower' ? pick('tower-4g', '4G', 'One wide beam', '#ffc74d') + pick('tower-5g', '5G', 'A beam that follows you', '#ff739e') : pick('sat-4g', 'Any 4G phone', 'The satellite is a tower', '#ff8a4a') + pick('sat-5g', '5G NTN phone', 'The satellite is a mirror', '#ff739e')}</div><button type="button" class="undo" data-pick="${step === 'pick' ? '' : 'pick'}">${I.back}Back</button>`;
@@ -160,11 +161,11 @@ export class Ride {
     this.lag = (this.lag || .016) * .97 + dt * .03; if (t > 4 && this.lag > .032 && e.dpr > 1 && t - (this.trim || 0) > 2.500) { e.dpr = max(1, e.dpr - .35); this.trim = t; e.size(); }
   }
   homeFrame(dt, t, c, W, H, TAN, k) {
-    const R = this.room; R.fade.value = min(1, R.fade.value + dt * 1.2); let z = this.stepName ? 4.3 : 3.2; const s = this.calm || this.stepName ? 0 : sin(t * .4) * .05; if (W > H) z *= .86; let px = .1 + s, py = 1.45, look = V(this.stepName ? .15 : 0, this.stepName ? 2.35 : 1.42, 0), near = .04;
-    if (this.dive) { const d = this.dive; d.t += dt * (this.calm ? 4 : .75); const q = d.t * d.t * (3 - 2 * min(1, d.t)); z = mix(4.3, .12, min(1, q)); look = V(.15, 2.35, 0).lerp(V(0, 1.2, 0), min(1, d.t * 1.7)); px *= 1 - min(1, q); py = mix(1.45, 1.2, min(1, q)); this.pre = step(.7, 1, d.t); if (d.t >= 1) { this.dive = null; this.pre = 0; this.flash = 1; this.state = ''; this.go('ride/' + d.id); return; } }
-    const goal = V(px + sin(this.yaw) * z, py + this.pitch * 1.2, cos(this.yaw) * z); if (this.cut || this.dive) { this.pos.copy(goal); this.dir.copy(look); this.cut = false; } else { this.pos.lerp(goal, k * .7); this.dir.lerp(look, k * .7); } c.position.copy(this.pos); c.up.set(0, 1, 0); c.lookAt(this.dir); c.near = near; c.far = 2600; c.clearViewOffset(); c.updateProjectionMatrix(); U.near.value = .05; R.tick(t, 0, c.position); R.bird.rotation.z = sin(t * .3) * .08; R.phone.rotation.y = sin(t * .5) * .1;
-    const el = this.$('.tapme'); if (el) { const v = V(0, 1.18, .05).project(c); el.style.transform = `translate(${(v.x + 1) / 2 * W}px,${(1 - v.y) / 2 * H}px)`; }
-    if (this.stepName === 'pick' && !this.dive) { let up; for (const [id, p] of [['satellite', V(1.05, 3.62, -3.2)], ['tower', V(-24, 15, -58)]]) { const b = this.$(`[data-pick=${id}]`), v = p.project(c), w = b.offsetWidth, x = clamp((v.x + 1) / 2 * W, w / 2 + 12, W - w / 2 - 12), h = b.offsetHeight; let y = clamp((1 - v.y) / 2 * H, 120, H - 200); if (up && x + w / 2 + 6 > up[0]) y = Math.max(y, up[1] + 8 - 46); up = [x - w / 2, y + 46 + h]; b.style.transform = `translate(${Math.round(x - w / 2)}px,${Math.round(y + 46)}px)`; } }
+    const R = this.room; R.fade.value = min(1, R.fade.value + dt * 1.2); let z = this.stepName ? 4.3 : 3.2; const s = this.calm || this.stepName ? 0 : sin(t * .4) * .05; if (W > H) z *= 1.12; let px = .1 + s, py = 1.45, look = V(0, this.stepName ? 2.3 : 1.98, 0), near = .04;
+    if (this.dive) { const d = this.dive; d.t += dt * (this.calm ? 4 : .75); const q = d.t * d.t * (3 - 2 * min(1, d.t)); z = mix(4.3, .12, min(1, q)); look = V(0, 2.3, 0).lerp(V(0, 1.09, 0), min(1, d.t * 1.7)); px *= 1 - min(1, q); py = mix(1.45, 1.09, min(1, q)); this.pre = step(.7, 1, d.t); if (d.t >= 1) { this.dive = null; this.pre = 0; this.flash = 1; this.state = ''; this.go('ride/' + d.id); return; } }
+    const goal = V(px + sin(this.yaw) * z, py + this.pitch * 1.2, cos(this.yaw) * z); if (this.cut || this.dive) { this.pos.copy(goal); this.dir.copy(look); this.cut = false; } else { this.pos.lerp(goal, k * .7); this.dir.lerp(look, k * .7); } c.position.copy(this.pos); c.up.set(0, 1, 0); c.lookAt(this.dir); c.near = near; c.far = 2600; c.clearViewOffset(); c.updateProjectionMatrix(); U.near.value = .05; R.tick(t, 0, c.position, W / H); R.phone.rotation.y = sin(t * .5) * .12;
+    c.updateMatrixWorld(); const el = this.$('.tapme'); if (el) { const v = V(0, 1.09, .05).project(c); el.style.transform = `translate(${(v.x + 1) / 2 * W}px,${(1 - v.y) / 2 * H}px)`; }
+    if (this.stepName === 'pick' && !this.dive) { let up; for (const [id, p] of [['satellite', R.bird.position.clone()], ['tower', R.tower.clone()]]) { const b = this.$(`[data-pick=${id}]`), v = p.project(c), w = b.offsetWidth, x = clamp((v.x + 1) / 2 * W, w / 2 + 12, id === 'tower' ? Math.max(w / 2 + 12, V(-.52, 1.1, 0).project(c).x * W / 2 + W / 2 - w / 2 - 6) : W - w / 2 - 12), h = b.offsetHeight; let y = clamp((1 - v.y) / 2 * H, 120, H - 200); if (up && x + w / 2 + 6 > up[0]) y = Math.max(y, up[1] + 8 - 46); up = [x - w / 2, y + 46 + h]; b.style.transform = `translate(${Math.round(x - w / 2)}px,${Math.round(y + 46)}px)`; } }
   }
   flyFrame(dt, t, c, W, H, TAN, k) {
     this.lead(dt);

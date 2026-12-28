@@ -1,9 +1,10 @@
 // The places the ride flies through. Every room is a path plus the light around it; nothing here knows about buttons or text.
+import { handset } from './handset.js';
 import { T, C, LAND, LANDN, phone, tower, satellite, dish, cone } from './engine.js';
 const { sin, cos, PI, abs, min, max, floor, sqrt, pow, hypot } = Math, TAU = PI * 2;
 export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), mix = (a, b, u) => a + (b - a) * u, clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 export const step = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
-const rng = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+export const rng = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const UP = V(0, 1, 0), WHITE = [1, .96, .9];
 /** Shared by every material: time, pixels per unit, distance at which things near the lens melt away */
 export const U = { t: { value: 0 }, px: { value: 1 }, near: { value: .5 }, dpr: { value: 1 } };
@@ -61,15 +62,15 @@ const streams = (R, list, per, rate, s = .05, spread = .05) => traces(R, list, {
 /** Dark solids that hide the light behind them */
 function solids(R, list, color = 0x070b14) { const g = new T.Group(), m = new T.MeshBasicMaterial({ color }); for (const [x, y, z, w, h, d] of list) { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); g.add(b); } R.g.add(g); return g; }
 /** A town at dusk: every building one block, its lit windows drawn by the shader */
-function town(R, list) {
+export function town(R, list, { haze = 'vec3 haze(vec3 d){ return vec3(0.); }', unit = 1 } = {}) {
   const P = [], Q = [], F = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0]], S = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]];
   list.forEach(([x, y, z, w, h, d], i) => F.forEach((f, k) => { const top = k === 4, W = k < 2 ? d : w, H = top ? d : h; S.forEach(([a, b]) => { P.push(x + (f[0] ? f[0] * w : a * w) / 2, y + (top ? h : b * h) / 2, z + (f[2] ? f[2] * d : top ? b * d : f[0] ? a * d : 0) / 2); Q.push((a + 1) / 2 * W, (b + 1) / 2 * H, W, top ? -H : H, i + k * .13); }); }));
   const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setAttribute('q', new T.Float32BufferAttribute(Q.filter((_, i) => i % 5 < 4), 4)); G.setAttribute('id', new T.Float32BufferAttribute(Q.filter((_, i) => i % 5 === 4), 1));
-  const m = new T.Mesh(G, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...U, fade: R.fade }, vertexShader: 'attribute vec4 q; attribute float id; varying vec4 v; varying float n,z; void main(){ v=q; n=id; vec4 m=modelViewMatrix*vec4(position,1.); z=-m.z; gl_Position=projectionMatrix*m; }',
-    fragmentShader: `uniform float t,fade; varying vec4 v; varying float n,z; float h(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1))+n*17.7)*4375.5); }
-    void main(){ vec3 c=mix(vec3(.02,.03,.055),vec3(.05,.045,.075),clamp(v.y/14.,0.,1.)); vec2 e=min(v.xy,abs(v.zw)-v.xy); float ed=min(e.x,e.y); c+=vec3(.2,.42,.7)*(exp(-ed*28.)*.5+exp(-ed*5.)*.07);
-    if(v.w>0.){ vec2 g=vec2(v.x/.38,v.y/.46), k=floor(g), f=fract(g); float r=h(k), on=step(.5,r), b=.55+.45*sin(t*.5+r*40.)*step(.93,r); vec2 a=smoothstep(vec2(.18,.2),vec2(.28,.3),f)*smoothstep(vec2(.82,.8),vec2(.72,.7),f); float w=mix(a.x*a.y,.33,smoothstep(30.,75.,z)); vec3 l=r>.93?vec3(.45,.65,1.):r>.8?vec3(1.,.55,.3):vec3(1.,.78,.42); c+=l*on*w*b*.95*step(.3,ed)*(.35+.65*h(k+7.)); }
-    gl_FragColor=vec4(c*fade,1.); }` })); m.frustumCulled = false; R.g.add(m);
+  const m = new T.Mesh(G, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...U, fade: R.fade }, vertexShader: 'attribute vec4 q; attribute float id; varying vec4 v; varying vec3 w; varying float n,z; void main(){ v=q; n=id; w=(modelMatrix*vec4(position,1.)).xyz; vec4 m=modelViewMatrix*vec4(position,1.); z=-m.z; gl_Position=projectionMatrix*m; }',
+    fragmentShader: `uniform float t,fade; varying vec4 v; varying vec3 w; varying float n,z; ${haze} float h(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1))+n*17.7)*4375.5); }
+    void main(){ vec3 c=mix(vec3(.02,.03,.055),vec3(.05,.045,.075),clamp(v.y/14.,0.,1.)); vec2 e=min(v.xy,abs(v.zw)-v.xy); float ed=min(e.x,e.y); c+=vec3(.2,.42,.7)*(exp(-ed*${unit > 1 ? '3.' : '28.'})*${unit > 1 ? '.13' : '.5'}+exp(-ed*5.)*.07);
+    if(v.w>0.){ vec2 g=vec2(v.x/${(.38 * unit).toFixed(3)},v.y/${(.46 * unit).toFixed(3)}), k=floor(g), f=fract(g); float r=h(k), on=step(.5,r), b=.55+.45*sin(t*.5+r*40.)*step(.93,r); vec2 a=smoothstep(vec2(.18,.2),vec2(.28,.3),f)*smoothstep(vec2(.82,.8),vec2(.72,.7),f); float o=mix(a.x*a.y,.33,smoothstep(${(30 * unit).toFixed(1)},${(75 * unit).toFixed(1)},z)); vec3 l=r>.93?vec3(.45,.65,1.):r>.8?vec3(1.,.55,.3):vec3(1.,.78,.42); c+=l*on*o*b*.95*step(.3,ed)*(.35+.65*h(k+7.)); }
+    ${unit > 1 ? 'vec3 d=w-cameraPosition; float f=1.-exp(-length(d)*.0036); c=mix(c*1.25,haze(d)*.55,f*f*.95);' : ''} gl_FragColor=vec4(c*fade,1.); }` })); m.frustumCulled = false; R.g.add(m);
 }
 /** Lights along the edges and faces of a box */
 const boxDots = (r, o, [x, y, z, w, h, d], edge = .4) => { const f = floor(r() * 4), a = r() - .5, b = r() - .5; if (r() < edge) { const k = floor(r() * 12), s = [k & 1 ? .5 : -.5, k & 2 ? .5 : -.5], e = r() - .5, q = k % 3 === 0 ? [e, ...s] : k % 3 === 1 ? [s[0], e, s[1]] : [...s, e]; o.x = x + q[0] * w; o.y = y + q[1] * h; o.z = z + q[2] * d; return 1; } o.x = x + (f < 2 ? (f ? .505 : -.505) : a) * w; o.y = y + b * h; o.z = z + (f < 2 ? a : f === 2 ? .505 : -.505) * d; return 0; };
@@ -100,20 +101,26 @@ function earth(R, { seed = 3, sun = V(-.5, 0, -1) } = {}) {
   R.sky = cam => { alt.value = max(.05, cam.y); dome.position.copy(cam); dome.scale.setScalar(900); st.position.copy(cam); st.scale.setScalar(800); st.material.uniforms.sz.value = 800; st.material.uniforms.op.value = mix(.3, 1, step(2, 34, cam.y)); };
 }
 
+/** Two solar wings, with cells that catch the light */
+export function wings(R, g, k = 1, z = 0) {
+  const m = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...U, fade: R.fade }, vertexShader: 'varying vec2 u; varying vec3 p; void main(){ u=uv; vec4 m=modelViewMatrix*vec4(position,1.); p=m.xyz; gl_Position=projectionMatrix*m; }', fragmentShader: `uniform float t,fade; varying vec2 u; varying vec3 p; void main(){ vec2 g=u*vec2(${k === 1 ? '3.,3.' : '8.,5.'}), f=abs(fract(g)-.5); float a=smoothstep(.49,.44,max(f.x,f.y)), e=step(.022,min(min(u.x,1.-u.x),min(u.y,1.-u.y)*1.4)), s=fract(t*.07)*3.-1., q=exp(-pow((u.x*.5+u.y*.6-s)*4.,2.)); vec3 c=mix(vec3(.30,.42,.66),mix(vec3(.05,.11,.34),vec3(.12,.27,.66),u.y),a)+vec3(.5,.66,1.)*q*.5*a; gl_FragColor=vec4(mix(vec3(.72,.76,.84),c,e)*fade,1.); }` });
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const q = new T.Mesh(new T.PlaneGeometry(1.12 * k, 1.5 * k), m); q.position.set(s * (2.25 + i * 1.18) * k, k === 1 ? .42 : 0, z); q.rotation.x = k === 1 ? -1.05 : 0; g.add(q); } return g;
+}
+
 /* ---------- A satellite: a wall of small antennas, wings of blue cells, a halo of energy ---------- */
 function bird(R, n, s, tint) {
   const g = new T.Group(), r = rng(9), L = []; const e = 1 / n;
-  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) L.push([[((i + .5) * 2 * e - 1), ((j + .5) * 2 * e - 1), 0], [e * .8, 0, 0], [0, e * .8, 0], (i + j) % 5 ? tint : C.gold, .5, hypot(i - n / 2, j - n / 2) / n]);
-  for (const x of [-1, 1]) for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) L.push([[x * (1.3 + i * .23), (j - 1.5) * .27, -.12], [.105, 0, 0], [0, .125, 0], C.blue, .5]);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) L.push([[((i + .5) * 2 * e - 1), ((j + .5) * 2 * e - 1), 0], [e * .8, 0, 0], [0, e * .8, 0], (i + j) % 5 ? tint : C.gold, .78, hypot(i - n / 2, j - n / 2) / n]);
+  wings(R, g, .82, -.12); for (const x of [-1, 1]) { const m = new T.Mesh(new T.BoxGeometry(.5, .07, .07), new T.MeshStandardMaterial({ color: 0xd8dce6 })); m.position.set(x * 1.2, 0, -.12); g.add(m); }
   quads(R, L, { g }); const back = new T.Mesh(new T.BoxGeometry(2.02, 2.02, .06), new T.MeshBasicMaterial({ color: 0x0a1120 })); back.position.z = -.06; g.add(back);
   const p = pts({ ...R, g }, 120, o => { const a = r() * TAU, q = 1.05 + pow(r(), 3) * 1.3; o.x = cos(a) * q * 1.5; o.y = sin(a) * q; o.z = (r() - .5) * .7; o.c = r() < .5 ? tint : C.gold; o.a = .5; o.s = .012; }); p.material.uniforms.sz.value = s; g.scale.setScalar(s); R.g.add(g); return g;
 }
 
 /* ---------- Outside: phone, town, tower, sky, space ---------- */
 export const PHONE_TOP = V(0, 1.98, 0), TOWER = V(-24, 16.2, -58), BIRD = V(26, 54, -19);
-export function outside(kind) { // home | tower-4g | tower-5g | sat-4g | sat-5g
-  const R = room(), g5 = kind.endsWith('5g'), sat = kind.startsWith('sat'), home = kind === 'home', r = rng(21); earth(R, { sun: sat ? V(-1, 0, -.6) : V(-.1, 0, -1) });
-  const ph = phone(R.g, 1); ph.position.set(0, 1.18, -.04); R.phone = ph;
+export function outside(kind) { // tower-4g | tower-5g | sat-4g | sat-5g
+  const R = room(), g5 = kind.endsWith('5g'), sat = kind.startsWith('sat'), r = rng(21); earth(R, { sun: sat ? V(-1, 0, -.6) : V(-.1, 0, -1) });
+  const ph = handset(R.g); ph.position.set(0, 1.18, -.04); R.phone = ph;
   // Grass and trees of light around the person
   pts(R, 1700, o => { const a = r() * TAU, q = .7 + 13 * pow(r(), 1.5), h = r(); o.x = cos(a) * q; o.z = sin(a) * q; o.y = h * h * .3; o.c = h > .7 ? [.5, 1, .7] : [.15, .5, .4]; o.a = .3 + h * .5; o.s = .012; });
   const trees = Array.from({ length: 34 }, () => { const a = r() * TAU, q = 7 + r() * 26; return [cos(a) * q, sin(a) * q, 1.3 + r() * 2]; }).filter(([x, z]) => z > -4 || abs(x + 24 * (-z / 58)) > 4);
@@ -125,21 +132,20 @@ export function outside(kind) { // home | tower-4g | tower-5g | sat-4g | sat-5g
     R.bounce = B.filter(b => b[4] > 7 && hypot(b[0] + 24 * (-b[2] / 58), 0) < 11).slice(0, 5).map(b => V(b[0] + (b[0] > -24 * (-b[2] / 58) ? -b[3] / 2 : b[3] / 2), min(b[4] * .8, 9), b[2]));
   }
   if (!sat) {
-    const tw = tower(R.g, 14); tw.position.set(-24, 0, -59.4); pts(R, 1500, o => { const y = r(), w = .16 * 14 * (1 - y / 1.17), k = floor(r() * 4), c = [[1, 1], [-1, 1], [-1, -1], [1, -1]]; const e = r() < .5 ? 0 : r(), a = c[k], b = c[(k + 1) % 4]; o.x = -24 + mix(a[0], b[0], e) * w; o.z = -59.4 + mix(a[1], b[1], e) * w; o.y = (e ? floor(y * 6) / 6 : y) * 16.8; o.c = C.sat; o.a = .75; o.s = .045; });
-    const nx = g5 ? 8 : 2, ny = g5 ? 8 : 9, W = g5 ? 1.5 : .5, H = g5 ? 1.5 : 1.9, d = V(24, -11, 58).normalize(), s = V().crossVectors(UP, d).normalize(), u = V().crossVectors(d, s), L = [];
-    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const p = TOWER.clone().addScaledVector(s, ((i + .5) / nx * 2 - 1) * W).addScaledVector(u, ((j + .5) / ny * 2 - 1) * H); L.push([p.toArray(), s.clone().multiplyScalar(W / nx * .8).toArray(), u.clone().multiplyScalar(H / ny * .8).toArray(), g5 ? C.pink : C.gold, .75, (i + j) / 12]); } quads(R, L);
-    if (!home) { const to = (x, y, z, q, c, op) => cone(R.g, TOWER.toArray(), [x, y, z], q, c, op); if (g5) { R.beams = [-26, -13, 13, 26].map(x => to(x, 1, 0, 2, C.blue, .2)); to(0, 1.6, 0, 1.6, C.pink, .34); } else to(0, -4, 0, 19, C.gold, .2); }
+    const tw = tower(R.g, 14); tw.position.set(-24, 0, -59.4); tw.traverse(m => { if (m.isMesh) m.visible = false; }); pts(R, 1500, o => { const y = r(), w = .16 * 14 * (1 - y / 1.17), k = floor(r() * 4), c = [[1, 1], [-1, 1], [-1, -1], [1, -1]]; const e = r() < .5 ? 0 : r(), a = c[k], b = c[(k + 1) % 4]; o.x = -24 + mix(a[0], b[0], e) * w; o.z = -59.4 + mix(a[1], b[1], e) * w; o.y = (e ? floor(y * 6) / 6 : y) * 16.8; o.c = C.sat; o.a = .75; o.s = .045; });
+    const nx = g5 ? 8 : 1, ny = 8, W = g5 ? 1.5 : .3, H = g5 ? 1.5 : 1.9, d = V(24, -11, 58).normalize(), s = V().crossVectors(UP, d).normalize(), u = V().crossVectors(d, s), L = [];
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const p = TOWER.clone().addScaledVector(s, ((i + .5) / nx * 2 - 1) * W).addScaledVector(u, ((j + .5) / ny * 2 - 1) * H); L.push([p.toArray(), s.clone().multiplyScalar(W / nx * .8).toArray(), u.clone().multiplyScalar(H / ny * .8).toArray(), g5 ? C.pink : C.gold, .85, (i + j) / 12]); } quads(R, L); const back = new T.Mesh(new T.BoxGeometry(W * 2.12, H * 2.12, .3), new T.MeshStandardMaterial({ color: 0x39435a, roughness: .5 })); back.position.copy(TOWER).addScaledVector(d, -.22); back.lookAt(back.position.clone().add(d)); R.g.add(back);
+    { const to = (x, y, z, q, c, op) => cone(R.g, TOWER.toArray(), [x, y, z], q, c, op); if (g5) { R.beams = [-26, -13, 13, 26].map(x => to(x, 1, 0, 2, C.blue, .2)); to(0, 1.6, 0, 1.6, C.pink, .34); } else to(0, -4, 0, 19, C.gold, .2); }
   }
   // Satellite: far above for the ride, close enough to see on the first screen
-  const b = bird(R, g5 ? 12 : 14, home ? .62 : 5, g5 ? C.pink : C.down), end = home ? V(1.05, 3.62, -3.2) : BIRD; b.position.copy(end); b.lookAt(home ? V(0, 1.4, 2) : V(0, 1, 0)); R.bird = b; b.visible = home || sat;
-  if (home) traces(R, [[V(0, 1.98, -.03), end, C.up, .95], [V(0, 1.98, -.03), TOWER, C.gold, .95]], { rate: .4, w: .02, n: 3, base: .3 });
+  const b = bird(R, g5 ? 12 : 14, 5, g5 ? C.pink : C.down); b.position.copy(BIRD); b.lookAt(V(0, 1, 0)); R.bird = b; b.visible = sat;
   // Wavefronts: thousands of others who left the phone at the same instant
-  R.shells = home ? [] : [0, 1, 2].map(k => { const m = new T.Mesh(new T.SphereGeometry(1, 64, 40, 0, TAU, 0, PI / 2), new T.ShaderMaterial({ ...BLEND, side: T.DoubleSide, uniforms: { fade: R.fade, op: { value: 1 }, k: { value: k ? .5 : 1 } }, vertexShader: 'varying vec3 n,v; void main(){ vec4 p=modelViewMatrix*vec4(position,1.); n=normalize(normalMatrix*normal); v=normalize(-p.xyz); gl_Position=projectionMatrix*p; }', fragmentShader: 'uniform float fade,op,k; varying vec3 n,v; void main(){ float f=pow(1.-abs(dot(normalize(n),normalize(v))),3.); float a=(f*.55+.025)*fade*op*k; gl_FragColor=vec4(vec3(.35,1.,.78)*a,a*.3); }' })); m.position.copy(PHONE_TOP); m.renderOrder = 3; m.frustumCulled = false; R.g.add(m); return m; });
+  R.shells = [0, 1, 2].map(k => { const m = new T.Mesh(new T.SphereGeometry(1, 64, 40, 0, TAU, 0, PI / 2), new T.ShaderMaterial({ ...BLEND, side: T.DoubleSide, uniforms: { fade: R.fade, op: { value: 1 }, k: { value: k ? .5 : 1 } }, vertexShader: 'varying vec3 n,v; void main(){ vec4 p=modelViewMatrix*vec4(position,1.); n=normalize(normalMatrix*normal); v=normalize(-p.xyz); gl_Position=projectionMatrix*p; }', fragmentShader: 'uniform float fade,op,k; varying vec3 n,v; void main(){ float f=pow(1.-abs(dot(normalize(n),normalize(v))),3.); float a=(f*.55+.025)*fade*op*k; gl_FragColor=vec4(vec3(.35,1.,.78)*a,a*.3); }' })); m.position.copy(PHONE_TOP); m.renderOrder = 3; m.frustumCulled = false; R.g.add(m); return m; });
   const path = R.path = new Path(sat ? [PHONE_TOP, V(.12, 2.5, -.02), V(.9, 5.5, -.7), V(4.5, 14, -3.6), V(13.5, 31, -10), V(21.5, 45.5, -15.8), BIRD] : [PHONE_TOP, V(-.1, 2.4, -.15), V(-1.2, 4.2, -2.6), V(-6, 8.6, -14), V(-13, 11.4, -31), V(-20, 14.4, -48), TOWER]);
   // Gates: each one is the same slice of time
-  if (!home) { const f = frame(), n = sat ? 13 : 6, G = []; for (let i = 1; i <= n; i++) { const u = i / (n + .4); path.at(u, f); const q = sat ? mix(1.6, 5, u) : mix(1.4, 2.6, u); for (let k = 0; k < 90; k++) { const a = k / 90 * TAU; G.push([f.p.x + (f.s.x * cos(a) + f.u.x * sin(a)) * q, f.p.y + (f.s.y * cos(a) + f.u.y * sin(a)) * q, f.p.z + (f.s.z * cos(a) + f.u.z * sin(a)) * q, k % 15 ? .5 : 1, q]); } } pts(R, G.length, (o, i) => { const q = G[i]; o.x = q[0]; o.y = q[1]; o.z = q[2]; o.c = C.gold; o.a = .7 * q[3]; o.s = .008 * q[4] * (q[3] === 1 ? 2.4 : 1); }, { max: 10 }); R.spots[sat ? 'gates' : 'ring'] = path.at(sat ? 7 / 13.4 : 3 / 6.4, frame()).p.clone().add(V(sat ? -2.4 : 0, sat ? 0 : 2, 0)); }
+  { const f = frame(), n = sat ? 13 : 6, G = []; for (let i = 1; i <= n; i++) { const u = i / (n + .4); path.at(u, f); const q = sat ? mix(1.6, 5, u) : mix(1.4, 2.6, u); for (let k = 0; k < 90; k++) { const a = k / 90 * TAU; G.push([f.p.x + (f.s.x * cos(a) + f.u.x * sin(a)) * q, f.p.y + (f.s.y * cos(a) + f.u.y * sin(a)) * q, f.p.z + (f.s.z * cos(a) + f.u.z * sin(a)) * q, k % 15 ? .5 : 1, q]); } } pts(R, G.length, (o, i) => { const q = G[i]; o.x = q[0]; o.y = q[1]; o.z = q[2]; o.c = C.gold; o.a = .7 * q[3]; o.s = .008 * q[4] * (q[3] === 1 ? 2.4 : 1); }, { max: 10 }); R.spots[sat ? 'gates' : 'ring'] = path.at(sat ? 7 / 13.4 : 3 / 6.4, frame()).p.clone().add(V(sat ? -2.4 : 0, sat ? 0 : 2, 0)); }
   // Speed: still dust that rushes past only because you move
-  { const f = frame(); pts(R, home ? 0 : 420, o => { const u = r(); path.at(u, f); const a = r() * TAU, q = mix(.7, sat ? 9 : 4, u) * (.5 + r() * 1.6); o.x = f.p.x + (f.s.x * cos(a) + f.u.x * sin(a)) * q; o.y = max(.1, f.p.y + (f.s.y * cos(a) + f.u.y * sin(a)) * q); o.z = f.p.z + (f.s.z * cos(a) + f.u.z * sin(a)) * q; o.c = r() < .5 ? C.blue : WHITE; o.a = .5; o.s = .006 + .02 * u; }, { max: 7 }); }
+  { const f = frame(); pts(R, 420, o => { const u = r(); path.at(u, f); const a = r() * TAU, q = mix(.7, sat ? 9 : 4, u) * (.5 + r() * 1.6); o.x = f.p.x + (f.s.x * cos(a) + f.u.x * sin(a)) * q; o.y = max(.1, f.p.y + (f.s.y * cos(a) + f.u.y * sin(a)) * q); o.z = f.p.z + (f.s.z * cos(a) + f.u.z * sin(a)) * q; o.c = r() < .5 ? C.blue : WHITE; o.a = .5; o.s = .006 + .02 * u; }, { max: 7 }); }
   if (sat) { // Thin glowing gas, high up, that slowly turns the wave
     pts(R, 3600, (o, i) => { const k = i % 6, a = r() * 2.2 + k, q = 26 + k * 9 + sin(a * 5 + k) * 5, h = pow(r(), 1.6); o.x = 12 + cos(a) * q; o.z = -8 + sin(a) * q; o.y = 27 + h * 15; o.vy = .8; o.ph = r(); o.c = h < .4 ? [.3, 1, .7] : h < .7 ? [.4, .7, 1] : [.8, .45, 1]; o.a = .42 * (1 - h * .7); o.s = .17; }, { rate: .12, max: 22, soft: .6 });
     if (g5) { const G = [V(-46, 92, -50), V(-14, 104, -80), V(60, 98, -70)]; streams(R, G.map(q => [q, PHONE_TOP, C.blue, .7]), 60, .1, .14, .3); pts(R, 270, (o, i) => { const q = G[i % 3]; o.x = q.x + (r() - .5) * 3; o.y = q.y + (r() - .5) * 1.4; o.z = q.z + (r() - .5) * 3; o.c = C.blue; o.s = .1; }); R.spots.gnss = V(-14, 60, -48); }
@@ -147,10 +153,10 @@ export function outside(kind) { // home | tower-4g | tower-5g | sat-4g | sat-5g
   R.k = sat ? u => mix(.42, 3.4, pow(clamp(u * 1.15), 1.15)) : u => mix(.42, 1.5, pow(clamp(u * 1.5), .9));
   const side = V(-.72, -.28, -.66).normalize(); R.gaze = sat ? u => ({ d: side, w: step(.05, .2, u) * (1 - step(.7, .9, u)) * .82 }) : u => ({ d: V(-.38, -.1, -.92), w: .25 * step(.05, .2, u) * (1 - step(.7, .9, u)) });
   R.wave = u => sat ? { lam: 1.25 * (1 - .28 * step(.78, .97, u)), amp: mix(1, .42, u), roll: step(.42, .72, u) * 1.5, shift: step(.78, .97, u) } : { lam: g5 ? .62 : 1.25, amp: mix(1, .62, u), roll: 0 };
-  if (!home && !sat) { const L = R.bounce.flatMap(b => [[PHONE_TOP, b, C.blue, .8], [b, TOWER, C.blue, .8]]); streams(R, L, 90, .28, .05, .16); if (R.bounce[1]) R.spots.bounce = R.bounce[1]; R.spots.beam = V(-14.5, 10, -34); }
+  if (!sat) { const L = R.bounce.flatMap(b => [[PHONE_TOP, b, C.blue, .8], [b, TOWER, C.blue, .8]]); streams(R, L, 90, .28, .05, .16); if (R.bounce[1]) R.spots.bounce = R.bounce[1]; R.spots.beam = V(-14.5, 10, -34); }
   if (sat) R.spots.air = V(5, 34, -20);
   R.tick = (t, u, cam) => { R.sky(cam); const f = path.at(u, frame()), q = f.p.distanceTo(PHONE_TOP); R.shells.forEach((s, k) => { const e = q - k * R.k(u) * .62 * (sat ? 1.25 : 1); s.visible = e > .02; s.scale.setScalar(max(.01, e)); s.material.uniforms.op.value = mix(1, .55, u); });
-    if (sat) { b.position.copy(end).addScaledVector(V(-.86, .02, .5), (1 - step(0, 1, u)) * 46); b.lookAt(0, 1, 0); }
+    if (sat) { b.position.copy(BIRD).addScaledVector(V(-.86, .02, .5), (1 - step(0, 1, u)) * 46); b.lookAt(0, 1, 0); }
     R.beams?.forEach((m, i) => { m.visible = floor(t * 3) % 4 === i; }); };
   return R;
 }
@@ -233,7 +239,7 @@ export function core(kind) {
   at.forEach((p, k) => { const gate = k === 3, q = gate ? 2 : 1; if (gate) for (const z of [-.9, 0, .9]) { const m = new T.Mesh(new T.TorusGeometry(q, .06, 12, 80), new T.MeshBasicMaterial({ color: 0x4debb8 })); m.position.set(p.x, p.y, p.z + z); R.g.add(m); } else { const X = [[p.x, p.y, p.z, 1.7, 2.1, 1.5]]; solids(R, X, 0x111b30); quads(R, [...Array.from({ length: 24 }, (_, i) => [[p.x + (i % 4 - 1.5) * .36, p.y - .8 + floor(i / 4) * .32, p.z + .77], [.14, 0, 0], [0, .1, 0], tint[k], .85, r() < .5 ? r() : -1]), ...[-1, 1].map(s => [[p.x + s * .87, p.y, p.z], [0, 0, .75], [0, 1.05, 0], tint[k], .28])]); } if (!gate) L.push([V(-.3, 0, p.z + 4), p, tint[k], .9], [p, V(.2, 0, p.z - 4), tint[k], .9]); });
   L.push([at[0], at[1], C.sat, .7], [at[1], at[2], C.sat, .7], [at[1], at[3], C.sat, .7]); streams(R, L, 70, .5, .035, .08);
   const node = []; for (let i = 0; i < 90; i++) { const a = r() * TAU, q = 6 + r() * 16; node.push(V(cos(a) * q, sin(a) * q * .7, 4 - r() * 62)); } const W = []; node.forEach((p, i) => { const o = node.map((q, j) => [q.distanceTo(p), j]).filter(q => q[1] > i).sort((a, b) => a[0] - b[0]).slice(0, 2); o.forEach(([, j]) => W.push([p, node[j], r() < .5 ? C.blue : C.pink, .45])); }); streams(R, W, 16, .25, .04, .03); pts(R, 540, (o, i) => { const p = node[i % 90], e = .12 * Math.cbrt(r()), a = r() * TAU, y = r() * 2 - 1; o.x = p.x + cos(a) * e; o.y = p.y + y * e; o.z = p.z + sin(a) * e; o.c = i % 90 % 3 ? C.blue : C.sat; o.a = .7; o.s = .03; });
-  const ph = phone(R.g, 3.4, 0x3fae8c); ph.position.set(0, .8, -56); R.phone = ph; streams(R, Array.from({ length: 56 }, (_, i) => { const a = i / 56 * TAU; return [V(cos(a) * 1.9, .8 + sin(a) * 3.2, -56.4), V(cos(a) * 3.4, .8 + sin(a) * 5, -56.4), i % 3 ? C.up : C.gold, .8]; }), 1, .5, .05);
+  const ph = handset(R.g, true); ph.scale.setScalar(3.4); ph.position.set(0, .8, -56); R.phone = ph; streams(R, Array.from({ length: 56 }, (_, i) => { const a = i / 56 * TAU; return [V(cos(a) * 1.9, .8 + sin(a) * 3.2, -56.4), V(cos(a) * 3.4, .8 + sin(a) * 5, -56.4), i % 3 ? C.up : C.gold, .8]; }), 1, .5, .05);
   names.forEach((n, i) => { R.spots[n] = at[i].clone().add(V(0, i === 3 ? 2.4 : 1.5, 0)); }); R.k = () => .72; R.wave = u => ({ lam: 1.6, amp: .6, roll: 0, bits: 1 }); return R;
 }
 

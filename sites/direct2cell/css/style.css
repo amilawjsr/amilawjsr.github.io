@@ -124,3 +124,12 @@ dialog { position: fixed; inset: 0; margin: 0 auto; width: min(760px, 100%); max
 .blist { top: 70px; padding-top: 16px; box-shadow: 0 -70px 0 #060910e8; }
 .rtop { position: relative; } .rtop > b { position: absolute; left: 100px; right: 100px; text-align: center; line-height: 1.15; pointer-events: none; } .ears { display: flex; gap: 8px; } .ears button { position: relative; } .ears [aria-pressed=false] { color: #8f99ab; } .ears i { position: absolute; left: 10px; top: 21px; width: 24px; height: 2px; border-radius: 1px; background: currentColor; transform: rotate(-45deg); }
 .lbar > div > button.on { background: linear-gradient(90deg, color-mix(in srgb, var(--k), #fff 45%) calc(var(--w, 0) * 100%), var(--k) 0); }
+/* A phone held sideways: words on the left, the picture on the right */
+@media (max-height: 520px) and (min-width: 560px) and (max-width: 999px) {
+  #app { grid-template: "bar bar" auto "head stage" auto "tools stage" auto ". stage" 1fr "dock stage" auto / minmax(270px, 42%) 1fr; column-gap: 14px; } header { display: contents; } header::before { display: none; } #bar { grid-area: bar; } #pos { display: none; } #head { grid-area: head; } #head h1 { font-size: 22px; } #stage { grid-area: stage; } #tools { grid-area: tools; } #dock { grid-area: dock; }
+  #card { left: 42%; top: 58px; max-height: none; border-radius: 26px 0 0 0; } .reading #app { padding-bottom: 12px; } .reading #dock { display: grid; }
+  #app:has(#tools:not(:empty)) #head p { display: none; } .acts { margin-top: 7px; } .acts button, .acts a { height: 36px; font-size: 14px; } input[type=range] { height: 28px; } #tools { gap: 3px; } .seg button { min-height: 32px; } #dock button { height: 46px; } #stage { margin-bottom: 8px; }
+}
+/* Small screens: the picture matters more than the second sentence */
+@media (max-height: 680px) and (max-width: 559px) { #app:has(#tools:not(:empty)) #head p { display: none; } .acts { margin-top: 6px; } .acts button, .acts a { height: 36px; font-size: 14px; } input[type=range] { height: 28px; } #dock button { height: 46px; } .hot { font-size: 13px; } }
+@media (max-width: 359px), (max-height: 520px) and (max-width: 999px) { #dock { grid-template-columns: 46px 46px 1fr; } #dock #map { padding: 0; } #map span { display: none; } #dock #next { padding: 0 12px; } }
