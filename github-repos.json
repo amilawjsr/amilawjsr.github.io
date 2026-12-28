@@ -8,7 +8,29 @@
     "stargazers_count": 0,
     "fork": false,
     "has_pages": true,
-    "pushed_at": "2026-12-28T03:50:55Z"
+    "pushed_at": "2026-12-28T15:06:20Z"
+  },
+  {
+    "name": "autonomous-networks-atlas",
+    "description": "A visual, installable walk through Autonomous Networks, from first principles to Level 4. Works offline on iPhone.",
+    "html_url": "https://github.com/amilawjsr/autonomous-networks-atlas",
+    "homepage": null,
+    "language": "JavaScript",
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": true,
+    "pushed_at": "2026-12-28T14:34:49Z"
+  },
+  {
+    "name": "segment-routing-atlas",
+    "description": "Interactive visual atlas of Telco IP/MPLS, SR-MPLS, SRv6, uSID compression, IETF standards, industry splits, 5G/Optical/DC transport, and router ASIC pipelines",
+    "html_url": "https://github.com/amilawjsr/segment-routing-atlas",
+    "homepage": null,
+    "language": "TypeScript",
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": true,
+    "pushed_at": "2026-12-28T13:08:52Z"
   },
   {
     "name": "amilawjsr.github.io",
@@ -19,18 +41,29 @@
     "stargazers_count": 0,
     "fork": false,
     "has_pages": true,
-    "pushed_at": "2026-12-28T03:24:29Z"
+    "pushed_at": "2026-12-28T12:58:25Z"
+  },
+  {
+    "name": "ml-models-atlas",
+    "description": "Interactive visual atlas & mathematical explainer of 28 machine learning models \u2014 taxonomy, live D3 simulations, input-to-output data flows, and color-coded math.",
+    "html_url": "https://github.com/amilawjsr/ml-models-atlas",
+    "homepage": null,
+    "language": null,
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": false,
+    "pushed_at": "2026-12-28T12:17:42Z"
   },
   {
     "name": "lkeconomy",
     "description": null,
     "html_url": "https://github.com/amilawjsr/lkeconomy",
     "homepage": null,
-    "language": "CSS",
+    "language": "Python",
     "stargazers_count": 0,
     "fork": false,
     "has_pages": false,
-    "pushed_at": "2026-12-27T14:56:11Z"
+    "pushed_at": "2026-12-28T09:53:17Z"
   },
   {
     "name": "musica",
@@ -42,17 +75,6 @@
     "fork": false,
     "has_pages": true,
     "pushed_at": "2026-12-27T04:51:28Z"
-  },
-  {
-    "name": "autonomous-networks-atlas",
-    "description": "A visual, installable walk through Autonomous Networks, from first principles to Level 4. Works offline on iPhone.",
-    "html_url": "https://github.com/amilawjsr/autonomous-networks-atlas",
-    "homepage": null,
-    "language": "JavaScript",
-    "stargazers_count": 0,
-    "fork": false,
-    "has_pages": true,
-    "pushed_at": "2026-12-25T19:48:09Z"
   },
   {
     "name": "mcp-a2a-mastery",
