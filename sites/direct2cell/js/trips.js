@@ -1,6 +1,6 @@
 // The four rides: what you pass, how far you have come, how long it took, and the few words that go with each moment.
 import * as P from './phys.js';
-import { stopsFor } from './lab.js';
+import { stopsFor } from './basics.js';
 export const KINDS = {
   'tower-4g': { n: '4G tower', c: '#ffc74d', f: 1.8, sym: '71 µs', slot: '1 ms', ant: '8' },
   'tower-5g': { n: '5G tower', c: '#ff739e', f: 3.5, sym: '36 µs', slot: '0.5 ms', ant: '64' },

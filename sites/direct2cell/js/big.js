@@ -1,4 +1,5 @@
 // The big picture: six floors of light, from the world's agreement at the top to your phone at the bottom, and every line between them.
+import { SEE } from './basics.js';
 import { T, C, phone, satellite, dish, racks } from './engine.js';
 import { U, V, pts, quads, mix, clamp } from './worlds.js';
 import { FLOORS, NODES, LINKS, ROADS } from './standards.js';
@@ -59,7 +60,7 @@ export class Big {
   /* The card draws who feeds this thing on the left, and what it feeds on the right */
   card(n) {
     const row = (o, v, k) => `<button type="button" data-to="${o}" data-side="${k}" style="--r:${FLOORS[level[node[o].f]].c}"><small>${v}</small><b>${node[o].n}</b></button>`, ins = LINKS.filter(l => l[1] === n.id), outs = LINKS.filter(l => l[0] === n.id), d = DOCS.find(x => x.n === n.doc), el = document.createElement('aside');
-    el.className = 'rcard bcard'; el.innerHTML = `<div class="rh"><h3>${n.n}</h3><button type="button" data-to="${n.f}" aria-label="Close">${I.x}</button></div><div class="fig">${n.big}</div><p>${n.p}</p><div class="web${max(ins.length, outs.length) > 4 ? ' tall' : ''}"><svg aria-hidden="true"></svg><div>${ins.map(l => row(l[0], l[2], 'in')).join('')}</div><strong>${n.n}</strong><div>${outs.map(l => row(l[1], l[2], 'out')).join('')}</div></div><div class="acts"><a href="#/${n.learn}">See it move</a>${d ? `<a href="${d.url}" target="_blank" rel="noopener">Open the original</a>` : ''}</div>`; this.box.append(el);
+    el.className = 'rcard bcard'; el.innerHTML = `<div class="rh"><h3>${n.n}</h3><button type="button" data-to="${n.f}" aria-label="Close">${I.x}</button></div><div class="fig">${n.big}</div><p>${n.p}</p><div class="web${max(ins.length, outs.length) > 4 ? ' tall' : ''}"><svg aria-hidden="true"></svg><div>${ins.map(l => row(l[0], l[2], 'in')).join('')}</div><strong>${n.n}</strong><div>${outs.map(l => row(l[1], l[2], 'out')).join('')}</div></div><div class="acts"><a href="#/${n.learn}">See it move</a>${SEE[n.learn.split('/')[0]] ? `<a href="#/basics/${SEE[n.learn.split('/')[0]]}">First principles</a>` : ''}${d ? `<a href="${d.url}" target="_blank" rel="noopener">Open the original</a>` : ''}</div>`; this.box.append(el);
     const w = el.querySelector('.web'), s = w.querySelector('svg'), q = w.getBoundingClientRect(), m = w.querySelector('strong').getBoundingClientRect(); s.setAttribute('viewBox', `0 0 ${q.width} ${q.height}`); s.innerHTML = [...w.querySelectorAll('button')].map(b => { const r = b.getBoundingClientRect(), y = r.top + r.height / 2 - q.top, my = m.top + m.height / 2 - q.top, I = b.dataset.side === 'in', x = (I ? r.right : m.right) - q.left, X = (I ? m.left : r.left) - q.left, a = I ? y : my, z = I ? my : y, h = (x + X) / 2; return `<path style="stroke:${b.style.getPropertyValue('--r')}" d="M${x} ${a}C${h} ${a} ${h} ${z} ${X} ${z}"/>`; }).join('');
   }
   /* ---- The guided walk down the tower ---- */
