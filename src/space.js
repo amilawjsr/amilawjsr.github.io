@@ -2,6 +2,7 @@
    a river of energy along every flight, the first moment, and the lens it is all seen through. */
 import { WebGLRenderer, Scene, PerspectiveCamera, Points, LineSegments, Mesh, BufferGeometry, BufferAttribute, InstancedBufferGeometry, InstancedBufferAttribute, ShaderMaterial, WebGLRenderTarget, HalfFloatType, AdditiveBlending, NoBlending, NormalBlending, Vector2, Vector3, NoToneMapping, LinearSRGBColorSpace, EffectComposer, RenderPass, ShaderPass, UnrealBloomPass } from './three.js';
 import { world, phone } from './cloud.js';
+import { makeRays } from './rays.js';
 
 const v3 = () => new Vector3(), light = { blending: AdditiveBlending, depthTest: false, depthWrite: false, transparent: true };
 const NOISE = `
@@ -27,6 +28,9 @@ void main(){
   vec3 y=normalize(rx*u.x*tan.x+ry*u.y*tan.y-rz),p=y*1.55+shift; float w=fbm(p*1.3+vec3(0.,t*.012,0.)),v=fbm(p*1.7+vec3(w*2.6,-w*1.9,w*1.4)+t*.01),x=fbm(p*3.3-vec3(v*2.2,w*2.,t*.015));
   float body=smoothstep(.36,.78,v),fire=pow(smoothstep(.42,.86,v*.55+x*.62),2.),dark=smoothstep(.62,.36,x);
   vec3 odd=d; float veil=smoothstep(.45,.8,fbm(p*.9+7.3)); vec3 o=a*.7+mix(b,odd,veil*.8)*body*(.42+beat.x*.16)*(1.-.6*dark)+c*fire*(.36+beat.y*.42)*body+mix(odd,c,.5)*pow(body*x*1.7,4.)*.34;
+  o/=1.+max(0.,dot(o,vec3(.3,.5,.2))-.2)*1.5; // the sky never outshines what stands in it
+  // threads of plasma, and a rain of radiation far away
+  { float e=1.-abs(2.*fbm(p*1.15+vec3(v*1.6,t*.008,w))-1.),g=1.-abs(2.*fbm(p*2.6+vec3(w*2.,v,-t*.012)+9.)-1.); o+=(mix(b,c,g)*pow(e,24.)*.7+mix(d,vec3(1.),.25)*pow(g,36.)*.55)*(.2+body)*(.6+.8*beat.y); }
   if(warp>.01){ vec3 f=normalize(vel+vec3(0.,0.,1e-5)),s1=normalize(cross(f,vec3(.12,1.,.07))),s2=cross(f,s1); float z=dot(y,f),r=length(vec2(dot(y,s1),dot(y,s2)))+1e-4; vec2 q=vec2(dot(y,s1),dot(y,s2))/r; float deep=z/r;
     float e=fbm(vec3(q*2.4,deep*.8+run*.05)),g=fbm(vec3(q*7.,deep*.35+run*.11)+e*2.); float wall=smoothstep(.32,.8,e)*(.35+1.5*pow(smoothstep(.35,.8,g),2.));
     vec3 odd2=d*1.5; vec3 k=mix(mix(b*2.1,odd2,smoothstep(.35,.65,fbm(vec3(q*1.3,deep*.2+run*.02)+4.))),c*1.15,smoothstep(.42,.8,g))*wall*smoothstep(.02,.5,r)*.95+mix(c,vec3(1.),.45)*exp(-r*r*34.)*step(0.,z)*.34; o=mix(o,o*.35+k*.8,warp); }
@@ -65,13 +69,13 @@ void main(){ float x=position.x,s=position.y,q=position.z; vec3 d=dir(x),a=norma
   const loom = lines(lg, { uniforms: { ...shared, on: { value: 0 } }, vertexShader: `uniform vec3 b,c,d,beat; uniform float on,t; varying vec3 k;
 void main(){ float x=position.x,s=position.y,o=position.z*2.-1.,w=t*.22; float fold=sin(x*3.1+w+s*2.4)*.9+sin(x*7.3-w*1.7+s*5.)*.3,swing=sin(x*22.+t*(2.+s)+s*30.)*(.03+.2*beat.y*beat.y);
   vec3 p=vec3(x*24.,(s-.5)*(3.+5.5*pow(.5+.5*sin(x*2.3+w*.8),1.5))+fold*2.6+o*sin(x*5.+w)*.8+swing,-15.+cos(x*2.6+w+s*3.)*3.5*o-abs(x)*4.); vec4 v=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v;
-  float run=pow(.5+.5*sin(x*9.*o-t*1.6+s*43.),14.); k=mix(mix(b*1.5,d*1.3,smoothstep(.1,.6,s+sin(x*2.+w)*.3)),c,smoothstep(.55,1.,s+sin(x*3.-w)*.25))*(.1+.16*beat.x+.9*run)*pow(1.-abs(x),.8)*on; }`, fragmentShader: dot }); loom.visible = false; loom.renderOrder = -3; scene.add(loom);
+  float run=pow(.5+.5*sin(x*9.*o-t*1.6+s*43.),14.); k=mix(mix(b*1.5,d*1.3,smoothstep(.1,.6,s+sin(x*2.+w)*.3)),c,smoothstep(.55,1.,s+sin(x*3.-w)*.25))*(.1+.16*beat.x+.9*run)*pow(1.-abs(x),.8)*on; }`, fragmentShader: dot }); loom.add(makeRays(shared, loom.material.uniforms.on)); loom.visible = false; loom.renderOrder = -3; scene.add(loom);
 
   /* Bright stars with rays, and comets that cross the sky */
   const fg = new BufferGeometry(), FN = 70; fg.setAttribute('position', new BufferAttribute(rnd(FN, 3), 3)); fg.setAttribute('r', new BufferAttribute(rnd(FN, 3), 3)); const flare = new Points(fg, new ShaderMaterial({ ...light, uniforms: { ...shared, ...at }, vertexShader: `attribute vec3 r; uniform vec3 here,vel,c,d,beat; uniform float t,px,born; varying vec3 k;
 void main(){ vec3 p=mod(position*${box}.-here,${box}.)-${box / 2}.; float z=length(p); gl_Position=projectionMatrix*vec4((viewMatrix*vec4(p,0.)).xyz,1.); gl_PointSize=px*(16.+58.*r.x*r.x)*(.75+.25*sin(t*(.6+r.y)+r.z*40.)+.35*beat.z*r.y); k=mix(vec3(.75,.85,1.),mix(c,d,step(.5,r.z)),.45)*smoothstep(${box / 2}.,70.,z)*smoothstep(12.,34.,z)*born*(1.-.8*smoothstep(4.,40.,length(vel))); }`,
     fragmentShader: 'varying vec3 k; void main(){ vec2 u=abs(gl_PointCoord*2.-1.); float r=length(u); float a=exp(-r*r*90.)*1.8+.05*exp(-r*r*8.)+.011/(u.x+.012)*exp(-u.y*u.y*0.)*smoothstep(1.,0.,u.y)*smoothstep(.16,0.,u.x)*.5+.011/(u.y+.012)*smoothstep(1.,0.,u.x)*smoothstep(.16,0.,u.y)*.5; gl_FragColor=vec4(k*a*smoothstep(1.,.6,r),1.); }' })); flare.frustumCulled = false; scene.add(flare);
-  const CN = 4, CT = phone ? 90 : 170, kg = new BufferGeometry(), ka = new Float32Array(CN * CT * 3); for (let i = 0; i < CN * CT; i++) { ka[i * 3] = Math.floor(i / CT); ka[i * 3 + 1] = (i % CT) / CT; ka[i * 3 + 2] = Math.random(); } kg.setAttribute('position', new BufferAttribute(ka, 3));
+  const CN = phone ? 5 : 8, CT = phone ? 90 : 170, kg = new BufferGeometry(), ka = new Float32Array(CN * CT * 3); for (let i = 0; i < CN * CT; i++) { ka[i * 3] = Math.floor(i / CT); ka[i * 3 + 1] = (i % CT) / CT; ka[i * 3 + 2] = Math.random(); } kg.setAttribute('position', new BufferAttribute(ka, 3));
   const comets = new Points(kg, new ShaderMaterial({ ...light, uniforms: { ...shared, rx: basis.rx, ry: basis.ry, rz: basis.rz }, vertexShader: `uniform vec3 rx,ry,rz,c,d; uniform float t,px,born,warp; varying vec3 k; float h(float n){ return fract(sin(n*91.7)*4375.5); }
 void main(){ float i=position.x,f=position.y,q=position.z,w=t/(7.+i*2.3)+i*.37,n=floor(w)+i*17.,u=fract(w)*3.2; float side=h(n)<.5?-1.:1.; vec2 a=vec2(-side*(1.3+h(n+2.)*.4),.25+h(n+1.)*.8),g=vec2(side*2.6,-.35-h(n+3.)*.7); float s=u-f*.34; vec2 p=a+g*s+vec2(h(q*7.+i)-.5,h(q*13.)-.5)*f*f*.13;
   vec3 y=(rx*p.x*1.1+ry*p.y*.62-rz*1.6)*30.; gl_Position=projectionMatrix*vec4((viewMatrix*vec4(y,0.)).xyz,1.); gl_PointSize=px*mix(5.5,1.3,pow(f,.35)); k=mix(vec3(1.),mix(c,d,step(.5,h(n+5.))),smoothstep(0.,.35,f))*pow(1.-f,2.)*step(0.,s)*step(u,1.6)*(f<.01?3.:.75)*born*(1.-warp); }`, fragmentShader: round })); comets.frustumCulled = false; scene.add(comets);

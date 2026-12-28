@@ -8,6 +8,15 @@ export const CONTEXT_LAYER = {
 };
 
 export const APPS = [
+  { repo: 'direct2cell', title: 'Direct to Cell', live: live('direct2cell'), source: 'https://github.com/amilawjsr/amilawjsr.github.io/tree/main/sites/direct2cell',
+    text: 'Touch a phone, become the wave, and ride it to a satellite or a cell tower in 3D. Then see how the standards behind it connect.',
+    stack: '3GPP NTN, Radio, WebGL, Voice' },
+  { repo: 'segment-routing-atlas', title: 'Segment Routing Atlas', live: live('segment-routing-atlas'),
+    text: 'Why does a router pick this road? A guided story, a packet lab with a real forwarding simulator, and a map of 63 RFCs and 18 drafts.',
+    stack: 'SRv6, SR-MPLS, TI-LFA, IETF, TypeScript' },
+  { repo: 'transformer-atlas', title: 'Transformer Atlas', live: live('transformer-atlas'),
+    text: 'Follow a token through a tiny transformer that really computes. Turn its 3D model, pick a head and look at the numbers.',
+    stack: 'Attention, RoPE, SwiGLU, MoE, JavaScript' },
   { repo: 'lkeconomy', title: 'LKEconomy', live: live('lkeconomy'),
     text: 'The economy of Sri Lanka as an illustrated town. Each place begins with one simple idea, then shows what happened and how the neighbours did. In English, Sinhala and Tamil.',
     stack: 'JavaScript, SVG, three languages' },
@@ -19,7 +28,7 @@ export const APPS = [
     stack: 'TypeScript, Next.js' },
   { repo: 'mcp-a2a-mastery', title: 'MCP & A2A Mastery', live: live('mcp-a2a-mastery'),
     text: 'Learn how AI agents reach tools and each other by walking through a harbour: 14 places, 125 ideas, works offline. Unofficial.',
-    stack: 'JavaScript, no framework' },
+    stack: 'MCP, A2A, JavaScript' },
 ];
 
 export const LEARNING = {
@@ -36,6 +45,7 @@ export const LEARNING = {
 
 /* Plain descriptions for the source list. */
 export const SOURCE_NOTES = {
+  'ml-models-atlas': 'A visual atlas of machine learning models. Just begun.',
   'knowledge-repo': 'The notes that Context Layer writes and maintains.',
   'homebrew-musica': 'Install MUSICA on macOS with Homebrew.',
   'scoop-musica': 'Install MUSICA on Windows with Scoop.',

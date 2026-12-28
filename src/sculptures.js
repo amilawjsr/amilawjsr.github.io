@@ -376,4 +376,34 @@ ART.lkeconomy = [['#06283a', '#1590a8', '#ffd060', '#fff6dc'], (P) => { // a tow
     [1.6, () => { const a = R() * TAU; return out(cos(a) * 2.55, Y, sin(a) * 2.2, 1 + wrap(a / TAU * 4), P[1], 0.6, 0.15); }], [2, sea(P, Y - 0.05, 0.3, 3.4)]];
 }, { cam: [0.2, 0.3, 6.6, 0.2, 0.6] }];
 
+ART.direct2cell = [['#1a0a2e', '#5a3cd0', '#7ff0c8', '#ffb070'], (P) => { // one phone on the edge of the world, one satellite, and light between them
+  const C = [0, -7.35], E = 6.2, land = (a, r = E) => [sin(a) * r, C[1] + cos(a) * r], ph = [-1.35, land(-0.22)[1] + 0.2], sat = [1.35, 1.3, -0.2], tow = [1.55, land(0.25)[1]], orbit = 8.75;
+  return [[4.4, () => { const a = (R() * 2 - 1) * 0.5, z = (R() * 2 - 1) * 2.2, h = max(0, noise(a * 9, z)) * 0.1, [x, y] = land(a, sqrt(E * E - z * z * 0.6) + h); return out(x, y, z, 0.2, ramp(P, 0.15 + h * 6), 0.42, R() * 0.3); }],
+    [1.6, () => { const a = (R() * 2 - 1) * 0.42, [x, y] = land(a, E + 0.1 + R() * R() * 0.4); return out(x, y, G() * 0.5, 1 + wrap(a * 3), P[2], 0.3, 0.12); }],
+    [2.6, () => { const u = R() * 2 - 1, v = R() * 2 - 1, e = R(), w = 0.17, h = 0.33, p = e < 0.5 ? [Math.sign(u) * w, v * h] : e < 0.8 ? [u * w, Math.sign(v) * h] : [u * w * 0.8, v * h * 0.8]; return out(ph[0] + p[0], ph[1] + 0.2 + p[1], 0.1, 0, e < 0.8 ? WHITE : P[2], e < 0.8 ? 0.9 : 0.5, 0.18); }],
+    [3.4, () => { const e = R(), u = R(), v = R(), s = R() < 0.5 ? -1 : 1, t = 0.32; const [x, y] = e < 0.35 ? [(u - 0.5) * 0.26, (v - 0.5) * 0.3] : e < 0.9 ? [s * (0.2 + floor(u * 5) / 5 * 0.75 + (R() < 0.5 ? R() * 0.15 : 0)), (v - 0.5) * 0.3] : [(u - 0.5) * 1.8, 0]; return out(sat[0] + x * cos(t) - y * sin(t), sat[1] + x * sin(t) + y * cos(t), sat[2] + G() * 0.02, 0, e < 0.35 ? P[3] : P[2], 0.8, 0.17); }],
+    [6, () => { const f = R(), k = R() < 0.6, p = at([ph[0], ph[1] + 0.6, 0.1], [sat[0] - 0.1, sat[1] - 0.2, sat[2]], f); return out(p[0], p[1], p[2], k ? electric(f) : magnetic(f), k ? P[2] : P[3], 0.75, 0.17); }],
+    [2.2, () => { const f = R(), q = floor(R() * 4), p = bend([sat[0], sat[1] - 0.15, sat[2]], [1.9 + q * 0.06, 0.2, 0], [tow[0], tow[1] + 0.9, 0], f); return out(...p, string(1 + q, f), P[3], 0.5, 0.13); }],
+    [2, () => { const h = R(), s = R() < 0.5 ? -1 : 1, w = 0.17 * (1 - h * 0.85), x = R() < 0.6 ? s * w : (R() * 2 - 1) * w; return out(tow[0] + x, tow[1] + (R() < 0.6 ? h : floor(h * 7) / 7) * 0.95, G() * 0.02, 0, mix(P[3], WHITE, 0.3), 0.7, 0.15); }],
+    [1.8, () => { const r = floor(R() * 4), a = R() * TAU, m = 0.3 + r * 0.24; return out(ph[0] + cos(a) * m, ph[1] - 0.12 + sin(a) * m * 0.25, 0.1 + sin(a) * m * 0.6, 1 + wrap(r * 0.25), P[2], 0.5 - r * 0.09, 0.14); }],
+    [1.4, () => { const a = (R() * 2 - 1) * 0.36, [x, y] = land(a, orbit); return out(x, y, -0.2, string(4, wrap(a / 0.72 + 0.5)), P[1], 0.8, 0.14); }]];
+}, { cam: [0.12, 0.06, 6.6, 0.16, 0.3] }];
+ART['segment-routing-atlas'] = [['#06203e', '#1f6fe0', '#ffd34a', '#eafcff'], (P) => { // the packet carries its own way, written as rings of light. Each stop takes one off
+  const N = [[-2.3, 0, 0], [-1.25, 0.95, -0.5], [-1.2, -0.85, 0.5], [0, 1.1, -0.7], [0, -0.95, 0.7], [1.25, 0.95, -0.5], [1.2, -0.85, 0.5], [2.3, 0, 0]], L = [[0, 1], [0, 2], [1, 2], [1, 3], [2, 4], [3, 4], [3, 5], [4, 6], [5, 6], [5, 7], [6, 7]], way = [0, 2, 4, 3, 5, 7], tone = [P[2], hex('#7ff0c8'), hex('#ff9ac0'), hex('#8fb0ff'), WHITE];
+  return [[4, () => { const [a, b] = pick(L), f = R(), k = floor(R() * 3) - 1, p = at(N[a], N[b], f); return out(p[0], p[1] + k * 0.025, p[2] + k * 0.02, string(1 + (a + b) % 4, f), P[1], 0.42, 0.12); }],
+    [6, () => { const i = floor(R() * 5), f = R(), a = R() * TAU, p = at(N[way[i]], N[way[i + 1]], f), w = 0.035 + 0.02 * sin(f * 20); return out(p[0] + cos(a) * w, p[1] + sin(a) * w, p[2] + sin(a) * w, 1 + wrap((i + f) / 5 * 2), P[2], 0.75, 0.17); }],
+    [5, () => { const n = floor(R() * 8), on = way.includes(n), v = ball(), r = on ? 0.17 : 0.12; return out(N[n][0] + v[0] * r, N[n][1] + v[1] * r, N[n][2] + v[2] * r, 6.1, on ? P[3] : P[1], on ? 0.75 : 0.6, 0.15); }],
+    [6, () => { const i = floor(R() * 5), left = 5 - i, q = floor(R() * left), a = R() * TAU, p = at(N[way[i]], N[way[i + 1]], 0.5), r = 0.24, h = 0.17 + q * 0.12; return out(p[0] + cos(a) * r, p[1] + h, p[2] + sin(a) * r, 2.4, tone[q + i], 0.85, 0.19); }],
+    [1.4, () => { const i = floor(R() * 5), p = at(N[way[i]], N[way[i + 1]], 0.5); return glow(p[0], p[1], p[2], 0.05, WHITE, 1)(); }], [1.6, sea(P, -1.75, 0.25, 3.6)]];
+}, { cam: [0.24, 0.16, 6.5, 0.2, 0.5] }];
+ART['transformer-atlas'] = [['#04202e', '#0f8f9c', '#5ef0d8', '#ffd8a0'], (P) => { // words look at each other, floor above floor, until one new word is left
+  const T = 7, x = (i) => (i - (T - 1) / 2) * 0.62, Y = [-1.5, -0.62, 0.26, 1.02], hue = [P[2], hex('#7fa8ff'), hex('#ff9ad0')];
+  return [[3.6, () => { const i = floor(R() * T), f = floor(R() * 3), [a, b, c] = crate(x(i), Y[f], 0, 0.17, 0.12, 0.17); return out(a, b, c, 0, f ? hue[f - 1] : P[3], 0.7, 0.16); }],
+    [9, () => { const f = floor(R() * 3), j = floor(R() * T), i = floor(R() * (j + 1)), h = floor(R() * 2) ? 1 : -1, g = R(), strong = (i * 7 + j * 3 + f) % 4 === 0, p = bend([x(i), Y[f] + 0.13, 0], [(x(i) + x(j)) / 2, Y[f] + 0.6, h * (0.35 + (j - i) * 0.2)], [x(j), Y[f + 1] - 0.13, 0], g); return out(...p, string(1 + (i + j) % 6, g), mix(hue[f], WHITE, strong ? 0.35 : 0), strong ? 0.85 : 0.26, strong ? 0.17 : 0.1); }],
+    [2.6, () => { const i = floor(R() * T), g = R(); return out(x(i) + G() * 0.008, Y[0] + g * (Y[3] - Y[0]), G() * 0.008, 1 + wrap(g * 2 + i * 0.13), P[1], 0.7, 0.14); }],
+    [3, () => { const i = floor(R() * T), g = R(), p = bend([x(i), Y[3], 0], [x(i) * 0.6, 1.5, 0], [2.35, 1.5, 0], g); return out(...p, string(2 + i % 5, g), P[3], 0.2 + 0.5 * g, 0.14); }],
+    [2, glow(2.35, 1.5, 0, 0.12, P[3], 0.95)], [1.6, () => { const a = R() * TAU, q = floor(R() * 3), r = 0.26 + q * 0.07; return out(2.35 + cos(a) * r, 1.5 + sin(a) * r * cos(q), sin(a) * r * sin(q + 0.5), 1 + wrap(a / TAU * 2), WHITE, 0.7, 0.15); }],
+    [1.8, () => { const f = floor(R() * 3) + 1, u = R() * 2 - 1, v = R() * 2 - 1; return out(u * 2.3, Y[f], v * 0.75, -0.2, hue[f - 1], 0.2, 0.12); }]];
+}, { cam: [0.38, 0.14, 6.6, 0.22, 0.4] }];
+
 export const SCULPTURES = Object.fromEntries(Object.entries(ART).map(([id, [colours, shape, o]]) => [id, { art: true, colours, sky: [colours[0], colours[1], colours[2]], make: (n) => mixture(shape(colours.map(hex)))(n), ...o }]));

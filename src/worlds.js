@@ -13,6 +13,17 @@ function origin(n) {
     return out(Math.cos(a) * r, G() * 0.07 * (1.4 - r * 0.25), Math.sin(a) * r, 0, hot ? hex('#ff9ec4') : ramp(P, 0.12 + r * 0.26 + G() * 0.07), hot ? 1 : 0.42 + R() * 0.4, hot ? 0.75 : R() * 0.45);
   });
 }
+/* A pulsar: a dead star that turns, and sweeps the dark with two beams. Its field lines close around it */
+function pulsar(n) {
+  const P = pal('#ffffff', '#a8d8ff', '#7a7cff', '#ff8fd0'), tip = 0.5, c = Math.cos(tip), s = Math.sin(tip), lean = (x, y, z) => [x * c + y * s, y * c - x * s, z];
+  return fill(n, () => {
+    const q = R(), a = R() * TAU;
+    if (q < 0.42) { const f = Math.pow(R(), 0.8), d = R() < 0.5 ? 1 : -1, w = 0.015 + f * 0.24, m = Math.sqrt(R()) * w; return out(...lean(Math.cos(a) * m, d * f * 5.4, Math.sin(a) * m), 2.75, mix(P[0], P[2], Math.min(1, f * 1.5)), 0.75 * (1 - f * 0.85), 0.15 + R() * 0.3); }
+    if (q < 0.8) { const k = Math.floor(R() * 14), o = k / 14 * TAU, g = R() * Math.PI, L = 1.1 + (k % 3) * 0.75, r = L * Math.sin(g) ** 2, y = r * Math.cos(g), x = r * Math.sin(g); return out(...lean(Math.cos(o) * x, y, Math.sin(o) * x), 2.75, mix(P[1], P[3], (k % 3) / 2), 0.5, 0.14); }
+    if (q < 0.9) { const m = Math.abs(G()) * 0.13; const u = R() * 2 - 1, v = Math.sqrt(1 - u * u); return out(Math.cos(a) * v * m, u * m, Math.sin(a) * v * m, 6.2, P[0], 1, 0.4); }
+    const r = 2.6 + Math.abs(G()) * 0.8; return out(Math.cos(a) * r, G() * 0.05, Math.sin(a) * r, 2.1, mix(P[2], P[3], R()), 0.4, R() * 0.3);
+  });
+}
 /* A moonlit sea. Signals cross it as rings of light */
 function signal(n) {
   const moon = [0.9, 1.35, -4.5, 1.05], P = pal('#062c55', '#0f6fae', '#44c4e8', '#d9fbff');
@@ -118,6 +129,7 @@ function dawn(n) {
 /* cam: turn, tilt, distance, lift, sway. far: how much the camera steps back on a tall screen. */
 export const WORLDS = {
   origin: { m: 0, make: origin, sky: ['#04061a', '#2440c4', '#c05a9e'], cam: [0.3, 0.72, 6.6, 0.12, 0.2], fig: { x: -1.75, y: -1.32, to: [-0.3, 0, 0] } },
+  pulsar: { m: 9, make: pulsar, sky: ['#060420', '#3a2cc8', '#ffb0e0'], cam: [0.3, 0.2, 6.6, 0.1, 0.2] },
   signal: { m: 1, make: signal, sky: ['#010812', '#0b4f8c', '#46c8e6'], cam: [0, 0.07, 6, 0, 0.1], far: 0.12, fig: { x: -1.25, y: -1.02, z: 0.4, s: 0.46, to: [0.55, 1, -3] } },
   season: { m: 2, make: season, sky: ['#120604', '#8f3010', '#f0a040'], cam: [0.4, 0.05, 6.6, 0.16, 0.35], fig: { x: 1.35, y: -1.72, d: -1, to: [0.3, 0.7, 0] } },
   mind: { m: 3, make: mind, sky: ['#010e0d', '#08705c', '#6ff0c4'], cam: [1.05, 0.12, 5.9, 0.2, 0.4], fig: { x: -1.6, y: -1.45, to: [-0.4, -0.2, 0] } },

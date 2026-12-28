@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { SITE, CAREER, RESEARCH, CREDENTIALS } from './content/site.js';
 import { CHAPTERS, CRAFTS } from './content/craft.js';
 import { STATIONS, MOVED } from './content/journey.js';
+import { SKY } from './content/sky.js';
 import { SIGN, HOW } from './content/signs.js';
 import { strokes } from './src/glyphs.js';
 import { SCULPTURES } from './src/sculptures.js';
@@ -23,11 +24,12 @@ const mark = fs.readFileSync('assets/brand/emblem.svg', 'utf8').trim().replace('
 /* ---------- Everything, placed in the universe ---------- */
 const PROJECTS = Object.fromEntries([...APPS, ...LEARNING.items, CONTEXT_LAYER].map((p) => [p.repo, p]));
 const machine = (id) => HOW[id]?.split(' > ').map((stage) => stage.split(' + ').map((x) => { const [g, word] = x.split(':'); return { g, word }; }));
+const tech = (s) => (s ?? '').split(', ').filter(Boolean).slice(0, 7).map((t) => t[0].toUpperCase() + t.slice(1)); // names that light up around a sculpture
 const about = (id) => {
   if (!SIGN[id]) throw new Error(`No sign for ${id}`);
   const [g, word] = SIGN[id], c = SKILLS[id], p = PROJECTS[id];
-  if (c) return { g, word, line: c.line, flow: machine(id) };
-  if (p) return { g, word, live: p.live, source: repoUrl(id), flow: machine(id) };
+  if (c) return { g, word, line: c.line, tech: tech(c.know), flow: machine(id) };
+  if (p) return { g, word, live: p.live, source: p.source ?? repoUrl(id), tech: tech(p.stack), flow: machine(id) };
   throw new Error(`Nothing is called ${id}`);
 };
 const WORLD = {
@@ -39,6 +41,7 @@ const WORLD = {
   fail('Has no place', [...Object.keys(SKILLS), ...Object.keys(PROJECTS)].filter((id) => !ids.includes(id)));
   fail('Has no shape', ids.filter((id) => !SCULPTURES[id]));
   fail('In two places', ids.filter((id, i) => ids.indexOf(id) !== i));
+  fail('Star leads nowhere', STATIONS.flatMap((s) => s.stars ?? []).flatMap((f) => f.stars).filter(([, to]) => !ids.includes(to) && !STATIONS.some((s) => s.id === to)));
   fail('Has no flow', ids.filter((id) => !HOW[id]));
   for (const v of Object.values(WORLD.items)) for (const g of [v.g, ...(v.flow ?? []).flat().map((n) => n.g)]) strokes(g); // throws when a drawing is missing
 }
@@ -95,6 +98,7 @@ const read = `<main id="main">
 <section class="first"><h1>${SITE.name}</h1><p class="lead">${esc(SITE.intro)}</p></section>
 ${part('arena', 'projects').replace('</section>', `<ul class="quietly say-list">${others.map((r) => `<li><a href="${esc(r.html_url)}">${esc(r.name)}</a> ${esc(SOURCE_NOTES[r.name] ?? r.description ?? '')}</li>`).join('')}<li><a href="${SITE.github}?tab=repositories">Everything on GitHub</a></li></ul></section>`)}
 ${part('foundry', 'work')}${part('table')}${part('integration')}${part('networks')}
+<section id="sky"><h2>What I have learned</h2><ul class="list">${SKY.map((f) => `<li><div class="row"><b>${esc(f.name)}</b><span>${esc(f.stars.map(([n]) => n).join(', '))}<br><small>${esc(f.when)}</small></span></div></li>`).join('')}</ul></section>
 <section id="path"><h2>Path</h2><div class="list words-list"><ul class="list">${CAREER.map((c) => `<li><div class="row"><b>${esc(c.period)}</b><span>${esc(c.org)}<br><small>${esc(c.role)}</small></span></div></li>`).join('')}</ul></div>
 <ul class="quietly"><li>${esc(RESEARCH.title)}. ${esc(RESEARCH.meta)}.</li>${CREDENTIALS.map((c) => `<li>${esc(c.title)}, ${esc(c.place)}. ${esc(c.when)}.</li>`).join('')}</ul></section>
 <section id="contact"><h2>What shall we build?</h2><a class="mail" href="mailto:${SITE.email}">${SITE.email.replace('@', '<wbr>@')}</a><p class="say"><a href="${SITE.linkedin}">LinkedIn</a><a href="${SITE.github}">GitHub</a></p></section>

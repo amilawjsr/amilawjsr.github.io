@@ -1,12 +1,12 @@
 /* What years of work leave behind: chapters of a career and the crafts of each domain. They are shown, not explained:
-   the sculptures and the flows in signs.js tell each one. `line` is a year at most, `know` appears only on the page in words.
+   the sculptures and the flows in signs.js tell each one. `line` is a place and its years, `know` is a list of names that light up around the sculpture.
    Only skills belong here. Never describe an employer's or a client's projects, systems, vendors, numbers or results. */
 export const CHAPTERS = [
-  { id: 'engineer', line: 'Until 2016', know: 'Electrical and electronic engineering, University of Peradeniya' },
-  { id: 'telecom', line: '2016 to 2022', know: 'Network strategy and architecture, Dialog Axiata' },
-  { id: 'integrator', line: '2022 to 2024', know: 'Solution architecture, Just In Time Technologies' },
-  { id: 'architect', line: '2024 to now', know: 'AI and enterprise architecture, Sysco LABS Sri Lanka' },
-  { id: 'breadth', know: 'Telecom, cloud, integration, security, economics, AI, people' },
+  { id: 'engineer', line: 'University of Peradeniya, until 2016', know: 'Circuits, signals, electronics, power, machines' },
+  { id: 'telecom', line: 'Dialog Axiata, 2016 to 2022', know: 'IP/MPLS, 5G transport, SD-WAN, NFV, zero trust, automation' },
+  { id: 'integrator', line: 'Just In Time Technologies, 2022 to 2024', know: 'Solution design, APIs, identity, data quality, RAG, telecom' },
+  { id: 'architect', line: 'Sysco LABS Sri Lanka, 2024 to now', know: 'Agents, context engineering, FinOps, governance, evaluation, platforms' },
+  { id: 'breadth', line: 'Ten years', know: '' },
 ];
 
 export const CRAFTS = {

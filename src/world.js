@@ -4,6 +4,7 @@ import { Group, BufferAttribute, Vector3, Quaternion, Matrix4, Euler, CubicBezie
 import { makeSpace } from './space.js';
 import { Cloud, world as shared, phone } from './cloud.js';
 import { WORLDS } from './worlds.js';
+import { globe, chart } from './sky.js';
 import { SCULPTURES } from './sculptures.js';
 import { makeSpark } from './spark.js';
 import { strokes } from './glyphs.js';
@@ -18,6 +19,7 @@ const clamp = (a, b, v) => min(b, max(a, v)), smooth = (a, b, v) => { const k = 
 const SCENE = {
   home: { art: 'emblem', behind: ['origin', [0, -3.4, -15], 4.6, 0.36], past: 'origin', sky: ['#070318', '#5427d6', '#ff74b4', '#1f8dff'] },
   journey: { art: 'ascent', behind: ['origin', [3.5, 4.5, -24], 3.6, 0.55], past: 'origin', sky: ['#0a0828', '#3f35d8', '#ffa070', '#e8488c'] },
+  sky: { art: 'sky', dim: 1.15, behind: ['pulsar', [-5.5, 5, -19], 3, 0.2], past: 'pulsar', sky: ['#060420', '#3a2cc8', '#ffb0e0', '#0f8fd8'] },
   networks: { art: 'tower', behind: ['signal', [2, -7, -26], 7, 0.05], past: 'origin', sky: ['#01081c', '#0a56d8', '#46f2ea', '#7a36ff'] },
   integration: { art: 'bridge', behind: ['season', [7.5, -1.2, -15], 3.4, 0], past: 'season', sky: ['#120410', '#b8402c', '#ffb454', '#6a3cf0'] },
   table: { art: 'city', behind: ['dawn', [0, -5.5, -20], 5, 0.05], past: 'hole', sky: ['#01100e', '#0c8a62', '#c4f26a', '#0c7ed0'] },
@@ -60,9 +62,9 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
 
   /* ---------- Places ---------- */
   function build(s, pos, quat) {
-    const st = stations[s], def = SCENE[st.id], a = thing(def.art), g = new Group(), p = { s, def, g, minis: [], cam: a.cam, art: a }; g.position.copy(pos); g.quaternion.copy(quat); scene.add(g);
-    const recipe = a.make(), still = !a.fig || a.fig.still, fig = still ? null : stamp(a.fig, hex(a.sky[2]));
-    p.main = new Cloud(fig ? (i) => (i < BODY ? fig(i) : recipe(i)) : recipe, phone ? 46000 : 116000, { m: a.m ?? 9, turn: a.cam.slice(0, 2), sway: a.cam[4], form: 0 }); g.add(p.main.points); if (def.art === 'human') { p.person = true; person(p); } p.main.share = def.dim ?? 0.86; grow(p.main);
+    const st = stations[s], def = SCENE[st.id], a = def.art === 'sky' ? globe(st.stars) : thing(def.art), g = new Group(), p = { s, def, g, minis: [], cam: a.cam, art: a }; g.position.copy(pos); g.quaternion.copy(quat); scene.add(g);
+    const recipe = a.make(), still = !a.fig || a.fig.still, fig = still || a.sky === true ? null : stamp(a.fig, hex(a.sky[2]));
+    p.main = new Cloud(fig ? (i) => (i < BODY ? fig(i) : recipe(i)) : recipe, phone ? 46000 : 116000, { m: st.stars ? 11 : a.m ?? 9, turn: a.cam.slice(0, 2), sway: a.cam[4], form: 0 }); g.add(p.main.points); if (st.stars) { p.stars = chart(st.stars); p.fields = st.stars; p.spin = 0.5; p.free = 0; p.push = 0; p.main.told(); } if (def.art === 'human') { p.person = true; person(p); } p.main.share = def.dim ?? 0.86; grow(p.main);
     if (def.behind[0] === 'hole') { const [, at, k] = def.behind; p.back = null; hang(g, W < H ? [at[0] * 0.3, at[1], at[2]] : at, k); } else { const [id, at, k, tilt] = def.behind, w = WORLDS[id]; p.back = new Cloud(w.make(), phone ? 12000 : 34000, { m: w.m, turn: [w.cam[0], tilt], form: 1 }); p.back.points.position.set(...at); p.back.points.scale.setScalar(k); p.back.share = 0.62; p.back.level = 0; g.add(p.back.points); grow(p.back); }
     p.minis = (st.items ?? []).map((id) => { const q = SCULPTURES[id], h = new Group(), c = new Cloud(q.make(), phone ? 30000 : 78000, { turn: q.cam.slice(0, 2), sway: q.cam[4], mini: 1 }); c.few = def.gallery ? (phone ? 4200 : 11000) : phone ? 2600 : 4600; c.level = 0; c.share = 1.2; h.add(c.points); g.add(h); grow(c, c.few); return { id, g: h, c, art: q, spin: 0 }; });
     arrange(p); near.push(p); return p;
@@ -81,9 +83,10 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
   }
   function arrange(p) {
     const { tall, low, nav } = view(), n = p.minis.length;
-    if (!n) p.shot = tall ? frameFor(p.cam, H * 0.3, H - nav - H * 0.08, -W * 0.12, W * 1.12) : frameFor(p.cam, H * 0.1, H - nav - H * 0.06, W * (low ? 0.36 : 0.24), W * (low ? 1 : 0.98));
+    if (p.stars) p.shot = tall ? frameFor(p.cam, H * 0.21, H - nav - H * 0.03, -W * 0.2, W * 1.2, 2.5, 2.5) : frameFor(p.cam, H * (low ? 0.1 : 0.07), H - nav, W * (low ? 0.12 : 0.2), W, 2.5, 2.55);
+    else if (!n) p.shot = tall ? frameFor(p.cam, H * 0.3, H - nav - H * 0.08, -W * 0.12, W * 1.12) : frameFor(p.cam, H * 0.1, H - nav - H * 0.06, W * (low ? 0.36 : 0.24), W * (low ? 1 : 0.98));
     else {
-      const big = p.def.gallery && !low, per = tall ? min(n, 3) : big ? Math.ceil(n / 2) : n, rows = Math.ceil(n / per), label = low ? 37 : tall ? 34 : 46, cell = (tall ? W : min(W - 40, 1240)) / per, r = tall ? min(cell * 0.32, (H * (big ? 0.66 : 0.44) - nav) / rows / 2 - label / 2) : min(low ? 23 : big ? 104 : 62, cell * 0.38, big ? (H * 0.7 - nav) / 4 - label / 2 : H * 0.085), high = r * 2 + label + (tall ? 6 : 0);
+      const big = p.def.gallery && !low, per = tall ? min(n, big && n > 9 ? 4 : 3) : big || (low && n > 9) ? Math.ceil(n / 2) : n, rows = Math.ceil(n / per), label = low ? 37 : tall ? (n > 9 ? 50 : 34) : 46, cell = (tall ? W - (n > 9 ? 16 : 0) : min(W - 40, 1240)) / per, r = tall ? min(cell * 0.32, (H * (big ? (n > 9 ? 0.74 : 0.66) : 0.44) - nav) / rows / 2 - label / 2) : min(low ? 23 : big ? 104 : 62, cell * 0.38, low && rows > 1 ? (H * 0.76 - nav) / rows / 2 - label / 2 : big ? (H * 0.7 - nav) / 4 - label / 2 : H * 0.085), high = r * 2 + label + (tall ? 6 : 0);
       const start = H - nav - rows * high + r; p.r = r;
       p.shot = big ? frameFor(p.cam, H * 0.12, H * 0.72, -W * 0.1, W * 1.1) : tall ? frameFor(p.cam, H * 0.2, start - r, -W * 0.16, W * 1.16) : frameFor(p.cam, low ? 8 : H * 0.05, start - r * 0.5, W * (low ? 0.32 : 0.23), W * (low ? 1 : 0.98));
       p.minis.forEach((m, i) => {
@@ -94,20 +97,26 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
   }
   /* The picture inside a project: the sculpture above, its machine below */
   function inside(m) {
-    const { tall, low, nav } = view(), flow = items[m.id].flow, flat = flow?.flat() ?? [], n = flat.length; m.nodes = [];
-    if (!n) { m.shot = tall ? frameFor(m.art.cam, H * 0.3, H - nav - H * 0.12, -W * 0.04, W * 1.04) : frameFor(m.art.cam, H * 0.1, H - nav - 10, W * (low ? 0.4 : 0.24), W * 0.98); return; }
+    const { tall, low, nav } = view(), flow = items[m.id].flow, flat = flow?.flat() ?? [], n = flat.length; m.nodes = []; m.halo = [];
+    if (!n) { m.shot = tall ? frameFor(m.art.cam, H * 0.3, H - nav - H * 0.12, -W * 0.04, W * 1.04) : frameFor(m.art.cam, H * 0.1, H - nav - 10, W * (low ? 0.4 : 0.24), W * 0.98); halo(m, H - nav - 20); return; }
     const per = tall ? (n > 8 ? 4 : n > 4 ? Math.ceil(n / 2) > 4 ? 4 : Math.ceil(n / 2) : n) : n, rows = Math.ceil(n / per), label = low ? 23 : 27, cell = (tall ? W - 12 : min(W - 60, max(560, n * 190))) / per, r = min(low ? 19 : tall ? 29 : H * 0.066, cell * 0.27), high = r * 2.72 + label + (tall ? 8 : 0), start = H - nav - rows * high + r * 1.36;
     m.shot = tall ? frameFor(m.art.cam, H * 0.2, start - r * 1.7, -W * 0.06, W * 1.06) : frameFor(m.art.cam, low ? 8 : H * 0.04, start - r * 1.6, W * (low ? 0.4 : 0.2), W * 0.97);
-    const step = flow.flatMap((s, i) => s.map(() => i)), z = m.shot.d * 0.12;
+    halo(m, start - r * (tall || low ? 2 : 2.4)); const step = flow.flatMap((s, i) => s.map(() => i)), z = m.shot.d * 0.12;
     m.nodes = flat.map((v, i) => { const row = floor(i / per), many = min(per, n - row * per), [x, y] = seat(W / 2 + (i % per - (many - 1) / 2) * cell, start + row * high + sin(i * 2.1 + 0.6) * r * (tall || low ? 0.22 : 0.5) - (tall || low ? 0 : r * 0.35), z, m.shot.y, m.shot.d, m.shot.sx); return { x, y, z, r: r / H * 2 * (m.shot.d - z) / NEAR, g: v.g, k: flow.length > 1 ? step[i] / (flow.length - 1) : 1 }; });
     m.links = flat.flatMap((_, i) => flat.map((_, j) => [i, j]).filter(([a, b]) => step[b] === step[a] + 1 && floor(a / per) === floor(b / per))); if (m.flow) { grown.delete(m.flow); m.flow.dispose(); m.flow = null; }
+  }
+
+  /* Names of technologies light up around a sculpture when its story is told: two columns, never at the same height */
+  function halo(m, bottom) {
+    const { tall, low } = view(), t = items[m.id].tech ?? [], n = t.length, z = m.shot.d * 0.1, high = tall ? max(H * 0.235, items[m.id].source ? 178 : 0) : H * 0.17, top = low ? 64 : tall ? high : H * 0.36, k = Math.ceil(n / 2);
+    m.halo = t.map((_, i) => { const left = !low && i >= k, j = left ? i - k : i, many = low ? n : k, gap = (bottom - top) / many, y = left ? bottom - (j + (tall ? 0.95 : 0.5)) * gap : (low ? top : high) + (j + (tall ? 0.35 : 0.5)) * (low ? gap : (bottom - high) / many), x = low ? W - 26 : tall ? (left ? 22 : W - 22) : left ? max(210, W * 0.27 + 26 * sin(j * 2.4)) : min(W * 0.9, W - 190) + 30 * sin(j * 2.1 + 1), p = seat(x, y, z, m.shot.y, m.shot.d, m.shot.sx); return { x: p[0], y: p[1], z, left: low || tall ? !left : left }; });
   }
 
   /* ---------- Where the visitor looks from ---------- */
   const V = Array.from({ length: 8 }, () => new Vector3()), Q = Array.from({ length: 5 }, () => new Quaternion()), M = new Matrix4(), E = new Euler(), UP = new Vector3(0, 1, 0);
   function pose(p, item, pos, quat) {
     const m = item ? p.minis.find((o) => o.id === item) : null, s = (m ?? p).shot, k = m ? m.k : 1; p.g.updateMatrixWorld();
-    E.set(-ay * 0.9 + my * 0.035, -ax * 1.1 - mx * 0.07, 0, 'YXZ'); Q[4].setFromEuler(E); { const z = exp(-zoom), x = -s.sx * s.d / NEAR, near = max(0, zoom) ? 1 - z : 0; pos.set(x + (aimX * W / H * s.d / NEAR) * near, s.y + aimY * s.d / NEAR * near, s.d * z); } pos.applyQuaternion(Q[4]).multiplyScalar(k); quat.copy(Q[4]);
+    { const b = calm.matches ? 0 : shared.t.value; E.set(-ay * 0.9 + my * 0.035 + (b && sin(b * 0.23) * 0.014), -ax * 1.1 - mx * 0.07 + (b && sin(b * 0.17) * (W < H ? 0.016 : 0.034)), 0, 'YXZ'); } ; Q[4].setFromEuler(E); { const z = exp(-zoom), x = -s.sx * s.d / NEAR, near = max(0, zoom) ? 1 - z : 0; pos.set(x + (aimX * W / H * s.d / NEAR) * near, s.y + aimY * s.d / NEAR * near, s.d * z); } pos.applyQuaternion(Q[4]).multiplyScalar(k); quat.copy(Q[4]);
     if (m) { pos.applyQuaternion(m.g.quaternion).add(m.g.position); quat.premultiply(m.g.quaternion); } pos.applyQuaternion(p.g.quaternion).add(p.g.position); quat.premultiply(p.g.quaternion); return m;
   }
   const paint = (sky) => { const s = sky.map(hex); return { a: mix([0.002, 0.004, 0.014], s[0], 0.4), b: mix(s[0], s[1], 0.66), c: s[2], d: mix(s[0], s[3], 0.6), ink: sky[2] }; };
@@ -166,15 +175,18 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
   const spots = [];
   function report() {
     const p = here; spots.length = 0; if (!p) return; const m = now.item ? p.minis.find((o) => o.id === now.item) : null, list = m ? m.nodes : p.minis; cam.updateMatrixWorld();
-    list.forEach((o, i) => { if (m) V[4].set(o.x, o.y, o.z).applyMatrix4(m.g.matrixWorld); else o.g.getWorldPosition(V[4]); V[4].project(cam); spots.push({ i, x: (V[4].x + 1) / 2 * W, y: (1 - V[4].y) / 2 * H, r: (m ? m.nodes[i].r / (m.shot.d - o.z) * NEAR * H / 2 * 1.36 : o.r) * exp(zoom) }); }); follow(spots, !trip || trip.t > 0.9, lit);
+    list.forEach((o, i) => { if (m) V[4].set(o.x, o.y, o.z).applyMatrix4(m.g.matrixWorld); else o.g.getWorldPosition(V[4]); V[4].project(cam); spots.push({ i, x: (V[4].x + 1) / 2 * W, y: (1 - V[4].y) / 2 * H, r: (m ? m.nodes[i].r / (m.shot.d - o.z) * NEAR * H / 2 * 1.36 : o.r) * exp(zoom) }); });
+    if (m) m.halo.forEach((o, i) => { V[4].set(o.x, o.y, o.z).applyMatrix4(m.g.matrixWorld).project(cam); spots.push({ i: i + list.length, x: (V[4].x + 1) / 2 * W, y: (1 - V[4].y) / 2 * H, r: 11, on: i < shine, side: o.left ? 'l' : 'r' }); });
+    else if (p.stars) { const [ty, tx] = p.main.u.turn.value, a = cos(ty), b = sin(ty), c = cos(tx), d = sin(tx); for (const s of p.stars) { const x = a * s.p[0] + b * s.p[2], z = a * s.p[2] - b * s.p[0], y = c * s.p[1] - d * z; V[4].set(x, y, d * s.p[1] + c * z).applyMatrix4(p.g.matrixWorld).project(cam); spots.push({ i: s.i, x: (V[4].x + 1) / 2 * W, y: (1 - V[4].y) / 2 * H, r: 14, on: s.g === field && s.i <= seen, side: s.side < 0 ? 'l' : 'r' }); } }
+    follow(spots, !trip || trip.t > 0.9, lit, p.stars && !m && field >= 0 ? `${p.fields[field].name}, ${p.fields[field].when}` : null);
   }
   /* The story of a place, told by the spark. In front of a place it visits each small world. Inside one it wakes the pictures in order, then rises into the sculpture, which answers */
-  const spark = makeSpark(scene, S.shared), tale = { key: '', t: 0, hit: -1 }, STEP = 1.05; let visit = -1, lit = -1, force = 0;
+  const spark = makeSpark(scene, S.shared), tale = { key: '', t: 0, hit: -1 }, STEP = 1.05; let visit = -1, lit = -1, force = 0, shine = 0, field = -1, seen = -1;
   const ease = (f) => f * f * (3 - 2 * f), flat = (x, y) => [(x / W * 2 - 1) * W / H, 1 - y / H * 2];
   function story(dt, t) {
-    const lamp = shared.lamp.value, m = here && now.item ? here.minis.find((o) => o.id === now.item) : null, n = spots.length, key = now.s + (now.item ?? ''); visit = -1; force *= exp(-dt * 1.1); shared.force.value = force; lamp[2] *= exp(-dt * 3);
-    if (calm.matches) { lit = 99; if (m?.flow) m.flow.u.focus.value = 99; return; }
-    if (tale.key !== key) { tale.key = key; tale.t = -0.25; tale.hit = -1; lit = -1; spark.rest(); }
+    const lamp = shared.lamp.value, m = here && now.item ? here.minis.find((o) => o.id === now.item) : null, n = m ? m.nodes.length : here?.minis.length ?? 0, key = now.s + (now.item ?? ''); visit = -1; force *= exp(-dt * 1.1); shared.force.value = force; lamp[2] *= exp(-dt * 3);
+    if (here?.stars && !m) return heavens(dt, t); if (calm.matches) { lit = shine = 99; if (m?.flow) m.flow.u.focus.value = 99; return; }
+    if (tale.key !== key) { tale.key = key; tale.t = -0.25; tale.hit = -1; lit = -1; shine = 0; spark.rest(); }
     if (m?.flow) m.flow.u.focus.value = max(0, tale.focus ?? 0) + 0.001; if (tale.t < 0) tale.focus = 0;
     if (!here || waiting || (trip && !(trip.t > 0.8))) { spark.rest(); return; }
     tale.t += dt; if (tale.t < 0) return; (m ? m.g : here.g).getWorldPosition(V[4]); V[4].project(cam); const mid = [V[4].x * W / H, V[4].y + 0.06], put = (x, y, wide, power) => { spark.fly(x, y, t, dt); lamp[0] = x; lamp[1] = y; lamp[2] = max(lamp[2], power); lamp[3] = 1 / (wide * wide); };
@@ -185,8 +197,26 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
     const u = tale.t - n * span; tale.focus = n + 0.4 + u; lit = n;
     if (u < 1) { const a = P(n - 1), e = ease(u); put(a[0] + (mid[0] - a[0]) * e + sin(PI * e) * 0.24, a[1] + (mid[1] - a[1]) * e, 0.2, 0.9); return; }
     if (tale.hit < n) { tale.hit = n; spark.burst(...mid, t, phone ? 260 : 700, 1.7); force = 1.1; blast = { x: mid[0], y: mid[1], s: 0.45, t: 0 }; flash = max(flash, 0.1); m.c.level = 1.9; }
-    if (u < 9) { const a = u * 1.5, w = min(1, u - 1); put(mid[0] + cos(a) * 0.6 * w, mid[1] + sin(a * 1.31) * 0.34 * w, 0.24, 0.6); return; }
-    tale.focus = (n + 0.4) * max(0, 1 - (u - 9) / 1.4); lit = floor(tale.focus) - 1; if (u > 10.4) { tale.t = 0; tale.hit = -1; } // it falls back to dust, and begins again
+    const h = m.halo, up = 1.25 + h.length * 0.62, end = max(9, up + 6); // the names light up, one after the other
+    if (h.length && u < up) { const k = (u - 1.25) / 0.62, i = floor(max(0, k)), f = max(0, k - i), A = (j) => { if (j < 0) return mid; const o = h[j]; V[6].set(o.x, o.y, o.z).applyMatrix4(m.g.matrixWorld).project(cam); return [V[6].x * W / H, V[6].y]; }, a = A(i - 1), b = A(i), e = ease(min(1, f * 1.5)); if (k > 0) put(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e + sin(PI * e) * 0.1, 0.12, 0.7); if (f > 0.62 && shine <= i) { shine = i + 1; spark.burst(b[0], b[1], t, phone ? 26 : 60, 0.32); } return; }
+    shine = u < end ? h.length : 0;
+    if (u < end) { const a = u * 1.5, w = min(1, u - up + 0.2); put(mid[0] + cos(a) * 0.6 * w, mid[1] + sin(a * 1.31) * 0.34 * w, 0.24, 0.6); return; }
+    tale.focus = (n + 0.4) * max(0, 1 - (u - end) / 1.4); lit = floor(tale.focus) - 1; if (u > end + 1.4) { tale.t = 0; tale.hit = -1; } // it falls back to dust, and begins again
+  }
+  /* The globe of stars tells a career: field after field turns to the front and lights up, star by star. A hand can turn it at any time */
+  const turnTo = (a, b) => { const d = (b - a) % TAU; return d > PI ? d - TAU : d < -PI ? d + TAU : d; };
+  function heavens(dt, t) {
+    const p = here, S = p.stars, N = S.length, u = p.main.u.focus, lamp = shared.lamp.value;
+    if (tale.key !== now.s + '') { tale.key = now.s + ''; tale.t = -0.6; tale.at = 0; tale.hit = -1; tale.rest = 0; field = -1; seen = -1; u.value = 0.2; p.spin = -S[0].w + 0.9; spark.rest(); }
+    if (p.free > 0 || calm.matches) { // turned by hand: whatever faces the visitor shines
+      p.free -= dt; p.spin += p.push * dt; p.push *= exp(-dt * 2.4); let best = 9; if (calm.matches && field < 0) p.spin = -S.find((s) => s.g === 1).w; for (const s of S) { const d = abs(turnTo(p.spin, -s.w)); if (d < best) { best = d; field = s.g; } } seen = N; u.value += (N + 2 - u.value) * min(1, dt * 3); if (calm.matches) u.value = N + 2; tale.at = S.find((s) => s.g === field).i; tale.t = 0; spark.rest(); return; }
+    if (waiting || (trip && !(trip.t > 0.8))) { spark.rest(); return; } tale.t += dt; if (tale.t < 0) return;
+    const at2 = (s) => { const o = spots[s.i]; return o ? flat(o.x, o.y) : [0, 0]; }, put = (x, y) => { spark.fly(x, y, t, dt); lamp[0] = x; lamp[1] = y; lamp[2] = max(lamp[2], 0.7); lamp[3] = 90; };
+    if (tale.at >= N) { // everything at once
+      const f = (tale.end = (tale.end ?? 0) + dt); field = -1; seen = -1; p.spin += dt * (0.25 + 1.5 * exp(-f)); if (tale.hit < 0) { tale.hit = 1; const [x, y] = [W < H ? 0 : 0.2, 0]; spark.burst(x, y, t, phone ? 260 : 700, 1.8); force = 1.1; blast = { x, y, s: 0.45, t: 0 }; flash = max(flash, 0.12); p.main.level = 1.9; } const a = f * 1.4; put((W < H ? 0 : 0.2) + cos(a) * 0.8, sin(a * 1.3) * 0.55);
+      u.value = f < 6 ? N + 2 : max(0.2, (N + 2) * (1 - (f - 6) / 2)); if (f > 8) { tale.at = 0; tale.end = 0; tale.hit = -1; } return; }
+    const i = floor(tale.at), s = S[i], away = turnTo(p.spin, -s.w); p.spin += away * (1 - exp(-dt * 3.4)); if (field !== s.g) { if (tale.rest < 1.5 && field >= 0 && u.value > 1) { tale.rest += dt; p.spin -= away * (1 - exp(-dt * 3.4)); return; } tale.rest = 0; field = s.g; seen = i - 1; }
+    if (abs(away) > 0.3) { spark.rest(); return; } tale.at = min(N, tale.at + dt * 2.5); const f = tale.at - i, a = i && S[i - 1].g === s.g ? at2(S[i - 1]) : [at2(s)[0], at2(s)[1] + 0.5], b = at2(s), e = ease(min(1, f * 1.4)); put(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e); u.value = max(u.value, i + min(1, f) + 0.06); if (f > 0.6 && seen < i) { seen = i; spark.burst(...b, t, phone ? 30 : 70, 0.35); }
   }
   let last = 0;
   function frame(ms) {
@@ -196,7 +226,7 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
     if (!trip) { ax *= exp(-dt * 0.12); ay *= exp(-dt * 0.35); zoom += (zoomWant - zoom) * (1 - exp(-dt * 9)); } move(step);
     if (moodWant) { mood ??= moodWant; const k = 1 - exp(-dt * (trip?.kind === 'fly' ? 1.5 : 2.4)); mood = { a: mix(mood.a, moodWant.a, k), b: mix(mood.b, moodWant.b, k), c: mix(mood.c, moodWant.c, k), d: mix(mood.d, moodWant.d, k), ink: moodWant.ink }; for (const n of ['a', 'b', 'c', 'd']) S.shared[n].value.set(...mood[n]); }
     S.shared.born.value += (bornWant - S.shared.born.value) * (1 - exp(-dt * 0.9));
-    for (const p of near) { p.main.tick(dt, 0, p.person ? max(few, 0.85) : few); p.back?.tick(dt, t * 0.004, few); p.minis.forEach((m, i) => { const over = (hot === i || visit === i) && p === here && !now.item, on = m.on ? 1 : hot === i ? 1.28 : over ? 1.2 : 1; m.size = lerp(m.size ?? 1, on, min(1, dt * 7)); m.g.scale.setScalar(m.k * m.size); m.spin = m.on ? m.spin * exp(-dt * 2.2) : m.spin + dt * (over ? 1.4 : 0.22); m.c.limit = m.on ? undefined : max(m.c.few, floor((m.c.limit ?? m.c.made) * exp(-dt * 1.6))); if (over) m.c.level = min(2, m.c.level + dt * 5); m.c.tick(dt, sin(m.spin) * (m.on ? 1 : 0.6), few); m.c.u.mini.value += ((m.on ? 0 : 1) - m.c.u.mini.value) * min(1, dt * 2.5); if (m.flow) { m.flow.u.form.value = clamp(0, 1, m.flow.u.form.value + dt * (m.on && (!trip || trip.t > 0.5) ? 0.8 : -1.5)); if (calm.matches && m.on) m.flow.u.form.value = 1; m.flow.tick(dt, 0, 1); } }); }
+    for (const p of near) { p.main.tick(dt, p.spin ?? 0, p.person ? max(few, 0.85) : few); p.back?.tick(dt, t * 0.004, few); p.minis.forEach((m, i) => { const over = (hot === i || visit === i) && p === here && !now.item, on = m.on ? 1 : hot === i ? 1.28 : over ? 1.2 : 1; m.size = lerp(m.size ?? 1, on, min(1, dt * 7)); m.g.scale.setScalar(m.k * m.size); m.spin = m.on ? m.spin * exp(-dt * 2.2) : m.spin + dt * (over ? 1.4 : 0.22); m.c.limit = m.on ? undefined : max(m.c.few, floor((m.c.limit ?? m.c.made) * exp(-dt * 1.6))); if (over) m.c.level = min(2, m.c.level + dt * 5); m.c.tick(dt, sin(m.spin) * (m.on ? 1 : 0.6), few); m.c.u.mini.value += ((m.on ? 0 : 1) - m.c.u.mini.value) * min(1, dt * 2.5); if (m.flow) { m.flow.u.form.value = clamp(0, 1, m.flow.u.form.value + dt * (m.on && (!trip || trip.t > 0.5) ? 0.8 : -1.5)); if (calm.matches && m.on) m.flow.u.form.value = 1; m.flow.tick(dt, 0, 1); } }); }
     if (wonder) { wonder.tick(dt, 0, few); if (!wonder.want && wonder.level < 0.005) { grown.delete(wonder); wonder.dispose(); wonder = null; } }
     if (!trip && S.leg.on.value > 0.001) S.leg.on.value += ((now.item ? 0.03 : 0.14) - S.leg.on.value) * min(1, dt * 2);
     if (here) { const L = S.loom, u = L.material.uniforms.on, near = !trip || trip.kind === 'dive' || trip.t > 0.6; if (L.parent !== here.g && near) { here.g.add(L); u.value = 0; } u.value += ((near ? (now.item ? 0.2 : 0.8) : 0) - u.value) * min(1, dt * 1.6); L.visible = u.value > 0.01; }
@@ -224,9 +254,10 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
     /* Come closer or step back. x and y say where to look, from -1 to 1. Returns how close the visitor now wants to be */
     zoom(by, x, y) { if (trip) return 0; if (by > 0 && x !== undefined) { const k = zoomWant < 0.05 ? 1 : 0.25; aimX += (clamp(-0.6, 0.6, x) - aimX) * k; aimY += (clamp(-0.35, 0.6, y) - aimY) * k; } return (zoomWant = clamp(-0.7, now.item || !here?.minis.length ? 1.15 : 0.85, zoomWant + by)); },
     settle() { zoomWant = 0; }, get closeness() { return zoomWant; },
+    tilt(x, y) { mx = x; my = y; },
     /* An impatient visitor arrives sooner */
     hurry() { if (trip) trip.rate = 3.2; },
-    drag(x, y) { ax = clamp(-1.1, 1.1, ax + x / W * 1.6); ay = clamp(-0.45, 0.45, ay + y / H * 0.9); },
+    drag(x, y, dt = 0.016) { if (here?.stars && !now.item && !trip) { const d = x / H * 2.6; here.spin += d; here.push = clamp(-4, 4, d / max(dt, 0.008)); here.free = 5; x *= 0.12; } ax = clamp(-1.1, 1.1, ax + x / W * 1.6); ay = clamp(-0.45, 0.45, ay + y / H * 0.9); },
     /* Let there be light */
     async enter() { if (!waiting) return; waiting = false; bang = 0; flash = 1.5; blast = { x: 0, y: 0, s: 1, t: 0 }; bornWant = 1; S.shared.born.value = 0.25; await go({ s: 0, item: null }, { long: 330, span: 4.8 }); },
     info() { return { few: +few.toFixed(2), cap, places: near.length, form: here?.main.u.form.value, made: here?.main.made, calls: S.gl.info.render.calls, slow: +slow.toFixed(3) }; },

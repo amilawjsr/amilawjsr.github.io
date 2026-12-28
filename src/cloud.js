@@ -25,6 +25,7 @@ vec3 move(int s,vec4 q,vec4 r,inout vec3 c){
     float g=fract(f+t*.11); p=vec3(0.,1.2,0.)+p*g; c*=pow(1.-g,1.4)*smoothstep(0.,.06,g)*(.7+beat.x*.9); return p;
   }
   if(k>8.5){ c*=.55+.45*sin(t*(.6+r.x*2.)+r.y*40.); return p; }
+  if(s==11){ if(k>5.) c*=.7+.6*beat.x; else if(k>.9){ c*=.4+1.6*pow(.5+.5*sin(6.28318*(fract(k)*2.-t*.3)),8.); } else c*=.75+.35*sin(t*(.7+r.x*2.)+r.y*40.); return p; }
   if(s==0){ float a=t*.07,x=length(p.xz); p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz; p.y+=sin(x*3.-t*1.1)*.05*beat.x; p*=1.+beat.x*.05; c*=.8+beat.z*.5*step(.8,r.z)+beat.x*.25*exp(-x); }
   else if(s==1){ if(k>1.5){ float d=length(p.xz-vec2(.4,-2.)); p.y+=.13*sin(p.x*1.3+t*.8)+.1*sin(p.z*1.7-t*1.05+p.x*.5)+.05*sin(p.x*3.1-t*1.7+p.z*2.);
       float w=pow(.5+.5*sin(d*1.7-t*1.5),14.); p.y+=w*.12*(.4+beat.x); c+=vec3(.12,.5,.6)*w*(.25+beat.y*.9)*exp(-d*.16); c*=.75+.5*sin(t*2.+r.x*50.)*r.y; } else p.y+=sin(t*.25)*.04; }
@@ -59,13 +60,14 @@ void main(){
   vec3 a=c.rgb; bool person=p.w>7.9&&p.w<8.5; vec3 q=move(M,p,r,a);
   float cy=cos(turn.x),sy=sin(turn.x),cx=cos(turn.y),sx=sin(turn.y);
   if(!person){ q.xz=mat2(cy,-sy,sy,cy)*q.xz; q.yz=mat2(cx,sx,-sx,cx)*q.yz; }
+  if(M==11) a*=mix(.13,1.,smoothstep(-.6,1.9,q.z)); // the far side of the globe is faint
   // Before it is a thing it is a stream of energy, turning around the way the visitor comes from
   float wait=r.x*.42+.13*r.y,e=smoothstep(wait,wait+.45,form),mid=sin(3.14159*e); e=e*e*(3.-2.*e);
   if(form<.999){ float w=6.28318*r.z+(1.-e)*4.+t*.3,R=.7+9.*r.y*r.y; vec3 s=vec3(cos(w)*R,sin(w)*R,(fract(r.w*7.)-.4)*64.); q=mix(s,q,e)+flow(q*.5+r.xyz,t*.4)*mid*.7; a=a*(.45+.55*e)*(1.+mid*1.1)+vec3(.25,.35,.6)*mid*.12; }
   // A picture is only dust until the spark arrives
   if(o>0.){ float l=smoothstep(o-.28,o+.06,focus),w=1.-l; q+=flow(q*2.1+r.xyz*5.,t*.35)*w*w*.2; a*=.07+.93*l+2.2*l*smoothstep(o+.9,o,focus); }
   // Colours drift, and a wave of light runs through everything with the music
-  if(!person&&M!=10){ a=mix(a,a.gbr,.2*pow(.5+.5*sin(t*.33+q.y*.7+q.x*.45),2.)); a*=1.+(.5+1.3*beat.x)*pow(.5+.5*sin(length(q)*1.7-t*1.8),22.); }
+  if(!person&&M!=10&&M!=11){ a=mix(a,a.gbr,.2*pow(.5+.5*sin(t*.33+q.y*.7+q.x*.45),2.)); a*=1.+(.5+1.3*beat.x)*pow(.5+.5*sin(length(q)*1.7-t*1.8),22.); }
   vec4 v=modelViewMatrix*vec4(q,1.); gl_Position=projectionMatrix*v; float z=-v.z/scale;
   // The visitor's hand stirs the particles, and they light up around it
   { vec2 s=gl_Position.xy/max(gl_Position.w,.001)*vec2(hand.w,1.)-hand.xy; float g=dot(s,s),h=exp(-g*16.); a*=1.+h*(.35+1.5*hand.z); gl_Position.xy+=(vec2(-s.y,s.x)*1.1+s*.5)*h*hand.z*vec2(1./hand.w,1.)*gl_Position.w*(.35+r.y); }

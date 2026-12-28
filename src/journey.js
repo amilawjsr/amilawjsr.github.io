@@ -32,16 +32,19 @@ function tell() {
   if (s.start && !it) { const b = make('button', { type: 'button', className: 'key' }, s.start); b.onclick = next; list.push(b); }
   if (!it) (s.links ?? []).forEach(([n, href], i) => list.push(make('a', { href, className: i ? '' : 'key' }, n)));
   acts.replaceChildren(...list);
-  const things = it ? (it.flow ?? []).flat().map((n) => make('div', {})).map((e, i) => { e.append(make('span', {}, it.flow.flat()[i].word)); return e; }) : (s.items ?? []).map((id) => { const e = make('button', { type: 'button' }); e.append(make('span', {}, items[id].word)); e.onclick = () => travel({ s: now.s, item: id }); return e; });
+  const star = (name) => { const e = make('div', { className: 'star' }); e.append(make('i', {}), make('span', {}, name)); return e; };
+  const things = s.stars && !it ? s.stars.flatMap((f) => f.stars).map(([name, id]) => { const e = make('button', { type: 'button', className: 'star', tabIndex: -1 }); e.append(make('i', {}), make('span', {}, name)); e.onclick = () => travel(named(id)); return e; }) : it ? (it.flow ?? []).flat().map((n) => make('div', {})).map((e, i) => { e.append(make('span', {}, it.flow.flat()[i].word)); return e; }).concat((it.tech ?? []).map(star)) : (s.items ?? []).map((id) => { const e = make('button', { type: 'button' }); e.append(make('span', {}, items[id].word)); e.onclick = () => travel({ s: now.s, item: id }); if (!items[id].live) return e;
+    const box = make('div', { className: 'pick' }), go = out(items[id].live, '', false); go.className = 'quick'; go.title = go.ariaLabel = `Open ${items[id].word}`; go.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L17 7M9.5 7H17v7.5"/></svg>'; box.append(e, go); return box; });
   things.forEach((e, i) => { e.onpointerenter = e.onfocus = () => world.hover(i); e.onpointerleave = e.onblur = () => world.hover(-1); }); nodes.replaceChildren(...things);
   void text.offsetWidth; text.classList.add('in');
 }
 /* Called for every frame with the place of each small world on the screen */
 let spots = [];
-function follow(list, still, lit) {
+function follow(list, still, lit, say) {
+  if (say && text.classList.contains('in') && line.textContent !== say) line.textContent = say;
   spots = list; const close = world?.closeness ?? 0; text.classList.toggle('faint', close > 0.3);
   nodes?.classList.toggle('on', still && nodes.children.length > 0 && text.classList.contains('in'));
-  if (nodes?.children.length === list.length) for (const v of list) { const d = v.r * 2, e = nodes.children[v.i]; if (now.item) e.classList.toggle('lit', v.i <= lit); e.style.cssText = `width:${d.toFixed(1)}px;height:${d.toFixed(1)}px;transform:translate(${(v.x - v.r).toFixed(1)}px,${(v.y - v.r).toFixed(1)}px)`; }
+  if (nodes?.children.length === list.length) for (const v of list) { const d = v.r * 2, e = nodes.children[v.i]; if (v.side) { e.classList.toggle('lit', v.on); e.classList.toggle('l', v.side === 'l'); } else if (now.item) e.classList.toggle('lit', v.i <= lit); e.style.cssText = `width:${d.toFixed(1)}px;height:${d.toFixed(1)}px;transform:translate(${(v.x - v.r).toFixed(1)}px,${(v.y - v.r).toFixed(1)}px)`; }
 }
 
 /* ---------- The map ---------- */
@@ -98,12 +101,12 @@ function listen(canvas) {
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'mouse') world.point(e); const p = down.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
     if (down.size === 2) { const g = gap(), [a, b] = [...down.values()]; if (!turned && wide) turned = zoom(Math.log(g / wide) * 1.3, ...at((a.x + b.x) / 2, (a.y + b.y) / 2)); wide = g; return; }
-    if (Math.hypot(p.x - start.x, p.y - start.y) > 8) start.moved = true; if (start.moved && !start.two) world.drag(dx, dy);
+    if (Math.hypot(p.x - start.x, p.y - start.y) > 8) start.moved = true; if (start.moved && !start.two) { world.drag(dx, dy, (e.timeStamp - (start.last ?? start.t)) / 1000); start.last = e.timeStamp; }
   }, { passive: true });
   addEventListener('pointerdown', (e) => { const on = nodes.contains(e.target); if (e.button || (e.target !== canvas && !on)) return; if (!down.size) { start = { x: e.clientX, y: e.clientY, t: e.timeStamp, on }; turned = false; } down.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (down.size === 2) { start.two = true; wide = gap(); } if (!on) try { canvas.setPointerCapture(e.pointerId); } catch { /* already gone */ } });
   addEventListener('pointerup', (e) => {
     if (!down.delete(e.pointerId) || down.size || start.two) return; const x = e.clientX - start.x, y = e.clientY - start.y, quick = e.timeStamp - start.t < 500;
-    if (!start.moved) { if (!start.on) tap(); } else if (e.pointerType === 'touch' && quick && Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.6 && !body.classList.contains('arriving')) (x < 0 ? next : prev)();
+    if (!start.moved) { if (!start.on) tap(); } else if (e.pointerType === 'touch' && quick && !(stations[now.s].stars && !now.item) && Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.6 && !body.classList.contains('arriving')) (x < 0 ? next : prev)();
   });
   addEventListener('pointercancel', (e) => down.delete(e.pointerId));
   nodes.addEventListener('click', (e) => { if (e.detail && (start?.moved || start?.two)) { e.preventDefault(); e.stopPropagation(); } }, true); // a drag or a pinch that began on a name is not a choice
@@ -112,6 +115,8 @@ function listen(canvas) {
     const by = -Math.max(-120, Math.min(120, e.deltaY * (e.deltaMode ? 30 : 1))) * (e.ctrlKey ? 0.012 : 0.0028); rest = zoom(by, ...at(e.clientX, e.clientY));
   }, { passive: false });
 }
+/* A phone is a window: tilt it and the universe moves behind the glass. Only where that needs no permission */
+if (matchMedia('(pointer: coarse)').matches && typeof DeviceOrientationEvent !== 'undefined' && !DeviceOrientationEvent.requestPermission && !calm.matches) { let g0 = null, b0 = 0; const hold = (v) => Math.max(-1, Math.min(1, v)); addEventListener('deviceorientation', (e) => { if (e.gamma === null || !world) return; if (g0 === null || Math.abs(e.gamma - g0) > 60) { g0 = e.gamma; b0 = e.beta; } g0 += (e.gamma - g0) * 0.01; b0 += (e.beta - b0) * 0.01; world.tilt(hold((e.gamma - g0) / 16) * 2, hold((e.beta - b0) / 16) * 2); }); }
 addEventListener('keydown', (e) => {
   if (!world || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('#words')) return;
   if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') prev(); if (e.key === 'Escape' && !places.hidden) return list(false); if (['ArrowUp', 'Escape', 'Backspace'].includes(e.key)) leave(); if (e.key === '+' || e.key === '=') zoom(0.4, undefined, undefined, true); if (e.key === '-') $('#out').click(); if (e.key === 'ArrowDown' && !now.item && stations[now.s].items) travel({ s: now.s, item: stations[now.s].items[0] });

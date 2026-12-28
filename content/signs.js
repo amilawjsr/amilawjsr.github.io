@@ -7,6 +7,7 @@ export const SIGN = {
   listening: ['speech', 'Solution design'], events: ['arrows', 'APIs and events'], identity: ['finger', 'Identity'], recall: ['book', 'Knowledge and RAG'],
   finops: ['scale', 'FinOps'], worth: ['glass', 'AI economics'], flow: ['infinity', 'Delivery'], threats: ['maze', 'Threat modelling'], fluency: ['flame', 'AI fluency'], teams: ['people', 'Small teams'],
   context: ['graph', 'Context'], agents: ['swarm', 'Agents'], reliability: ['lens', 'Reliability'], gateway: ['gate', 'Gateways'], evolution: ['dna', 'AI-native delivery'], evaluation: ['peak', 'Evaluation'],
+  direct2cell: ['phone', 'Direct to Cell'], 'segment-routing-atlas': ['path', 'Segment Routing'], 'transformer-atlas': ['layers', 'Transformers'],
   musica: ['song', 'MUSICA'], lkeconomy: ['coin', 'LKEconomy'], 'lk-tax-calculator': ['pie', 'LK Tax'], 'mcp-a2a-mastery': ['crane', 'MCP & A2A'], 'context-layer': ['layers', 'Context Layer'],
   'autonomous-networks-atlas': ['town', 'AN Atlas'], 'autonomous-networks': ['rings', 'Nexus 3D'], 'an-visual-atlas': ['eye', 'Visual Atlas'], 'autonomous-quiz-arena': ['arena', 'QuizAN'], 'autonomous-networks-quiz-battle': ['duel', 'NetRush'],
 };
@@ -41,6 +42,9 @@ export const HOW = {
   gateway: 'swarm:Askers > gate:Door > gauge:Limits + drum:Memory > chip:Models',
   evolution: 'people:People > layers:Context > dna:Craft > pulse:Signals > loop:Learn',
   evaluation: 'leaf:Rules > swarm:Attempts > bars:Evidence > flag:Truth',
+  direct2cell: 'phone:Phone > pulse:Wave > globe:Orbit > tower:Ground > person:Someone',
+  'segment-routing-atlas': 'house:Site > layers:Instructions > path:Path > lens:Packet > book:Standards',
+  'transformer-atlas': 'code:Token > arrows:Meaning > eye:Attention > layers:Layers > spark:Next',
   musica: 'song:Song > pulse:Tempo + lens:Moments > eye:Looks > frame:Video',
   lkeconomy: 'coin:Money > town:Town > clock:History > globe:Neighbours > speech:Languages',
   'lk-tax-calculator': 'coin:Salary > pie:Tax + shield:Savings > house:Home',
