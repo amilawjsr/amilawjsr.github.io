@@ -7,11 +7,15 @@ export function chart(groups) {
   let i = 0; return groups.flatMap((s, g) => s.stars.map(([name, to], j) => { const n = s.stars.length, side = j % 2 ? 1 : -1, high = min(0.82, n * 0.095), a = high * (1 - 2 * (j + 0.5) / n), w = g / groups.length * TAU, o = w + side * (0.1 + 0.075 * (0.5 + 0.5 * sin(j * 2.3 + g * 1.7))) / cos(a);
     return { i: i++, g, w, name, to, side, p: [sin(o) * cos(a) * RAD, sin(a) * RAD, cos(o) * cos(a) * RAD] }; }));
 }
-export function globe(groups) {
+export function globe(groups, ties = []) {
   const S = chart(groups), W = [1, 0.97, 0.9], one = () => S[floor(R() * S.length)], ball = (r) => { const u = R() * 2 - 1, a = R() * TAU, s = sqrt(1 - u * u); return [cos(a) * s * r, u * r, sin(a) * s * r]; };
   const near = S.map((s) => S.filter((o) => o !== s && o.g === s.g).sort((a, b) => Math.hypot(...a.p.map((v, i) => v - s.p[i])) - Math.hypot(...b.p.map((v, i) => v - s.p[i]))).slice(0, 2));
   const over = (a, b, f, lift = 1) => { const v = a.map((x, i) => x + (b[i] - x) * f), l = Math.hypot(...v); return v.map((x) => x / l * RAD * lift); };
-  return { sky: true, cam: [0, 0.1, 6.6, 0, 0], sky3: null, make: () => () => {
+  const T = ties.map(([a, b], i) => [S.find((s) => s.name === a), S.find((s) => s.name === b), i]), N = S.length;
+  return { sky: true, cam: [0, 0.1, 6.6, 0, 0], make: () => () => {
+    if (T.length && R() < 0.3) { // what one field gave to another
+      const [a, b, i] = T[floor(R() * T.length)], f = R(), k = floor(R() * 3) - 1, far = Math.hypot(...a.p.map((v, j) => v - b.p[j])) / RAD; let p = a.p.map((v, j) => v + (b.p[j] - v) * f); if (Math.hypot(...p) < 0.5) p = p.map((v, j) => v + [0, 1, 0][j] * 0.6);
+      const l = Math.hypot(...p), r = RAD * (1 + (0.12 + 0.2 * far + k * 0.006) * sin(PI * f)); return out(...p.map((v) => v / l * r), string(2 + i % 6, f), mix(INK[a.g], INK[b.g], f), 1, 0.3).concat(N + 0.6 + i / T.length * 2.4 + f * 0.8); }
     const q = R();
     if (q < 0.2) { const s = one(), v = ball(Math.abs(G()) * 0.045); return out(s.p[0] + v[0], s.p[1] + v[1], s.p[2] + v[2], 0, mix(INK[s.g], W, 0.65), 0.75, 0.2 + R() * 0.45).concat(s.i + 1); } // the star
     if (q < 0.31) { const s = one(), a = R() * TAU, n = Math.hypot(s.p[0], s.p[2]), x = [s.p[2] / n, 0, -s.p[0] / n], r = 0.1 + 0.03 * floor(R() * 2), h = 1.01; return out(s.p[0] * h + x[0] * cos(a) * r, s.p[1] * h + sin(a) * r, s.p[2] * h + x[2] * cos(a) * r, 1 + min(0.998, a / TAU), INK[s.g], 0.6, 0.14).concat(s.i + 1); } // and its orbit

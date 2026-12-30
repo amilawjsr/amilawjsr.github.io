@@ -15,6 +15,7 @@ The emblem (`assets/brand/`) says the same in one sign. It is a standing figure 
 - Cosmic rays that shower and curl in the background are `src/rays.js`.
 - A click on open space goes on. Scroll or pinch to zoom: close enough to a project opens it, far enough back leaves it. Drag to look around, flick to move, or use the arrow keys and Escape.
 - `/read/` holds the same in words, for people in a hurry and browsers without WebGL.
+- The round play button lets the journey play by itself: every place and every craft in turn, moving on when the music swells, and back to the start. It begins after the opening. A touch, key or scroll pauses it for a while, the button stops it.
 
 ## Run it
 

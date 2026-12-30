@@ -8,6 +8,12 @@ export const CONTEXT_LAYER = {
 };
 
 export const APPS = [
+  { repo: 'context-atlas', title: 'Context Atlas', live: live('context-atlas'),
+    text: 'See how an AI finds the right page before it answers. Thirteen small labs on RAG, GraphRAG, agentic search and what goes wrong when context rots.',
+    stack: 'RAG, GraphRAG, Agentic search, React Flow, TypeScript' },
+  { repo: 'mila', title: 'Mila', live: live('mila'),
+    text: 'Pick groceries, then compare Sri Lankan supermarkets: prices, brands and the cost of getting there.',
+    stack: 'React, TypeScript, Leaflet, Price data' },
   { repo: 'direct2cell', title: 'Direct to Cell', live: live('direct2cell'), source: 'https://github.com/amilawjsr/amilawjsr.github.io/tree/main/sites/direct2cell',
     text: 'Touch a phone, become the wave, and ride it to a satellite or a cell tower in 3D. Then see how the standards behind it connect.',
     stack: '3GPP NTN, Radio, WebGL, Voice' },
@@ -45,6 +51,7 @@ export const LEARNING = {
 
 /* Plain descriptions for the source list. */
 export const SOURCE_NOTES = {
+  'dlb-redesign': 'A redesign concept for a lottery website. Not the official site.',
   'ml-models-atlas': 'A visual atlas of machine learning models. Just begun.',
   'knowledge-repo': 'The notes that Context Layer writes and maintains.',
   'homebrew-musica': 'Install MUSICA on macOS with Homebrew.',

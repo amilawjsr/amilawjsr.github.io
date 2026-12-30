@@ -68,11 +68,29 @@ let trip = 0;
 async function travel(to, push = true) {
   if (!world || (to.s === now.s && to.item === now.item) || body.classList.contains('arriving')) return;
   const mine = ++trip; now = to; text.classList.remove('in'); nodes.classList.remove('on'); chart(); signs(); list(false); world.hover(-1);
-  if (push) try { history.pushState(null, '', address(to)); } catch { /* inside a preview frame */ }
+  if (push) try { history[push === 'tour' ? 'replaceState' : 'pushState'](null, '', address(to)); } catch { /* inside a preview frame */ }
   const it = items[to.item]; document.title = it ? `${it.word} | ${NAME}` : to.s ? `${stations[to.s].word} | ${NAME}` : NAME;
   const there = world.go(to); setTimeout(() => { if (!text.classList.contains('in')) nodes.replaceChildren(); }, 320);
   await Promise.race([there, new Promise((r) => setTimeout(r, calm.matches ? 0 : 60000))]); if (mine === trip) tell();
 }
+
+/* ---------- The tour: everything, one after the other, with the music, and then again from the start ---------- */
+/* A hand on the screen pauses it. Left alone for a while, it goes on from wherever the visitor is. The button turns it on and off */
+const play = $('#play'), order = stations.flatMap((s, i) => [{ s: i, item: null }, ...(s.items ?? []).map((id) => ({ s: i, item: id }))]), tour = { on: false, hold: 0, ready: 0, lock: null };
+const hold = (ms) => { tour.hold = Math.max(tour.hold, performance.now() + ms); tour.ready = 0; }, seat = () => order.findIndex((o) => o.s === now.s && o.item === now.item);
+async function awake() { try { if (tour.on && !document.hidden) tour.lock ??= await navigator.wakeLock?.request('screen'); else { await tour.lock?.release(); tour.lock = null; } tour.lock?.addEventListener('release', () => { tour.lock = null; }, { once: true }); } catch { /* the screen may sleep */ } }
+function roll(on) {
+  tour.on = on; tour.hold = performance.now() + 500; tour.ready = 0; play.setAttribute('aria-pressed', on); play.title = play.ariaLabel = on ? 'Pause the journey' : 'Play the whole journey'; text.ariaLive = on ? 'off' : 'polite'; body.classList.toggle('touring', on); if (!on) body.classList.remove('alone'); awake();
+}
+play.onclick = () => { roll(!tour.on); try { sessionStorage.setItem('tour', tour.on ? 'on' : 'off'); } catch { /* private mode */ } };
+for (const [n, ms] of [['pointerdown', 25000], ['wheel', 25000], ['keydown', 25000], ['popstate', 25000], ['pointermove', 5000]]) addEventListener(n, (e) => { if (n === 'keydown' || !(e.target instanceof Node && play.contains(e.target))) hold(e.pointerType === 'touch' ? 25000 : ms); }, { capture: true, passive: true });
+document.addEventListener('visibilitychange', awake);
+setInterval(() => {
+  if (!world) return; const t = performance.now(), alone = tour.on && t > tour.hold; world.tour(alone); body.classList.toggle('alone', alone); play.style.setProperty('--p', `${((seat() + 1) / order.length * 100).toFixed(1)}%`);
+  if (!alone || document.hidden || world.moving || body.classList.contains('arriving') || !places.hidden || !text.classList.contains('in') || $('#acts > :hover, #acts > :focus-visible, .quick:hover')) return;
+  if (!world.over) { tour.ready = 0; return; } tour.ready ||= t; // the next flight begins when the music swells
+  if (world.swell || t - tour.ready > 1800) { tour.ready = 0; travel(order[(seat() + 1) % order.length], 'tour'); }
+}, 150);
 
 /* ---------- Hands ---------- */
 /* Coming close enough to something opens it. Stepping back far enough leaves it */
@@ -130,7 +148,7 @@ if (world) {
   if (!intro) setTimeout(tell, 400);
   else { // before the beginning there is one point of light. The press that sets it off lets the music begin
     body.classList.add('arriving'); word.textContent = NAME; text.classList.add('in'); enter.hidden = false;
-    let gone = false; const go = async () => { if (gone) return; gone = true; clearTimeout(late); removeEventListener('keydown', key); enter.hidden = true; text.classList.remove('in'); await world.enter(); body.classList.remove('arriving'); tell(); }, key = (e) => { if (['Enter', ' ', 'ArrowRight'].includes(e.key)) { e.preventDefault(); go(); } }, late = setTimeout(go, 9000);
+    let gone = false; const go = async () => { if (gone) return; gone = true; clearTimeout(late); removeEventListener('keydown', key); enter.hidden = true; text.classList.remove('in'); await world.enter(); body.classList.remove('arriving'); tell(); let off; try { off = sessionStorage.getItem('tour') === 'off'; } catch { /* private mode */ } if (!off) { roll(true); hold(4000); } }, key = (e) => { if (['Enter', ' ', 'ArrowRight'].includes(e.key)) { e.preventDefault(); go(); } }, late = setTimeout(go, 9000);
     enter.onclick = go; $('#space').addEventListener('pointerup', go, { once: true }); addEventListener('keydown', key);
   }
 } else if ($('#words')) body.classList.add('plain'); // no WebGL: the words alone

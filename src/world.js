@@ -57,22 +57,23 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
 
   /* The energy of the track, measured beforehand, so light can follow the music on every phone */
   let score = null, track = null; fetch('/assets/audio/aethelgard.json').then((r) => r.json()).then((j) => { score = { fps: j.fps, d: Uint8Array.from(atob(j.data), (c) => c.charCodeAt(0)) }; }).catch(() => {});
-  const beat = shared.beat.value;
-  function listen(t, dt) { for (let k = 0; k < 3; k++) { let v = 0.36 + 0.16 * sin(t * (0.7 + k * 0.33) + k * 2); if (score && track && !track.paused) { const x = track.currentTime * score.fps, i = floor(x), n = score.d.length / 3, a = score.d[(i % n) * 3 + k], b = score.d[((i + 1) % n) * 3 + k]; v = (a + (b - a) * (x - i)) / 255; } beat[k] += (v - beat[k]) * (1 - exp(-dt * (v > beat[k] ? 12 : 4))); } }
+  const beat = shared.beat.value; let mean = 0.4, swell = false;
+  function listen(t, dt) { for (let k = 0; k < 3; k++) { let v = 0.36 + 0.16 * sin(t * (0.7 + k * 0.33) + k * 2); if (score && track && !track.paused) { const x = track.currentTime * score.fps, i = floor(x), n = score.d.length / 3, a = score.d[(i % n) * 3 + k], b = score.d[((i + 1) % n) * 3 + k]; v = (a + (b - a) * (x - i)) / 255; } beat[k] += (v - beat[k]) * (1 - exp(-dt * (v > beat[k] ? 12 : 4))); } mean += (beat[0] - mean) * (1 - exp(-dt * 0.5)); swell = beat[0] > mean * 1.1; }
 
   /* ---------- Places ---------- */
   function build(s, pos, quat) {
-    const st = stations[s], def = SCENE[st.id], a = def.art === 'sky' ? globe(st.stars) : thing(def.art), g = new Group(), p = { s, def, g, minis: [], cam: a.cam, art: a }; g.position.copy(pos); g.quaternion.copy(quat); scene.add(g);
+    const st = stations[s], def = SCENE[st.id], a = def.art === 'sky' ? globe(st.stars, st.ties) : thing(def.art), g = new Group(), p = { s, def, g, minis: [], cam: a.cam, art: a }; g.position.copy(pos); g.quaternion.copy(quat); scene.add(g);
     const recipe = a.make(), still = !a.fig || a.fig.still, fig = still || a.sky === true ? null : stamp(a.fig, hex(a.sky[2]));
     p.main = new Cloud(fig ? (i) => (i < BODY ? fig(i) : recipe(i)) : recipe, phone ? 46000 : 116000, { m: st.stars ? 11 : a.m ?? 9, turn: a.cam.slice(0, 2), sway: a.cam[4], form: 0 }); g.add(p.main.points); if (st.stars) { p.stars = chart(st.stars); p.fields = st.stars; p.spin = 0.5; p.free = 0; p.push = 0; p.main.told(); } if (def.art === 'human') { p.person = true; person(p); } p.main.share = def.dim ?? 0.86; grow(p.main);
     if (def.behind[0] === 'hole') { const [, at, k] = def.behind; p.back = null; hang(g, W < H ? [at[0] * 0.3, at[1], at[2]] : at, k); } else { const [id, at, k, tilt] = def.behind, w = WORLDS[id]; p.back = new Cloud(w.make(), phone ? 12000 : 34000, { m: w.m, turn: [w.cam[0], tilt], form: 1 }); p.back.points.position.set(...at); p.back.points.scale.setScalar(k); p.back.share = 0.62; p.back.level = 0; g.add(p.back.points); grow(p.back); }
-    p.minis = (st.items ?? []).map((id) => { const q = SCULPTURES[id], h = new Group(), c = new Cloud(q.make(), phone ? 30000 : 78000, { turn: q.cam.slice(0, 2), sway: q.cam[4], mini: 1 }); c.few = def.gallery ? (phone ? 4200 : 11000) : phone ? 2600 : 4600; c.level = 0; c.share = 1.2; h.add(c.points); g.add(h); grow(c, c.few); return { id, g: h, c, art: q, spin: 0 }; });
+    p.minis = (st.items ?? []).map((id) => { const q = SCULPTURES[id], h = new Group(), c = new Cloud(q.make(), phone ? 30000 : 78000, { turn: q.cam.slice(0, 2), sway: q.cam[4], mini: 1 }); c.few = def.gallery ? (phone ? 3200 : 11000) : phone ? 2600 : 4600; c.level = 0; c.share = 1.2; h.add(c.points); g.add(h); grow(c, c.few); return { id, g: h, c, art: q, spin: 0 }; });
     arrange(p); near.push(p); return p;
   }
   /* The black hole hangs in a sky, or beside a flight. There is only one */
   let holeWant = 0; const hang = (parent, at, k) => { parent.add(S.hole); S.hole.position.set(...at); S.hole.quaternion.identity(); S.hole.rotation.set(0.24, 0, -0.3); S.hole.scale.setScalar(k); S.hole.material.uniforms.lit.value = 0; holeWant = 1; };
   /* Threads for the portrait, as soon as the photograph is here */
   const person = (p) => photograph().then(() => { if (!near.includes(p)) return; const g = S.weave.geometry; if (!g.getAttribute('p')) { const { p: a, k } = threads(phone ? 84 : 128, phone ? 150 : 240); g.setAttribute('p', new BufferAttribute(a, 4)); g.setAttribute('position', g.getAttribute('p')); g.setAttribute('k3', new BufferAttribute(k, 3)); } S.weave.material.uniforms.form.value = 0; p.g.add(S.weave); S.weave.visible = true; p.woven = true; }).catch(() => {});
+  const bright = (p) => phone && p.def.gallery ? 0.5 : 1.15; // many small worlds close together
   const drop = (p) => { if (S.hole.parent === p.g) { scene.add(S.hole); S.hole.visible = false; holeWant = 0; } if (S.weave.parent === p.g) { scene.add(S.weave); S.weave.visible = false; } if (S.loom.parent === p.g) scene.add(S.loom); near.splice(near.indexOf(p), 1); for (const c of [p.main, p.back, ...p.minis.flatMap((m) => [m.c, m.flow])].filter(Boolean)) { grown.delete(c); c.dispose(); } p.g.removeFromParent(); };
 
   /* Everything is arranged on the screen first, in pixels, and then given a place in space. So it fits every screen */
@@ -124,13 +125,13 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
 
   /* ---------- Travel ---------- */
   function light(p, item) { // what shines, seen from where we are going
-    for (const o of near) { const mine = o === p; o.main.want = mine ? (item ? 0.05 : 1) : 0; if (o.back) o.back.want = mine ? (item ? 0.3 : 1) : 0; for (const m of o.minis) { const it = mine && m.id === item; m.c.want = mine ? (it ? 1 : item ? 0.06 : 1.15) : 0; if (m.flow) m.flow.want = it ? 1 : 0; m.on = it; } }
+    for (const o of near) { const mine = o === p; o.main.want = mine ? (item ? 0.05 : 1) : 0; if (o.back) o.back.want = mine ? (item ? 0.3 : 1) : 0; for (const m of o.minis) { const it = mine && m.id === item; m.c.want = mine ? (it ? 1 : item ? 0.06 : bright(o)) : 0; if (m.flow) m.flow.want = it ? 1 : 0; m.on = it; } }
     if (item) { const m = p.minis.find((o) => o.id === item); grow(m.c); if (m.nodes.length && !m.flow) { m.flow = new Cloud(machine(m.nodes, m.links, m.art.colours), (phone ? 1700 : 3600) * m.nodes.length + 1500, { form: 1 }).told(); m.flow.level = 0; m.flow.share = 1.5; m.flow.want = 1; m.g.add(m.flow.points); grow(m.flow); } }
   }
   const SPEED = (u) => smooth(0, 0.2, u) * Math.pow(1 - u, 1.75), RUN = (() => { const t = [0]; for (let i = 1; i <= 200; i++) t.push(t[i - 1] + SPEED((i - 0.5) / 200)); return t.map((v) => v / t[200]); })(), run = (u) => { const x = clamp(0, 199.999, u * 200), i = floor(x); return lerp(RUN[i], RUN[i + 1], x - i); };
   let wonder = null;
   function go(to, { long = 0, span = 0 } = {}) {
-    const from = now; now = { ...to }; ax *= 0.3; ay *= 0.3; trip?.done(); hot = -1; zoom = zoomWant = 0; moodWant = skyFor(to); let done; const there = new Promise((r) => (done = r));
+    const from = now; now = { ...to }; ax *= 0.3; ay *= 0.3; trip?.done(); hot = -1; over = false; zoom = zoomWant = 0; moodWant = skyFor(to); let done; const there = new Promise((r) => (done = r));
     if (calm.matches) { if (!here || here.s !== to.s) { const old = here; here = build(to.s, here ? here.g.position.clone() : new Vector3(), here ? here.g.quaternion.clone() : new Quaternion()); if (old) drop(old); } light(here, to.item); if (here.woven) S.weave.material.uniforms.form.value = 1; for (const c of [here.main, here.back, ...here.minis.flatMap((m) => [m.c, m.flow])]) if (c) { c.level = c.want; c.u.form.value = 1; } mood = moodWant; trip = null; done(); return there; }
     if (here && here.s === to.s && here.main.u.form.value > 0.5) { // a dive: into something small, back out, or across
       light(here, to.item); const m = here.minis.find((o) => o.id === (to.item ?? from.item)); trip = { kind: 'dive', t: 0, span: from.item && to.item ? 1.25 : 1.15, p0: cam.position.clone(), q0: cam.quaternion.clone(), m, across: !!(from.item && to.item), out: !to.item, done, there };
@@ -159,7 +160,7 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
       r.curve.getPoint(s, cam.position); r.curve.getTangent(min(0.999, max(0.001, s)), T); D.copy(UP).applyAxisAngle(T, r.roll * sin(PI * smooth(0.05, 0.8, u))); M.lookAt(V[6].set(0, 0, 0), T, D); Q[2].setFromRotationMatrix(M);
       cam.quaternion.copy(r.q0).slerp(Q[2], smooth(0, 0.16, u)).slerp(Q[1], smooth(0.5, 0.94, u));
       const v = SPEED(u) / 0.42; warp = clamp(0, 1, v * 1.08 - 0.06); fov += 44 * smooth(0.05, 1, v); form = smooth(0.36, 0.98, u); here.main.u.form.value = form; S.leg.on.value = smooth(0, 0.1, u) * (1 - 0.86 * smooth(0.72, 1, u));
-      if (here.back) here.back.want = u > 0.45 ? (r.item ? 0.3 : 1) : 0; if (S.hole.parent === scene && u > 0.86) holeWant = 0; if (!r.home && u > 0.74) { r.home = true; blast = { x: S.lens.eye.value.x * W / H, y: S.lens.eye.value.y, s: 0.4, t: 0 }; flash = max(flash, 0.12); } for (const m of here.minis) if (!m.on) m.c.want = u > 0.72 ? (r.item ? 0.06 : 1.15) : 0;
+      if (here.back) here.back.want = u > 0.45 ? (r.item ? 0.3 : 1) : 0; if (S.hole.parent === scene && u > 0.86) holeWant = 0; if (!r.home && u > 0.74) { r.home = true; blast = { x: S.lens.eye.value.x * W / H, y: S.lens.eye.value.y, s: 0.4, t: 0 }; flash = max(flash, 0.12); } for (const m of here.minis) if (!m.on) m.c.want = u > 0.72 ? (r.item ? 0.06 : bright(here)) : 0;
       if (r.old && u > 0.1) { r.old.main.u.form.value = max(0, r.old.main.u.form.value - dt * 1.3); } if (r.old && u > 0.55) { drop(r.old); r.old = null; } if (wonder && u > 0.84) wonder.want = 0;
       if (u > 0.6) r.done(); if (u >= 1) trip = null;
     } else {
@@ -178,18 +179,21 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
     list.forEach((o, i) => { if (m) V[4].set(o.x, o.y, o.z).applyMatrix4(m.g.matrixWorld); else o.g.getWorldPosition(V[4]); V[4].project(cam); spots.push({ i, x: (V[4].x + 1) / 2 * W, y: (1 - V[4].y) / 2 * H, r: (m ? m.nodes[i].r / (m.shot.d - o.z) * NEAR * H / 2 * 1.36 : o.r) * exp(zoom) }); });
     if (m) m.halo.forEach((o, i) => { V[4].set(o.x, o.y, o.z).applyMatrix4(m.g.matrixWorld).project(cam); spots.push({ i: i + list.length, x: (V[4].x + 1) / 2 * W, y: (1 - V[4].y) / 2 * H, r: 11, on: i < shine, side: o.left ? 'l' : 'r' }); });
     else if (p.stars) { const [ty, tx] = p.main.u.turn.value, a = cos(ty), b = sin(ty), c = cos(tx), d = sin(tx); for (const s of p.stars) { const x = a * s.p[0] + b * s.p[2], z = a * s.p[2] - b * s.p[0], y = c * s.p[1] - d * z; V[4].set(x, y, d * s.p[1] + c * z).applyMatrix4(p.g.matrixWorld).project(cam); spots.push({ i: s.i, x: (V[4].x + 1) / 2 * W, y: (1 - V[4].y) / 2 * H, r: 14, on: s.g === field && s.i <= seen, side: s.side < 0 ? 'l' : 'r' }); } }
-    follow(spots, !trip || trip.t > 0.9, lit, p.stars && !m && field >= 0 ? `${p.fields[field].name}, ${p.fields[field].when}` : null);
+    follow(spots, !trip || trip.t > 0.9, lit, p.stars && !m && field >= 0 ? `${p.fields[field].name}, ${p.fields[field].when}` : p.stars && !m && whole ? 'Everything connects' : null);
   }
   /* The story of a place, told by the spark. In front of a place it visits each small world. Inside one it wakes the pictures in order, then rises into the sculpture, which answers */
   const spark = makeSpark(scene, S.shared), tale = { key: '', t: 0, hit: -1 }, STEP = 1.05; let visit = -1, lit = -1, force = 0, shine = 0, field = -1, seen = -1;
   const ease = (f) => f * f * (3 - 2 * f), flat = (x, y) => [(x / W * 2 - 1) * W / H, 1 - y / H * 2];
+  /* `over` is true when a place has told its story. The tour waits for that. `quick` makes a story quicker while the tour plays */
+  let over = false, quick = false, whole = false;
   function story(dt, t) {
+    over = false;
     const lamp = shared.lamp.value, m = here && now.item ? here.minis.find((o) => o.id === now.item) : null, n = m ? m.nodes.length : here?.minis.length ?? 0, key = now.s + (now.item ?? ''); visit = -1; force *= exp(-dt * 1.1); shared.force.value = force; lamp[2] *= exp(-dt * 3);
-    if (here?.stars && !m) return heavens(dt, t); if (calm.matches) { lit = shine = 99; if (m?.flow) m.flow.u.focus.value = 99; return; }
+    if (here?.stars && !m) return heavens(dt, t); if (calm.matches) { if (tale.key !== key) { tale.key = key; tale.t = 0; } tale.t += dt; over = tale.t > 6; lit = shine = 99; if (m?.flow) m.flow.u.focus.value = 99; return; }
     if (tale.key !== key) { tale.key = key; tale.t = -0.25; tale.hit = -1; lit = -1; shine = 0; spark.rest(); }
     if (m?.flow) m.flow.u.focus.value = max(0, tale.focus ?? 0) + 0.001; if (tale.t < 0) tale.focus = 0;
     if (!here || waiting || (trip && !(trip.t > 0.8))) { spark.rest(); return; }
-    tale.t += dt; if (tale.t < 0) return; (m ? m.g : here.g).getWorldPosition(V[4]); V[4].project(cam); const mid = [V[4].x * W / H, V[4].y + 0.06], put = (x, y, wide, power) => { spark.fly(x, y, t, dt); lamp[0] = x; lamp[1] = y; lamp[2] = max(lamp[2], power); lamp[3] = 1 / (wide * wide); };
+    tale.t += dt * (quick ? m ? 1.6 : n > 8 ? 2.6 : 1.9 : 1); if (tale.t < 0) return; over = m ? !n && tale.t > 9 : tale.t > (n ? n * 2.1 : now.s ? 13 : 9); (m ? m.g : here.g).getWorldPosition(V[4]); V[4].project(cam); const mid = [V[4].x * W / H, V[4].y + 0.06], put = (x, y, wide, power) => { spark.fly(x, y, t, dt); lamp[0] = x; lamp[1] = y; lamp[2] = max(lamp[2], power); lamp[3] = 1 / (wide * wide); };
     if (!n) { const a = t * 0.62; put(mid[0] + cos(a) * 0.62 + sin(a * 2.3) * 0.12, mid[1] + sin(a * 1.6) * 0.46, 0.2, 0.55); return; } // nothing to visit: it circles
     const P = (i) => (i < 0 || i >= n ? mid : flat(spots[i].x, spots[i].y)), R0 = spots[0].r / H * 2, span = m ? STEP : 2.1, k = tale.t / span, leg = (i, f, high) => { const a = P(i - 1), b = P(i), e = ease(f); return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e + sin(PI * e) * high]; };
     if (!m) { const i = floor(k) % n, f = min(1, (k % 1) * 1.7), a = t * 3.2, [x, y] = leg(k < 1 ? 0 : i || n, f, 0.13), o = i || k < 1 ? [x, y] : [P(n - 1)[0] + (P(0)[0] - P(n - 1)[0]) * ease(f), P(n - 1)[1] + (P(0)[1] - P(n - 1)[1]) * ease(f) + sin(PI * ease(f)) * 0.3], w = smooth(0.8, 1, f) * R0 * 0.95; put(o[0] + cos(a) * w, o[1] + sin(a) * w, R0 * 1.2, 0.5); if (f > 0.8) visit = i; return; }
@@ -198,6 +202,7 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
     if (u < 1) { const a = P(n - 1), e = ease(u); put(a[0] + (mid[0] - a[0]) * e + sin(PI * e) * 0.24, a[1] + (mid[1] - a[1]) * e, 0.2, 0.9); return; }
     if (tale.hit < n) { tale.hit = n; spark.burst(...mid, t, phone ? 260 : 700, 1.7); force = 1.1; blast = { x: mid[0], y: mid[1], s: 0.45, t: 0 }; flash = max(flash, 0.1); m.c.level = 1.9; }
     const h = m.halo, up = 1.25 + h.length * 0.62, end = max(9, up + 6); // the names light up, one after the other
+    over = u > up + 2.2;
     if (h.length && u < up) { const k = (u - 1.25) / 0.62, i = floor(max(0, k)), f = max(0, k - i), A = (j) => { if (j < 0) return mid; const o = h[j]; V[6].set(o.x, o.y, o.z).applyMatrix4(m.g.matrixWorld).project(cam); return [V[6].x * W / H, V[6].y]; }, a = A(i - 1), b = A(i), e = ease(min(1, f * 1.5)); if (k > 0) put(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e + sin(PI * e) * 0.1, 0.12, 0.7); if (f > 0.62 && shine <= i) { shine = i + 1; spark.burst(b[0], b[1], t, phone ? 26 : 60, 0.32); } return; }
     shine = u < end ? h.length : 0;
     if (u < end) { const a = u * 1.5, w = min(1, u - up + 0.2); put(mid[0] + cos(a) * 0.6 * w, mid[1] + sin(a * 1.31) * 0.34 * w, 0.24, 0.6); return; }
@@ -208,15 +213,16 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
   function heavens(dt, t) {
     const p = here, S = p.stars, N = S.length, u = p.main.u.focus, lamp = shared.lamp.value;
     if (tale.key !== now.s + '') { tale.key = now.s + ''; tale.t = -0.6; tale.at = 0; tale.hit = -1; tale.rest = 0; field = -1; seen = -1; u.value = 0.2; p.spin = -S[0].w + 0.9; spark.rest(); }
+    if (calm.matches) { tale.t += dt; over = tale.t > 8; }
     if (p.free > 0 || calm.matches) { // turned by hand: whatever faces the visitor shines
-      p.free -= dt; p.spin += p.push * dt; p.push *= exp(-dt * 2.4); let best = 9; if (calm.matches && field < 0) p.spin = -S.find((s) => s.g === 1).w; for (const s of S) { const d = abs(turnTo(p.spin, -s.w)); if (d < best) { best = d; field = s.g; } } seen = N; u.value += (N + 2 - u.value) * min(1, dt * 3); if (calm.matches) u.value = N + 2; tale.at = S.find((s) => s.g === field).i; tale.t = 0; spark.rest(); return; }
+      p.free -= dt; p.spin += p.push * dt; p.push *= exp(-dt * 2.4); let best = 9; if (calm.matches && field < 0) p.spin = -S.find((s) => s.g === 1).w; for (const s of S) { const d = abs(turnTo(p.spin, -s.w)); if (d < best) { best = d; field = s.g; } } seen = N; whole = false; u.value += (N + 0.2 - u.value) * min(1, dt * 3); if (calm.matches) u.value = N + 0.2; tale.at = S.find((s) => s.g === field).i; tale.end = 0; tale.hit = -1; if (!calm.matches) tale.t = 0; spark.rest(); return; }
     if (waiting || (trip && !(trip.t > 0.8))) { spark.rest(); return; } tale.t += dt; if (tale.t < 0) return;
     const at2 = (s) => { const o = spots[s.i]; return o ? flat(o.x, o.y) : [0, 0]; }, put = (x, y) => { spark.fly(x, y, t, dt); lamp[0] = x; lamp[1] = y; lamp[2] = max(lamp[2], 0.7); lamp[3] = 90; };
     if (tale.at >= N) { // everything at once
-      const f = (tale.end = (tale.end ?? 0) + dt); field = -1; seen = -1; p.spin += dt * (0.25 + 1.5 * exp(-f)); if (tale.hit < 0) { tale.hit = 1; const [x, y] = [W < H ? 0 : 0.2, 0]; spark.burst(x, y, t, phone ? 260 : 700, 1.8); force = 1.1; blast = { x, y, s: 0.45, t: 0 }; flash = max(flash, 0.12); p.main.level = 1.9; } const a = f * 1.4; put((W < H ? 0 : 0.2) + cos(a) * 0.8, sin(a * 1.3) * 0.55);
-      u.value = f < 6 ? N + 2 : max(0.2, (N + 2) * (1 - (f - 6) / 2)); if (f > 8) { tale.at = 0; tale.end = 0; tale.hit = -1; } return; }
-    const i = floor(tale.at), s = S[i], away = turnTo(p.spin, -s.w); p.spin += away * (1 - exp(-dt * 3.4)); if (field !== s.g) { if (tale.rest < 1.5 && field >= 0 && u.value > 1) { tale.rest += dt; p.spin -= away * (1 - exp(-dt * 3.4)); return; } tale.rest = 0; field = s.g; seen = i - 1; }
-    if (abs(away) > 0.3) { spark.rest(); return; } tale.at = min(N, tale.at + dt * 2.5); const f = tale.at - i, a = i && S[i - 1].g === s.g ? at2(S[i - 1]) : [at2(s)[0], at2(s)[1] + 0.5], b = at2(s), e = ease(min(1, f * 1.4)); put(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e); u.value = max(u.value, i + min(1, f) + 0.06); if (f > 0.6 && seen < i) { seen = i; spark.burst(...b, t, phone ? 30 : 70, 0.35); }
+      const f = (tale.end = (tale.end ?? 0) + dt); field = -1; seen = -1; whole = f < 8; over = f > 7; p.spin += dt * (0.25 + 1.5 * exp(-f)); if (tale.hit < 0) { tale.hit = 1; const [x, y] = [W < H ? 0 : 0.2, 0]; spark.burst(x, y, t, phone ? 260 : 700, 1.8); force = 1.1; blast = { x, y, s: 0.45, t: 0 }; flash = max(flash, 0.12); p.main.level = 1.9; } const a = f * 1.4; put((W < H ? 0 : 0.2) + cos(a) * 0.8, sin(a * 1.3) * 0.55);
+      u.value = f < 9 ? N + 0.2 + min(3.8, f * 0.75) : max(0.2, (N + 4) * (1 - (f - 9) / 2)); if (f > 11) { tale.at = 0; tale.end = 0; tale.hit = -1; } return; }
+    whole = false; const i = floor(tale.at), s = S[i], away = turnTo(p.spin, -s.w); p.spin += away * (1 - exp(-dt * 3.4)); if (field !== s.g) { if (tale.rest < (quick ? 0.8 : 1.5) && field >= 0 && u.value > 1) { tale.rest += dt; p.spin -= away * (1 - exp(-dt * 3.4)); return; } tale.rest = 0; field = s.g; seen = i - 1; }
+    if (abs(away) > 0.3) { spark.rest(); return; } tale.at = min(N, tale.at + dt * (quick ? 4.4 : 2.5)); const f = tale.at - i, a = i && S[i - 1].g === s.g ? at2(S[i - 1]) : [at2(s)[0], at2(s)[1] + 0.5], b = at2(s), e = ease(min(1, f * 1.4)); put(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e); u.value = max(u.value, i + min(1, f) + 0.06); if (f > 0.6 && seen < i) { seen = i; spark.burst(...b, t, phone ? 30 : 70, 0.35); }
   }
   let last = 0;
   function frame(ms) {
@@ -253,7 +259,7 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
     point(e) { mx = e.clientX / W * 2 - 1; my = e.clientY / H * 2 - 1; },
     /* Come closer or step back. x and y say where to look, from -1 to 1. Returns how close the visitor now wants to be */
     zoom(by, x, y) { if (trip) return 0; if (by > 0 && x !== undefined) { const k = zoomWant < 0.05 ? 1 : 0.25; aimX += (clamp(-0.6, 0.6, x) - aimX) * k; aimY += (clamp(-0.35, 0.6, y) - aimY) * k; } return (zoomWant = clamp(-0.7, now.item || !here?.minis.length ? 1.15 : 0.85, zoomWant + by)); },
-    settle() { zoomWant = 0; }, get closeness() { return zoomWant; },
+    settle() { zoomWant = 0; }, get over() { return over && !trip; }, get swell() { return swell; }, tour(on) { quick = on; }, get closeness() { return zoomWant; },
     tilt(x, y) { mx = x; my = y; },
     /* An impatient visitor arrives sooner */
     hurry() { if (trip) trip.rate = 3.2; },

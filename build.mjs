@@ -41,6 +41,7 @@ const WORLD = {
   fail('Has no place', [...Object.keys(SKILLS), ...Object.keys(PROJECTS)].filter((id) => !ids.includes(id)));
   fail('Has no shape', ids.filter((id) => !SCULPTURES[id]));
   fail('In two places', ids.filter((id, i) => ids.indexOf(id) !== i));
+  fail('Tie to an unknown star', STATIONS.flatMap((s) => s.ties ?? []).flat().filter((n) => !SKY.some((f) => f.stars.some(([m]) => m === n))));
   fail('Star leads nowhere', STATIONS.flatMap((s) => s.stars ?? []).flatMap((f) => f.stars).filter(([, to]) => !ids.includes(to) && !STATIONS.some((s) => s.id === to)));
   fail('Has no flow', ids.filter((id) => !HOW[id]));
   for (const v of Object.values(WORLD.items)) for (const g of [v.g, ...(v.flow ?? []).flat().map((n) => n.g)]) strokes(g); // throws when a drawing is missing
@@ -81,7 +82,7 @@ const journey = ({ title, description, path }) => `${head({ title, description, 
 <div id="text" aria-live="polite"><h1 id="word"></h1><p id="line"></p><div id="acts"></div></div>
 <div id="nodes"></div>
 </main>
-<nav id="map" aria-label="Places"><button id="prev" type="button" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span></button><button id="all" type="button" aria-expanded="false" aria-controls="places">Places</button><button id="next" type="button"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></nav>
+<nav id="map" aria-label="Places"><button id="prev" type="button" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span></button><div class="mid"><button id="play" type="button" aria-pressed="false" aria-label="Play the whole journey"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M9 6.5v11l9-5.5z"/><path class="stop" d="M9 7v10M15 7v10"/></svg></button><button id="all" type="button" aria-expanded="false" aria-controls="places">Places</button></div><button id="next" type="button"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></nav>
 <div id="places" hidden><ol></ol></div>
 <button id="enter" type="button" hidden>Enter</button>
 <script type="application/json" id="scenes">${JSON.stringify(WORLD).replace(/</g, '\\u003c')}</script>
