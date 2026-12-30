@@ -1,5 +1,38 @@
 [
   {
+    "name": "mila",
+    "description": "Mila: Everyday Sri Lankan supermarket price comparison and trends",
+    "html_url": "https://github.com/amilawjsr/mila",
+    "homepage": null,
+    "language": "TypeScript",
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": true,
+    "pushed_at": "2026-12-30T23:03:29Z"
+  },
+  {
+    "name": "relay",
+    "description": "Local voice-driven orchestration for coding harnesses",
+    "html_url": "https://github.com/amilawjsr/relay",
+    "homepage": null,
+    "language": "JavaScript",
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": false,
+    "pushed_at": "2026-12-30T19:05:11Z"
+  },
+  {
+    "name": "amilawjsr.github.io",
+    "description": "Personal portfolio of Amila Wijesooriya \u2014 AI Architect, Enterprise Architecture & Technology Strategy",
+    "html_url": "https://github.com/amilawjsr/amilawjsr.github.io",
+    "homepage": null,
+    "language": "HTML",
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": true,
+    "pushed_at": "2026-12-30T18:10:05Z"
+  },
+  {
     "name": "context-atlas",
     "description": "Interactive first-principles visual field guide to RAG, GraphRAG, Agentic Search, Context Rot & AI Systems Engineering",
     "html_url": "https://github.com/amilawjsr/context-atlas",
@@ -8,7 +41,7 @@
     "stargazers_count": 0,
     "fork": false,
     "has_pages": true,
-    "pushed_at": "2026-12-30T12:37:06Z"
+    "pushed_at": "2026-12-30T17:48:03Z"
   },
   {
     "name": "midula",
@@ -20,28 +53,6 @@
     "fork": false,
     "has_pages": false,
     "pushed_at": "2026-12-30T12:22:44Z"
-  },
-  {
-    "name": "amilawjsr.github.io",
-    "description": "Personal portfolio of Amila Wijesooriya \u2014 AI Architect, Enterprise Architecture & Technology Strategy",
-    "html_url": "https://github.com/amilawjsr/amilawjsr.github.io",
-    "homepage": null,
-    "language": "HTML",
-    "stargazers_count": 0,
-    "fork": false,
-    "has_pages": true,
-    "pushed_at": "2026-12-30T09:35:31Z"
-  },
-  {
-    "name": "mila",
-    "description": "Mila: Everyday Sri Lankan supermarket price comparison and trends",
-    "html_url": "https://github.com/amilawjsr/mila",
-    "homepage": null,
-    "language": "TypeScript",
-    "stargazers_count": 0,
-    "fork": false,
-    "has_pages": true,
-    "pushed_at": "2026-12-30T08:47:02Z"
   },
   {
     "name": "lk-tax-calculator",
