@@ -7,6 +7,7 @@ import { WORLDS } from './worlds.js';
 import { globe, chart } from './sky.js';
 import { SCULPTURES } from './sculptures.js';
 import { makeSpark } from './spark.js';
+import { makeTree } from './tree.js';
 import { strokes } from './glyphs.js';
 import { portrait, load as photograph, threads } from './portrait.js';
 import { TAU, R, G, hex, mix, out, string, stamp, BODY } from './clay.js';
@@ -59,6 +60,9 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
   let score = null, track = null; fetch('/assets/audio/aethelgard.json').then((r) => r.json()).then((j) => { score = { fps: j.fps, d: Uint8Array.from(atob(j.data), (c) => c.charCodeAt(0)) }; }).catch(() => {});
   const beat = shared.beat.value; let mean = 0.4, swell = false;
   function listen(t, dt) { for (let k = 0; k < 3; k++) { let v = 0.36 + 0.16 * sin(t * (0.7 + k * 0.33) + k * 2); if (score && track && !track.paused) { const x = track.currentTime * score.fps, i = floor(x), n = score.d.length / 3, a = score.d[(i % n) * 3 + k], b = score.d[((i + 1) % n) * 3 + k]; v = (a + (b - a) * (x - i)) / 255; } beat[k] += (v - beat[k]) * (1 - exp(-dt * (v > beat[k] ? 12 : 4))); } mean += (beat[0] - mean) * (1 - exp(-dt * 0.5)); swell = beat[0] > mean * 1.1; }
+
+  // one tree behind everything. It grows a bough for every place
+  const life = makeTree(shared, stations.slice(1).map((s) => hex(SCENE[s.id].sky[2]))); scene.add(life.tree); life.size(W, H);
 
   /* ---------- Places ---------- */
   function build(s, pos, quat) {
@@ -172,7 +176,7 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
     vel.copy(cam.position).sub(prev).divideScalar(max(dt, 0.004)); if (vel.length() > 700) vel.setLength(700); prev.copy(cam.position); S.shared.vel.value.lerp(vel, trip?.kind === 'fly' ? 0.6 : 0.4); if (trip?.kind === 'dive') S.shared.vel.value.multiplyScalar(0.98); S.shared.warp.value += (warp - S.shared.warp.value) * min(1, dt * 14); cam.fov = W < H ? lerp(46, min(96, fov * 1.05), smooth(46, 60, fov)) : fov;
   }
 
-  function resize() { W = innerWidth; H = innerHeight; S.size(W, H, cap); for (const p of near) { arrange(p); if (p === here && now.item) light(p, now.item); } }
+  function resize() { W = innerWidth; H = innerHeight; S.size(W, H, cap); life.size(W, H); for (const p of near) { arrange(p); if (p === here && now.item) light(p, now.item); } }
   const spots = [];
   function report() {
     const p = here; spots.length = 0; if (!p) return; const m = now.item ? p.minis.find((o) => o.id === now.item) : null, list = m ? m.nodes : p.minis; cam.updateMatrixWorld();
@@ -236,6 +240,7 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
     if (wonder) { wonder.tick(dt, 0, few); if (!wonder.want && wonder.level < 0.005) { grown.delete(wonder); wonder.dispose(); wonder = null; } }
     if (!trip && S.leg.on.value > 0.001) S.leg.on.value += ((now.item ? 0.03 : 0.14) - S.leg.on.value) * min(1, dt * 2);
     if (here) { const L = S.loom, u = L.material.uniforms.on, near = !trip || trip.kind === 'dive' || trip.t > 0.6; if (L.parent !== here.g && near) { here.g.add(L); u.value = 0; } u.value += ((near ? (now.item ? 0.2 : 0.8) : 0) - u.value) * min(1, dt * 1.6); L.visible = u.value > 0.01; }
+    life.tick(dt, cam, now.s, bornWant && (bang < 0 || bang > 2) ? (trip?.kind === 'fly' ? 1 : now.item ? 0.4 : here?.person ? 0.55 : now.s ? 0.8 : 1) : 0, calm.matches);
     { const u = S.hole.material.uniforms.lit; u.value += ((holeWant * (now.item ? 0.3 : 1)) - u.value) * min(1, dt * 2.6); S.hole.visible = u.value > 0.01 && !!S.hole.parent; }
     if (S.weave.visible && here?.woven) { const u = S.weave.material.uniforms; if (!trip || trip.t > 0.5) u.form.value = min(1, u.form.value + dt * 0.34); u.on.value += ((S.bloom.enabled ? 1 : 0.6) - u.on.value) * min(1, dt * 2); here.main.share = S.bloom.enabled ? 1 : 2.4; /* no glow on slow devices, so the face itself shines more */ }
     { const h = shared.hand.value, x = mx * W / H, y = -my, far = Math.hypot(x - h[0], y - h[1]); h[0] += (x - h[0]) * min(1, dt * 12); h[1] += (y - h[1]) * min(1, dt * 12); h[2] = calm.matches ? 0 : min(1, h[2] * exp(-dt * 2.2) + far * dt * 9); }
