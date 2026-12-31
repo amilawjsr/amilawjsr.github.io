@@ -17,7 +17,7 @@ const repoUrl = (name) => `${SITE.github}/${name}`;
 const version = Date.now().toString(36);
 
 /* ---------- Page shell ---------- */
-const sound = `<button class="sound" id="sound" type="button" hidden data-src="${SITE.music.file}" data-title="${esc(SITE.music.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6.2" cy="18" r="2.8"/><circle cx="17.2" cy="16" r="2.8"/></svg><i></i><i></i><i></i><i></i></button>`;
+const sound = `<button class="sound" id="sound" type="button" hidden data-src="${SITE.music.file}" data-again="${SITE.music.again}" data-title="${esc(SITE.music.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6.2" cy="18" r="2.8"/><circle cx="17.2" cy="16" r="2.8"/></svg><i></i><i></i><i></i><i></i></button>`;
 /* The emblem: a standing figure that is an A, its head the first spark, its heart a vibrating string shaped like a W, inside a universe left open for the light */
 const mark = fs.readFileSync('assets/brand/emblem.svg', 'utf8').trim().replace('<svg ', '<svg class="mark" aria-hidden="true" ');
 

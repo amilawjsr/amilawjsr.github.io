@@ -8,6 +8,12 @@ export const CONTEXT_LAYER = {
 };
 
 export const APPS = [
+  { repo: 'relay', title: 'Relay',
+    text: 'Say a goal out loud, choose a lead and give it a team of specialists. Relay runs on your own computer, drives the coding tools you already use and shows every handoff.',
+    stack: 'Voice, Orchestration, Coding agents, Whisper, Node.js' },
+  { repo: 'midula', title: 'Midula', live: 'https://midula.amilawjsr.workers.dev',
+    text: 'Find a Sri Lankan family home to stay in, by meaning and by map, and book it without commission. Named after the open courtyard at the heart of a house.',
+    stack: 'Semantic search, Edge computing, Maps, React, TypeScript' },
   { repo: 'context-atlas', title: 'Context Atlas', live: live('context-atlas'),
     text: 'See how an AI finds the right page before it answers. Thirteen small labs on RAG, GraphRAG, agentic search and what goes wrong when context rots.',
     stack: 'RAG, GraphRAG, Agentic search, React Flow, TypeScript' },

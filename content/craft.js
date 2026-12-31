@@ -5,7 +5,7 @@ export const CHAPTERS = [
   { id: 'engineer', line: 'University of Peradeniya, until 2016', know: 'Circuits, signals, electronics, power, machines' },
   { id: 'telecom', line: 'Dialog Axiata, 2016 to 2022', know: 'IP/MPLS, 5G transport, SD-WAN, NFV, zero trust, automation' },
   { id: 'integrator', line: 'Just In Time Technologies, 2022 to 2024', know: 'Solution design, APIs, identity, data quality, RAG, telecom' },
-  { id: 'architect', line: 'Sysco LABS Sri Lanka, 2024 to now', know: 'Agents, context engineering, FinOps, governance, evaluation, platforms' },
+  { id: 'architect', line: 'Sysco LABS Sri Lanka, 2024 to now', know: 'Agents, context engineering, developer productivity, FinOps, governance, evaluation, platforms' },
   { id: 'breadth', line: 'Ten years', know: '' },
 ];
 
@@ -26,6 +26,7 @@ export const CRAFTS = {
     { id: 'recall', know: 'RAG, embeddings, vector search, chunking, grounding, citations' },
   ],
   table: [
+    { id: 'tools', know: 'AI coding tools, tool evaluation, developer productivity, developer experience, adoption, measurement' },
     { id: 'finops', know: 'FinOps, cloud economics, capacity thinking, explainable decisions' },
     { id: 'worth', know: 'Token economics, unit economics, usage metering, value measurement' },
     { id: 'flow', know: 'Platform engineering, GitOps, Kubernetes, CI/CD, sandboxes' },

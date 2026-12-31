@@ -10,7 +10,8 @@ export const SITE = {
   email: 'amila.wijesooriya@outlook.com',
   linkedin: 'https://www.linkedin.com/in/amilawijesooriya/',
   github: 'https://github.com/amilawjsr',
-  music: { file: '/assets/audio/aethelgard.mp3', title: 'Aethelgard: Dawn of Humanity' },
+  music: { file: '/assets/audio/aethelgard-loop.mp3', again: 140.5, // the second at which it begins again, under its own last echo
+    title: 'Aethelgard: Dawn of Humanity' },
 };
 
 export const CAREER = [

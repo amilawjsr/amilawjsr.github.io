@@ -72,9 +72,9 @@ void main(){
   // The visitor's hand stirs the particles, and they light up around it
   { vec2 s=gl_Position.xy/max(gl_Position.w,.001)*vec2(hand.w,1.)-hand.xy; float g=dot(s,s),h=exp(-g*16.); a*=1.+h*(.35+1.5*hand.z); gl_Position.xy+=(vec2(-s.y,s.x)*1.1+s*.5)*h*hand.z*vec2(1./hand.w,1.)*gl_Position.w*(.35+r.y); }
   // The spark wakes whatever it passes
-  { vec2 s=gl_Position.xy/max(gl_Position.w,.001)*vec2(hand.w,1.)-lamp.xy; float h=exp(-dot(s,s)*lamp.w)*lamp.z; a*=1.+h*1.5; gl_Position.xy+=normalize(s+.0001)*vec2(1./hand.w,1.)*h*.018*r.y*gl_Position.w; }
+  { vec2 s=gl_Position.xy/max(gl_Position.w,.001)*vec2(hand.w,1.)-lamp.xy; float h=exp(-dot(s,s)*lamp.w)*lamp.z; a*=1.+h*.7; gl_Position.xy+=normalize(s+.0001)*vec2(1./hand.w,1.)*h*.018*r.y*gl_Position.w; }
   float w=c.a,size=mix(1.5,5.6,w*w*w)*(1.+beat.z*.3*w)*px*6./max(z,.05);
-  float few=step(.94,r.w); size=clamp(size*1.22,px*1.5,px*mix(15.,150.,few));
+  float few=step(.94,r.w); size=clamp(size*1.22,px*1.5,px*mix(12.,120.,few));
   atom=smoothstep(px*20.,px*44.,size); spin=r.x*6.28318+t*(1.5+r.y*2.);
   { float l=dot(a,vec3(.3,.59,.11)); a=max(vec3(0.),mix(vec3(l),a,1.45)); } col=a*gain*1.3*smoothstep(.08,.8,z)*mix(clamp(1.5-z*.05,.34,1.),1.,mini)*mix(1.,.42,atom); gl_PointSize=size; if(z<.03) gl_Position.z=9.*gl_Position.w;
 }`;

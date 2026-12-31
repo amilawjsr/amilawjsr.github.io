@@ -8,7 +8,7 @@ export function makeSpark(scene, colours) {
     vertexShader: `attribute vec4 a,b; uniform float t,px; uniform vec4 hand; uniform vec3 c,d; varying vec3 k;
 void main(){ float age=t-a.z,life=b.w<0.?.07:.35+1.9*a.w*a.w,f=age/life; if(f<0.||f>1.){ gl_Position=vec4(9.,9.,9.,1.); gl_PointSize=0.; k=vec3(0.); return; }
   vec2 p=a.xy+b.xy*(1.-exp(-age*2.6))/2.6+vec2(sin(age*5.+a.w*40.),cos(age*4.+a.w*31.))*.012*f-vec2(0.,.05*age*age);
-  gl_Position=vec4(p.x/hand.w,p.y,0.,1.); gl_PointSize=px*b.z*(1.-f*.7); k=mix(vec3(1.,.96,.88),mix(c,d,abs(b.w))*1.3,smoothstep(0.,.45,f))*pow(1.-f,b.w<0.?.5:1.7); }`,
+  gl_Position=vec4(p.x/hand.w,p.y,0.,1.); gl_PointSize=px*b.z*(1.-f*.7); k=.62*mix(vec3(1.,.93,.8),mix(c,d,abs(b.w))*1.3,smoothstep(0.,.45,f))*pow(1.-f,b.w<0.?.5:1.7); }`,
     fragmentShader: 'varying vec3 k; void main(){ float r=length(gl_PointCoord*2.-1.); gl_FragColor=vec4(k*(exp(-r*r*7.)+.6*exp(-r*r*40.))*smoothstep(1.,.7,r),1.); }' })); points.frustumCulled = false; points.renderOrder = 9; scene.add(points);
   let at = 0, last = null, from = 0;
   const put = (x, y, t, vx, vy, size, head) => { const j = at * 4; a.array.set([x, y, t, Math.random()], j); b.array.set([vx, vy, size, head ? -1 : Math.random()], j); at = (at + 1) % N; };
