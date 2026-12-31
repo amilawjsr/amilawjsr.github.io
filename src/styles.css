@@ -29,6 +29,7 @@ body.read .name, .zoom { margin-left: 0; margin-right: auto; } .bar .zoom { marg
 .journey #space { touch-action: none; cursor: grab; -webkit-touch-callout: none; } .journey #space:active { cursor: grabbing; }
 .journey::before { content: ''; position: fixed; z-index: 1; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 0 0, rgb(1 4 12 / .78), rgb(1 4 12 / .3) 34%, transparent 56%), linear-gradient(0deg, rgb(1 4 12 / .8), transparent 17%); }
 #text { position: fixed; z-index: 3; left: clamp(20px, 4vw, 64px); top: max(84px, calc(env(safe-area-inset-top) + 76px)); width: min(33em, calc(100vw - 40px)); pointer-events: none; }
+#word, #line { text-shadow: 0 0 18px rgb(2 4 14 / .7), 0 0 4px rgb(2 4 14 / .6); }
 #word { font-size: clamp(2.125rem, 4.2vw, 4rem); font-weight: 330; font-stretch: 122%; line-height: 1.04; letter-spacing: -.01em; }
 #line { margin-top: 12px; font-size: clamp(1rem, 1.25vw, 1.1875rem); color: #cfdcf0; } #line:empty { display: none; }
 #text > * { opacity: 0; transform: translateX(-18px); transition: opacity .3s, transform .3s; }
@@ -45,6 +46,8 @@ body.read .name, .zoom { margin-left: 0; margin-right: auto; } .bar .zoom { marg
 #nodes { position: fixed; z-index: 2; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s; } #nodes.on { opacity: 1; transition-duration: .7s; }
 #nodes > * { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0; border: 0; background: none; color: #eef7ff; font: 500 .9375rem/1.2 Mona, system-ui, sans-serif; text-align: center; will-change: transform; }
 #nodes span { position: absolute; top: calc(100% + 7px); width: max-content; max-width: max(6.4em, 118%); text-wrap: balance; text-shadow: 0 0 8px #010409, 0 0 3px #010409, 0 1px 2px #010409; transition: color .25s; }
+/* A little night behind the words, so the light can be as strong as it likes */
+#text::before { content: ''; position: absolute; z-index: -1; inset: -70px -90px -56px -110px; opacity: 1; transform: none; background: radial-gradient(closest-side, rgb(2 4 14 / .5), rgb(2 4 14 / .38) 35%, rgb(2 4 14 / .14) 70%, transparent); } #nodes span { isolation: isolate; } #nodes span::before { content: ''; position: absolute; z-index: -1; inset: -12px -20px; background: radial-gradient(closest-side, rgb(2 4 14 / .62), rgb(2 4 14 / .4) 45%, rgb(2 4 14 / .12) 75%, transparent); }
 #nodes div:not(.pick) > span { opacity: 0; translate: 0 6px; transition: opacity .6s, translate .6s; } #nodes div.lit:not(.pick) > span { opacity: 1; translate: none; }
 /* A star has its name beside it. A project can also be opened at once, without going inside */
 #nodes .star { display: block; } #nodes .star i { position: absolute; inset: 0; margin: auto; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px 3px var(--star); opacity: 0; scale: 3; transition: opacity .4s, scale .8s cubic-bezier(.16,1,.3,1); } #nodes .star.lit i { opacity: 1; scale: 1; }

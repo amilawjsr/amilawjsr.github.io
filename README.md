@@ -13,7 +13,7 @@ The emblem (`assets/brand/`) says the same in one sign. It is a standing figure 
 - One spark tells every story (`src/spark.js`, and `story` in `src/world.js`). Inside a craft or project it wakes each picture out of dust, then rises into the sculpture, which answers. Nothing is explained in sentences.
 - Technologies live in `content/sky.js`: a globe of stars that lights up in the order they were learned (`src/sky.js`, `heavens` in `src/world.js`). Around a sculpture the names come from `know` in `content/craft.js` or `stack` in `content/projects.js`. Names only, never employer projects.
 - The music has no gap. `aethelgard-loop.mp3` ends in its own echo, and `again` in `content/site.js` is the second at which a second player starts the beginning under it (`src/music.js`). `aethelgard.mp3` is the untouched original.
-- Light keeps its colour as it gets brighter, and only the heart of a thing turns to warm white. That, the rays from above and the slow rising motes are in `src/space.js`.
+- Light may be as strong as it likes, up to warm white, because every word stands on a little night of its own (`src/styles.css`). The shafts of light, the rays from above, the pillars of nebula and the black hole that bends light are in `src/space.js`. `glory` is the light that swells at each arrival. On a slow device the pillars and the glow switch off by themselves.
 - Cosmic rays that shower and curl in the background are `src/rays.js`.
 - A click on open space goes on. Scroll or pinch to zoom: close enough to a project opens it, far enough back leaves it. Drag to look around, flick to move, or use the arrow keys and Escape.
 - `/read/` holds the same in words, for people in a hurry and browsers without WebGL.

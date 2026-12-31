@@ -17,14 +17,14 @@ const clamp = (a, b, v) => min(b, max(a, v)), smooth = (a, b, v) => { const k = 
 
 /* What each place looks like. `art` stands in front, `behind` is a wonder in its sky: [name, position, size, tilt]. `past` is what the flight to it sweeps by */
 const SCENE = {
-  home: { art: 'emblem', behind: ['origin', [0, -3.4, -15], 4.6, 0.36], past: 'origin', sky: ['#070318', '#5427d6', '#ff74b4', '#1f8dff'] },
+  home: { art: 'emblem', behind: ['origin', [0, -3.4, -15], 4.6, 0.36], past: 'origin', pass: true, sky: ['#070318', '#5427d6', '#ff74b4', '#1f8dff'] },
   journey: { art: 'ascent', behind: ['origin', [3.5, 4.5, -24], 3.6, 0.55], past: 'origin', sky: ['#0a0828', '#3f35d8', '#ffa070', '#e8488c'] },
   sky: { art: 'sky', dim: 1.15, behind: ['pulsar', [-5.5, 5, -19], 3, 0.2], past: 'pulsar', sky: ['#060420', '#3a2cc8', '#ffb0e0', '#0f8fd8'] },
-  networks: { art: 'tower', behind: ['signal', [2, -7, -26], 7, 0.05], past: 'origin', sky: ['#01081c', '#0a56d8', '#46f2ea', '#7a36ff'] },
+  networks: { art: 'tower', behind: ['signal', [2, -7, -26], 7, 0.05], past: 'origin', pass: true, sky: ['#01081c', '#0a56d8', '#46f2ea', '#7a36ff'] },
   integration: { art: 'bridge', behind: ['season', [7.5, -1.2, -15], 3.4, 0], past: 'season', sky: ['#120410', '#b8402c', '#ffb454', '#6a3cf0'] },
-  table: { art: 'city', behind: ['dawn', [0, -5.5, -20], 5, 0.05], past: 'hole', sky: ['#01100e', '#0c8a62', '#c4f26a', '#0c7ed0'] },
+  table: { art: 'city', behind: ['dawn', [0, -5.5, -20], 5, 0.05], past: 'dawn', pass: true, sky: ['#01100e', '#0c8a62', '#c4f26a', '#0c7ed0'] },
   foundry: { art: 'forge', behind: ['mind', [-7, 3.4, -16], 3, 0.1], past: 'mind', sky: ['#050722', '#4334e4', '#48dcff', '#d838b8'] },
-  arena: { art: 'bloom', dim: 0.16, gallery: true, behind: ['together', [0, 2, -10], 3.6, 0], past: 'bloom', sky: ['#120224', '#9a20c8', '#ff7cae', '#2a5cff'] },
+  arena: { art: 'bloom', dim: 0.16, gallery: true, behind: ['together', [0, 2, -10], 3.6, 0], past: 'bloom', pass: true, sky: ['#120224', '#9a20c8', '#ff7cae', '#2a5cff'] },
   research: { art: 'sight', behind: ['hole', [4.5, 6.6, -30], 0.92, 0.2], past: 'origin', sky: ['#070420', '#4a2cc4', '#ff9a5c', '#0ea8a0'] },
   contact: { art: 'human', behind: ['dawn', [0, -7, -20], 5.4, 0.05], past: 'season', sky: ['#0a0518', '#8a3468', '#ffc27a', '#4a4af0'] },
 };
@@ -52,7 +52,7 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
   const test = document.createElement('canvas').getContext('webgl2'); if (!test) return null; test.getExtension('WEBGL_lose_context')?.loseContext();
   const S = makeSpace(canvas), { cam, scene } = S, root = document.documentElement, near = [];
   let W = innerWidth, H = innerHeight, cap = min(devicePixelRatio || 1, phone ? 2 : 1.5), few = 1, now = { s: first.s, item: first.item }, here = null, trip = null, waiting = intro, hot = -1, frames = 0, slow = 0.016, lost = false;
-  let mx = 0, my = 0, ax = 0, ay = 0, blast = { x: 0, y: 0, s: 0, t: 9 }, flash = 0, bang = -1, zoom = 0, zoomWant = 0, aimX = 0, aimY = 0, mood = null, moodWant = null, bornWant = intro ? 0 : 1; S.shared.born.value = bornWant;
+  let mx = 0, my = 0, ax = 0, ay = 0, blast = { x: 0, y: 0, s: 0, t: 9 }, flash = 0, glory = 0, bang = -1, zoom = 0, zoomWant = 0, aimX = 0, aimY = 0, mood = null, moodWant = null, bornWant = intro ? 0 : 1; S.shared.born.value = bornWant;
   const grown = new Set(), grow = (c, n = c.n) => { if (c) { c.most = max(c.most ?? 0, n); grown.add(c); } };
 
   /* The energy of the track, measured beforehand, so light can follow the music on every phone */
@@ -64,16 +64,16 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
   function build(s, pos, quat) {
     const st = stations[s], def = SCENE[st.id], a = def.art === 'sky' ? globe(st.stars, st.ties) : thing(def.art), g = new Group(), p = { s, def, g, minis: [], cam: a.cam, art: a }; g.position.copy(pos); g.quaternion.copy(quat); scene.add(g);
     const recipe = a.make(), still = !a.fig || a.fig.still, fig = still || a.sky === true ? null : stamp(a.fig, hex(a.sky[2]));
-    p.main = new Cloud(fig ? (i) => (i < BODY ? fig(i) : recipe(i)) : recipe, phone ? 46000 : 116000, { m: st.stars ? 11 : a.m ?? 9, turn: a.cam.slice(0, 2), sway: a.cam[4], form: 0 }); g.add(p.main.points); if (st.stars) { p.stars = chart(st.stars); p.fields = st.stars; p.spin = 0.5; p.free = 0; p.push = 0; p.main.told(); } if (def.art === 'human') { p.person = true; person(p); } p.main.share = p.person ? 1.5 : def.dim ?? 0.98; grow(p.main);
+    p.main = new Cloud(fig ? (i) => (i < BODY ? fig(i) : recipe(i)) : recipe, phone ? 46000 : 116000, { m: st.stars ? 11 : a.m ?? 9, turn: a.cam.slice(0, 2), sway: a.cam[4], form: 0 }); g.add(p.main.points); if (st.stars) { p.stars = chart(st.stars); p.fields = st.stars; p.spin = 0.5; p.free = 0; p.push = 0; p.main.told(); } if (def.art === 'human') { p.person = true; person(p); } p.main.share = p.person ? 0.8 : def.dim ?? 1.2; grow(p.main);
     if (def.behind[0] === 'hole') { const [, at, k] = def.behind; p.back = null; hang(g, W < H ? [at[0] * 0.3, at[1], at[2]] : at, k); } else { const [id, at, k, tilt] = def.behind, w = WORLDS[id]; p.back = new Cloud(w.make(), phone ? 12000 : 34000, { m: w.m, turn: [w.cam[0], tilt], form: 1 }); p.back.points.position.set(...at); p.back.points.scale.setScalar(k); p.back.share = 0.62; p.back.level = 0; g.add(p.back.points); grow(p.back); }
     p.minis = (st.items ?? []).map((id) => { const q = SCULPTURES[id], h = new Group(), c = new Cloud(q.make(), phone ? 30000 : 78000, { turn: q.cam.slice(0, 2), sway: q.cam[4], mini: 1 }); c.few = def.gallery ? (phone ? 3200 : 11000) : phone ? 2600 : 4600; c.level = 0; c.share = 1.2; h.add(c.points); g.add(h); grow(c, c.few); return { id, g: h, c, art: q, spin: 0 }; });
     arrange(p); near.push(p); return p;
   }
   /* The black hole hangs in a sky, or beside a flight. There is only one */
-  let holeWant = 0; const hang = (parent, at, k) => { parent.add(S.hole); S.hole.position.set(...at); S.hole.quaternion.identity(); S.hole.rotation.set(0.24, 0, -0.3); S.hole.scale.setScalar(k); S.hole.material.uniforms.lit.value = 0; holeWant = 1; };
+  let holeWant = 0; const hang = (parent, at, k) => { parent.add(S.hole); S.hole.position.set(...at); S.hole.quaternion.identity(); S.hole.rotation.set(0.24, 0, -0.3); S.hole.scale.setScalar(k); S.hole.material.uniforms.lit.value = 0; holeWant = parent === scene ? 0.8 : 1; S.hole.renderOrder = parent === scene ? 5 : -5; };
   /* Threads for the portrait, as soon as the photograph is here */
   const person = (p) => photograph().then(() => { if (!near.includes(p)) return; const g = S.weave.geometry; if (!g.getAttribute('p')) { const { p: a, k } = threads(phone ? 84 : 128, phone ? 150 : 240); g.setAttribute('p', new BufferAttribute(a, 4)); g.setAttribute('position', g.getAttribute('p')); g.setAttribute('k3', new BufferAttribute(k, 3)); } S.weave.material.uniforms.form.value = 0; p.g.add(S.weave); S.weave.visible = true; p.woven = true; }).catch(() => {});
-  const bright = (p) => phone && p.def.gallery ? 0.7 : 1.25; // many small worlds close together
+  const bright = (p) => phone && p.def.gallery ? 0.42 : 1.25; // many small worlds close together
   const drop = (p) => { if (S.hole.parent === p.g) { scene.add(S.hole); S.hole.visible = false; holeWant = 0; } if (S.weave.parent === p.g) { scene.add(S.weave); S.weave.visible = false; } if (S.loom.parent === p.g) scene.add(S.loom); near.splice(near.indexOf(p), 1); for (const c of [p.main, p.back, ...p.minis.flatMap((m) => [m.c, m.flow])].filter(Boolean)) { grown.delete(c); c.dispose(); } p.g.removeFromParent(); };
 
   /* Everything is arranged on the screen first, in pixels, and then given a place in space. So it fits every screen */
@@ -137,17 +137,18 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
       light(here, to.item); const m = here.minis.find((o) => o.id === (to.item ?? from.item)); trip = { kind: 'dive', t: 0, span: from.item && to.item ? 1.25 : 1.15, p0: cam.position.clone(), q0: cam.quaternion.clone(), m, across: !!(from.item && to.item), out: !to.item, done, there };
       blast = { x: mx * W / H * 0.6, y: -my * 0.6, s: 0.5, t: 0 }; return there;
     }
-    const old = here, fwd = new Vector3(0, 0, -1).applyQuaternion(cam.quaternion), far = long || 210, side = (i) => (Math.random() * 0.5 + 0.5) * (Math.random() < 0.5 ? -1 : 1) * i;
+    const old = here, fwd = new Vector3(0, 0, -1).applyQuaternion(cam.quaternion), far = long || 290, side = (i) => (Math.random() * 0.5 + 0.5) * (Math.random() < 0.5 ? -1 : 1) * i;
     const pos = cam.position.clone().addScaledVector(fwd, far).add(V[0].set(side(46), side(17), 0).applyQuaternion(cam.quaternion)), quat = cam.quaternion.clone().multiply(new Quaternion().setFromEuler(new Euler(side(0.09), side(0.34), 0)));
     { const f = new Vector3(0, 0, -1).applyQuaternion(quat), m = new Matrix4().lookAt(new Vector3(), f, UP); quat.setFromRotationMatrix(m); } // arrive upright
     for (const o of [...near]) if (o !== old) drop(o);
     here = build(to.s, pos, quat); light(here, to.item);
     const P3 = V[1], q3 = Q[0]; pose(here, to.item, P3, q3); const reach = P3.distanceTo(cam.position), p0 = cam.position.clone(), b = new Vector3(0, 0, 1).applyQuaternion(q3);
     const curve = new CubicBezierCurve3(p0, p0.clone().addScaledVector(fwd, reach * 0.4), P3.clone().addScaledVector(b, reach * 0.42), P3.clone());
-    for (const [i, v] of [curve.v0, curve.v1, curve.v2, curve.v3].entries()) S.leg['w' + i].value.copy(v).sub(p0); S.leg.w3.value.copy(pos).sub(p0); S.river.position.copy(p0); S.gas.position.copy(p0);
+    for (const [i, v] of [curve.v0, curve.v1, curve.v2, curve.v3].entries()) S.leg['w' + i].value.copy(v).sub(p0); S.leg.w3.value.copy(pos).sub(p0); S.river.position.copy(p0); S.gas.position.copy(p0); S.pillars.position.copy(p0);
     const A = mood ?? moodWant; S.leg.ca.value.set(...mix(A.b, A.c, 0.6)); S.leg.cb.value.set(...mix(moodWant.b, moodWant.c, 0.65));
-    const past = SCENE[stations[to.s].id].past; if (past === 'hole') { const k = 0.5, d = curve.getTangent(k), x = d.clone().cross(UP).normalize(), a = curve.getPoint(k).addScaledVector(x, Math.random() < 0.5 ? -27 : 27).addScaledVector(UP, 5); hang(scene, [a.x, a.y, a.z], 2.1); } else { const w = WORLDS[past]; if (wonder) { grown.delete(wonder); wonder.dispose(); } wonder = new Cloud(w.make(), phone ? 9000 : 26000, { m: w.m, turn: [w.cam[0], 0.5] }); const k = 0.56, d = curve.getTangent(k), x = d.clone().cross(UP).normalize(); wonder.points.position.copy(curve.getPoint(k)).addScaledVector(x, (Math.random() < 0.5 ? -1 : 1) * 24).addScaledVector(UP, -3 + Math.random() * 9); wonder.points.quaternion.copy(cam.quaternion); wonder.points.scale.setScalar(5.4); wonder.level = 0; wonder.want = 0.95; scene.add(wonder.points); grow(wonder); }
-    trip = { kind: 'fly', t: 0, span: span || 2.5, q0: cam.quaternion.clone(), p0, curve, reach, old, done, there, roll: side(0.42), item: to.item }; blast = { x: 0, y: 0, s: long ? 0 : 0.55, t: 0 }; return there;
+    const { past, pass } = SCENE[stations[to.s].id]; if (pass) { const k = 0.86, d = curve.getTangent(k), x = d.clone().cross(UP).normalize(), a = curve.getPoint(k).addScaledVector(x, (W < H ? 13 : 27) * (Math.random() < 0.5 ? -1 : 1)).addScaledVector(UP, W < H ? 21 : 7); hang(scene, [a.x, a.y, a.z], 2.1); }
+    { const w = WORLDS[past]; if (wonder) { grown.delete(wonder); wonder.dispose(); } wonder = new Cloud(w.make(), phone ? 9000 : 26000, { m: w.m, turn: [w.cam[0], 0.5] }); const k = 0.56, d = curve.getTangent(k), x = d.clone().cross(UP).normalize(); wonder.points.position.copy(curve.getPoint(k)).addScaledVector(x, (Math.random() < 0.5 ? -1 : 1) * 24).addScaledVector(UP, -3 + Math.random() * 9); wonder.points.quaternion.copy(cam.quaternion); wonder.points.scale.setScalar(5.4); wonder.level = 0; wonder.want = 0.95; scene.add(wonder.points); grow(wonder); }
+    trip = { kind: 'fly', t: 0, span: span || 3.5, q0: cam.quaternion.clone(), p0, curve, reach, old, done, there, roll: side(0.42), item: to.item }; blast = { x: 0, y: 0, s: long ? 0 : 0.55, t: 0 }; return there;
   }
 
   const T = V[2], P = V[3], prev = new Vector3(), vel = new Vector3(), D = V[5];
@@ -160,7 +161,7 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
       r.curve.getPoint(s, cam.position); r.curve.getTangent(min(0.999, max(0.001, s)), T); D.copy(UP).applyAxisAngle(T, r.roll * sin(PI * smooth(0.05, 0.8, u))); M.lookAt(V[6].set(0, 0, 0), T, D); Q[2].setFromRotationMatrix(M);
       cam.quaternion.copy(r.q0).slerp(Q[2], smooth(0, 0.16, u)).slerp(Q[1], smooth(0.5, 0.94, u));
       const v = SPEED(u) / 0.42; warp = clamp(0, 1, v * 1.08 - 0.06); fov += 44 * smooth(0.05, 1, v); form = smooth(0.36, 0.98, u); here.main.u.form.value = form; S.leg.on.value = smooth(0, 0.1, u) * (1 - 0.86 * smooth(0.72, 1, u));
-      if (here.back) here.back.want = u > 0.45 ? (r.item ? 0.3 : 1) : 0; if (S.hole.parent === scene && u > 0.86) holeWant = 0; if (!r.home && u > 0.74) { r.home = true; blast = { x: S.lens.eye.value.x * W / H, y: S.lens.eye.value.y, s: 0.4, t: 0 }; flash = max(flash, 0.12); } for (const m of here.minis) if (!m.on) m.c.want = u > 0.72 ? (r.item ? 0.06 : bright(here)) : 0;
+      if (here.back) here.back.want = u > 0.45 ? (r.item ? 0.3 : 1) : 0; if (S.hole.parent === scene && u > 0.86) holeWant = 0; if (!r.home && u > 0.74) { r.home = true; blast = { x: S.lens.eye.value.x * W / H, y: S.lens.eye.value.y, s: 0.4, t: 0 }; flash = max(flash, 0.26); glory = 1; } for (const m of here.minis) if (!m.on) m.c.want = u > 0.72 ? (r.item ? 0.06 : bright(here)) : 0;
       if (r.old && u > 0.1) { r.old.main.u.form.value = max(0, r.old.main.u.form.value - dt * 1.3); } if (r.old && u > 0.55) { drop(r.old); r.old = null; } if (wonder && u > 0.84) wonder.want = 0;
       if (u > 0.6) r.done(); if (u >= 1) trip = null;
     } else {
@@ -200,7 +201,7 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
     if (k < n) { const i = floor(k), f = min(1, (k - i) * 1.25), [x, y] = leg(i, f, i ? R0 * 1.15 : 0.1); tale.focus = i + ease(f); put(x, y, R0 * 1.1, 0.8); if (f > 0.86) { lit = max(lit, i); if (tale.hit < i) { tale.hit = i; const [u, v] = P(i); spark.burst(u, v, t, phone ? 50 : 130, 0.5); } } return; }
     const u = tale.t - n * span; tale.focus = n + 0.4 + u; lit = n;
     if (u < 1) { const a = P(n - 1), e = ease(u); put(a[0] + (mid[0] - a[0]) * e + sin(PI * e) * 0.24, a[1] + (mid[1] - a[1]) * e, 0.2, 0.9); return; }
-    if (tale.hit < n) { tale.hit = n; spark.burst(...mid, t, phone ? 260 : 700, 1.7); force = 1.1; blast = { x: mid[0], y: mid[1], s: 0.45, t: 0 }; flash = max(flash, 0.1); m.c.level = 1.9; }
+    if (tale.hit < n) { tale.hit = n; spark.burst(...mid, t, phone ? 260 : 700, 1.7); force = 1.1; blast = { x: mid[0], y: mid[1], s: 0.45, t: 0 }; flash = max(flash, 0.16); glory = max(glory, 0.7); m.c.level = 2; }
     const h = m.halo, up = 1.25 + h.length * 0.62, end = max(9, up + 6); // the names light up, one after the other
     over = u > up + 2.2;
     if (h.length && u < up) { const k = (u - 1.25) / 0.62, i = floor(max(0, k)), f = max(0, k - i), A = (j) => { if (j < 0) return mid; const o = h[j]; V[6].set(o.x, o.y, o.z).applyMatrix4(m.g.matrixWorld).project(cam); return [V[6].x * W / H, V[6].y]; }, a = A(i - 1), b = A(i), e = ease(min(1, f * 1.5)); if (k > 0) put(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e + sin(PI * e) * 0.1, 0.12, 0.7); if (f > 0.62 && shine <= i) { shine = i + 1; spark.burst(b[0], b[1], t, phone ? 26 : 60, 0.32); } return; }
@@ -237,11 +238,11 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
     if (!trip && S.leg.on.value > 0.001) S.leg.on.value += ((now.item ? 0.03 : 0.14) - S.leg.on.value) * min(1, dt * 2);
     if (here) { const L = S.loom, u = L.material.uniforms.on, near = !trip || trip.kind === 'dive' || trip.t > 0.6; if (L.parent !== here.g && near) { here.g.add(L); u.value = 0; } u.value += ((near ? (now.item ? 0.2 : 0.8) : 0) - u.value) * min(1, dt * 1.6); L.visible = u.value > 0.01; }
     { const u = S.hole.material.uniforms.lit; u.value += ((holeWant * (now.item ? 0.3 : 1)) - u.value) * min(1, dt * 2.6); S.hole.visible = u.value > 0.01 && !!S.hole.parent; }
-    if (S.weave.visible && here?.woven) { const u = S.weave.material.uniforms; if (!trip || trip.t > 0.5) u.form.value = min(1, u.form.value + dt * 0.34); u.on.value += ((S.bloom.enabled ? 1 : 0.6) - u.on.value) * min(1, dt * 2); here.main.share = S.bloom.enabled ? 1.5 : 2.4; /* no glow on slow devices, so the face itself shines more */ }
+    if (S.weave.visible && here?.woven) { const u = S.weave.material.uniforms; if (!trip || trip.t > 0.5) u.form.value = min(1, u.form.value + dt * 0.34); u.on.value += ((S.bloom.enabled ? 1 : 0.6) - u.on.value) * min(1, dt * 2); here.main.share = S.bloom.enabled ? 0.85 : 2.2; /* no glow on slow devices, so the face itself shines more */ }
     { const h = shared.hand.value, x = mx * W / H, y = -my, far = Math.hypot(x - h[0], y - h[1]); h[0] += (x - h[0]) * min(1, dt * 12); h[1] += (y - h[1]) * min(1, dt * 12); h[2] = calm.matches ? 0 : min(1, h[2] * exp(-dt * 2.2) + far * dt * 9); }
     // before the beginning, and the beginning
     if (S.first.visible) { if (bang >= 0) bang += dt; S.bang.age.value = bang; if (bang > 7) S.first.visible = false; } if (S.heart.visible) { const u = S.heart.material.uniforms; u.power.value = bang < 0 ? min(1, u.power.value + dt * 0.7) : u.power.value * exp(-dt * 7); u.size.value = bang < 0 ? 2.4 + 0.4 * beat[0] + 0.1 * sin(t * 2.1) : u.size.value + dt * 30; if (bang > 1) S.heart.visible = false; }
-    blast.t += dt; flash *= exp(-dt * 2.6); S.lens.blast.value.set(blast.x, blast.y, blast.s); S.lens.age.value = blast.t; S.lens.flash.value = flash;
+    glory *= exp(-dt * 0.85); S.shared.glory.value = S.lens.glory.value = calm.matches ? 0 : glory; blast.t += dt; flash *= exp(-dt * 2.6); S.lens.blast.value.set(blast.x, blast.y, blast.s); S.lens.age.value = blast.t; S.lens.flash.value = flash;
     story(dt, t); S.render(dt); report(); pace(raw);
   }
   // Fewer particles, then fewer pixels, then less glow, until the device is comfortable
@@ -265,7 +266,7 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
     hurry() { if (trip) trip.rate = 3.2; },
     drag(x, y, dt = 0.016) { if (here?.stars && !now.item && !trip) { const d = x / H * 2.6; here.spin += d; here.push = clamp(-4, 4, d / max(dt, 0.008)); here.free = 5; x *= 0.12; } ax = clamp(-1.1, 1.1, ax + x / W * 1.6); ay = clamp(-0.45, 0.45, ay + y / H * 0.9); },
     /* Let there be light */
-    async enter() { if (!waiting) return; waiting = false; bang = 0; flash = 1.5; blast = { x: 0, y: 0, s: 1, t: 0 }; bornWant = 1; S.shared.born.value = 0.25; await go({ s: 0, item: null }, { long: 330, span: 4.8 }); },
+    async enter() { if (!waiting) return; waiting = false; bang = 0; flash = 1.7; glory = 1; blast = { x: 0, y: 0, s: 1, t: 0 }; bornWant = 1; S.shared.born.value = 0.25; await go({ s: 0, item: null }, { long: 330, span: 4.8 }); },
     info() { return { few: +few.toFixed(2), cap, places: near.length, form: here?.main.u.form.value, made: here?.main.made, calls: S.gl.info.render.calls, slow: +slow.toFixed(3) }; },
   };
 }
