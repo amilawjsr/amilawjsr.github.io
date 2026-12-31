@@ -1,5 +1,16 @@
 [
   {
+    "name": "taut",
+    "description": "Draw how your coding agent should work, then install it in your editor.",
+    "html_url": "https://github.com/amilawjsr/taut",
+    "homepage": null,
+    "language": "TypeScript",
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": false,
+    "pushed_at": "2026-12-31T21:37:44Z"
+  },
+  {
     "name": "mila",
     "description": "Mila: Everyday Sri Lankan supermarket price comparison and trends",
     "html_url": "https://github.com/amilawjsr/mila",
@@ -8,7 +19,18 @@
     "stargazers_count": 0,
     "fork": false,
     "has_pages": true,
-    "pushed_at": "2026-12-31T13:37:55Z"
+    "pushed_at": "2026-12-31T20:44:35Z"
+  },
+  {
+    "name": "amilawjsr.github.io",
+    "description": "Personal portfolio of Amila Wijesooriya \u2014 AI Architect, Enterprise Architecture & Technology Strategy",
+    "html_url": "https://github.com/amilawjsr/amilawjsr.github.io",
+    "homepage": null,
+    "language": "HTML",
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": true,
+    "pushed_at": "2026-12-31T15:52:45Z"
   },
   {
     "name": "context-atlas",
@@ -31,17 +53,6 @@
     "fork": false,
     "has_pages": false,
     "pushed_at": "2026-12-31T13:24:30Z"
-  },
-  {
-    "name": "amilawjsr.github.io",
-    "description": "Personal portfolio of Amila Wijesooriya \u2014 AI Architect, Enterprise Architecture & Technology Strategy",
-    "html_url": "https://github.com/amilawjsr/amilawjsr.github.io",
-    "homepage": null,
-    "language": "HTML",
-    "stargazers_count": 0,
-    "fork": false,
-    "has_pages": true,
-    "pushed_at": "2026-12-31T04:30:32Z"
   },
   {
     "name": "midula",
