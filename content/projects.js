@@ -8,6 +8,9 @@ export const CONTEXT_LAYER = {
 };
 
 export const APPS = [
+  { repo: 'taut', title: 'Taut',
+    text: 'Teach a coding agent how you work. Write short skills, stitch them into a workflow, add checks that must pass, and install it in the editor you already use.',
+    stack: 'Coding agents, Skills, Workflows, Token thrift, TypeScript' },
   { repo: 'relay', title: 'Relay',
     text: 'Say a goal out loud, choose a lead and give it a team of specialists. Relay runs on your own computer, drives the coding tools you already use and shows every handoff.',
     stack: 'Voice, Orchestration, Coding agents, Whisper, Node.js' },

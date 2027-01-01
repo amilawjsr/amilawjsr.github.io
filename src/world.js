@@ -20,10 +20,10 @@ const SCENE = {
   home: { art: 'emblem', behind: ['origin', [0, -3.4, -15], 4.6, 0.36], past: 'origin', pass: true, sky: ['#070318', '#5427d6', '#ff74b4', '#1f8dff'] },
   journey: { art: 'ascent', behind: ['origin', [3.5, 4.5, -24], 3.6, 0.55], past: 'origin', sky: ['#0a0828', '#3f35d8', '#ffa070', '#e8488c'] },
   sky: { art: 'sky', dim: 1.15, behind: ['pulsar', [-5.5, 5, -19], 3, 0.2], past: 'pulsar', sky: ['#060420', '#3a2cc8', '#ffb0e0', '#0f8fd8'] },
-  networks: { art: 'tower', behind: ['signal', [2, -7, -26], 7, 0.05], past: 'origin', pass: true, sky: ['#01081c', '#0a56d8', '#46f2ea', '#7a36ff'] },
+  networks: { art: 'tower', behind: ['signal', [2, -7, -26], 7, 0.05], past: 'origin', pass: true, beam: [0.66, 0.56], sky: ['#01081c', '#0a56d8', '#46f2ea', '#7a36ff'] },
   integration: { art: 'bridge', behind: ['season', [7.5, -1.2, -15], 3.4, 0], past: 'season', sky: ['#120410', '#b8402c', '#ffb454', '#6a3cf0'] },
   table: { art: 'city', behind: ['dawn', [0, -5.5, -20], 5, 0.05], past: 'dawn', pass: true, sky: ['#01100e', '#0c8a62', '#c4f26a', '#0c7ed0'] },
-  foundry: { art: 'forge', behind: ['mind', [-7, 3.4, -16], 3, 0.1], past: 'mind', sky: ['#050722', '#4334e4', '#48dcff', '#d838b8'] },
+  foundry: { art: 'forge', behind: ['mind', [-7, 3.4, -16], 3, 0.1], past: 'mind', beam: [0.7, 0.6], sky: ['#050722', '#4334e4', '#48dcff', '#d838b8'] },
   arena: { art: 'bloom', dim: 0.16, gallery: true, behind: ['together', [0, 2, -10], 3.6, 0], past: 'bloom', pass: true, sky: ['#120224', '#9a20c8', '#ff7cae', '#2a5cff'] },
   research: { art: 'sight', behind: ['hole', [4.5, 6.6, -30], 0.92, 0.2], past: 'origin', sky: ['#070420', '#4a2cc4', '#ff9a5c', '#0ea8a0'] },
   contact: { art: 'human', behind: ['dawn', [0, -7, -20], 5.4, 0.05], past: 'season', sky: ['#0a0518', '#8a3468', '#ffc27a', '#4a4af0'] },
@@ -175,6 +175,16 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
 
   function resize() { W = innerWidth; H = innerHeight; S.size(W, H, cap); for (const p of near) { arrange(p); if (p === here && now.item) light(p, now.item); } }
   const spots = [];
+  /* Far away, now and then, a star dies. Its waves reach us and bend the picture a little. Some places have a pulsar in their sky */
+  let wait = root.dataset.nova ? 0 : 5, beam = -1; const toward = (v, x, y) => { const k = tan(cam.fov * PI / 360); return v.set(x * k * W / H, y * k, -1).normalize().applyQuaternion(cam.quaternion); };
+  function beyond(dt) {
+    const n = S.nova.material.uniforms, p = S.pulsar.material.uniforms, still = here && !trip && !waiting && !calm.matches, age = (n.age.value += dt * (trip?.kind === 'fly' ? 2.5 : 1)); S.nova.visible = age < 20 && !calm.matches;
+    if (still && age >= 20 && !now.item && (wait -= dt) < 0 && (beat[0] > 0.5 || wait < -3)) { n.age.value = -2.4; n.seed.value = Math.random() * 40; const side = W < H ? [(Math.random() < 0.5 ? -1 : 1) * (0.25 + Math.random() * 0.4), 0.56 + Math.random() * 0.08] : [0.12 + Math.random() * 0.62, 0.42 + Math.random() * 0.3]; toward(n.at.value, beam === now.s && W >= H ? -0.12 : side[0], side[1]); wait = 5 + Math.random() * 7; }
+    if (age < 0.1 && age + dt >= 0.1) glory = max(glory, W < H ? 0.08 : 0.5);
+    const w = S.lens.wave.value, a = n.age.value - 0.35; w.z = 0; if (S.nova.visible && a > 0 && a < 8) { V[5].copy(n.at.value).multiplyScalar(100).add(cam.position).project(cam); if (V[5].z < 1) w.set(V[5].x * W / H, V[5].y, (a < 2.5 ? a : a - 2.5) * 0.38); }
+    const far = here && !trip && SCENE[stations[now.s].id].beam; if (far && beam !== now.s) { beam = now.s; p.on.value = 0; toward(p.at.value, W < H ? far[0] * 0.8 : far[0], W < H ? far[1] * 0.75 : far[1]); } if (!here || stations[now.s].id !== stations[beam]?.id) { if (p.on.value < 0.01) beam = -1; }
+    p.on.value += ((beam === now.s && !trip ? (now.item ? 0.35 : 1) : 0) - p.on.value) * min(1, dt * 1.3); S.pulsar.visible = p.on.value > 0.01;
+  }
   function report() {
     const p = here; spots.length = 0; if (!p) return; const m = now.item ? p.minis.find((o) => o.id === now.item) : null, list = m ? m.nodes : p.minis; cam.updateMatrixWorld();
     list.forEach((o, i) => { if (m) V[4].set(o.x, o.y, o.z).applyMatrix4(m.g.matrixWorld); else o.g.getWorldPosition(V[4]); V[4].project(cam); spots.push({ i, x: (V[4].x + 1) / 2 * W, y: (1 - V[4].y) / 2 * H, r: (m ? m.nodes[i].r / (m.shot.d - o.z) * NEAR * H / 2 * 1.36 : o.r) * exp(zoom) }); });
@@ -243,7 +253,7 @@ export function startWorld(canvas, { stations, items, first, intro, follow }) {
     // before the beginning, and the beginning
     if (S.first.visible) { if (bang >= 0) bang += dt; S.bang.age.value = bang; if (bang > 7) S.first.visible = false; } if (S.heart.visible) { const u = S.heart.material.uniforms; u.power.value = bang < 0 ? min(1, u.power.value + dt * 0.7) : u.power.value * exp(-dt * 7); u.size.value = bang < 0 ? 2.4 + 0.4 * beat[0] + 0.1 * sin(t * 2.1) : u.size.value + dt * 30; if (bang > 1) S.heart.visible = false; }
     glory *= exp(-dt * 0.85); S.shared.glory.value = S.lens.glory.value = calm.matches ? 0 : glory; blast.t += dt; flash *= exp(-dt * 2.6); S.lens.blast.value.set(blast.x, blast.y, blast.s); S.lens.age.value = blast.t; S.lens.flash.value = flash;
-    story(dt, t); S.render(dt); report(); pace(raw);
+    story(dt, t); beyond(dt); S.render(dt); report(); pace(raw);
   }
   // Fewer particles, then fewer pixels, then less glow, until the device is comfortable
   const full = root.dataset.full;

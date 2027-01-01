@@ -86,6 +86,25 @@ void main(){ float x=position.x,s=position.y,o=position.z*2.-1.,w=t*.22; float f
   vec3 p=vec3(x*24.,(s-.5)*(3.+5.5*pow(.5+.5*sin(x*2.3+w*.8),1.5))+fold*2.6+o*sin(x*5.+w)*.8+swing,-15.+cos(x*2.6+w+s*3.)*3.5*o-abs(x)*4.); vec4 v=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v;
   float run=pow(.5+.5*sin(x*9.*o-t*1.6+s*43.),14.); k=mix(mix(b*1.5,d*1.3,smoothstep(.1,.6,s+sin(x*2.+w)*.3)),c,smoothstep(.55,1.,s+sin(x*3.-w)*.25))*(.1+.16*beat.x+.9*run)*pow(1.-abs(x),.8)*on; }`, fragmentShader: dot }); loom.add(makeRays(shared, loom.material.uniforms.on)); loom.visible = false; loom.renderOrder = -3; scene.add(loom);
 
+  /* A star that dies far away. It brightens, bursts, throws its shell into space, and three waves of radiation cross the whole sky */
+  const nova = quad({ ...light, uniforms: { ...shared, at: { value: v3() }, age: { value: 99 }, seed: { value: 0 } }, vertexShader: `varying vec2 u; uniform vec3 at; void main(){ u=position.xy; vec3 f=normalize(at),x=normalize(cross(f,vec3(0.,1.,0.))),y=cross(x,f); gl_Position=projectionMatrix*vec4((viewMatrix*vec4(f*100.+(x*u.x+y*u.y)*95.,0.)).xyz,1.); }`, fragmentShader: `varying vec2 u; uniform vec3 b,c,d; uniform float t,age,seed,warp,born;${NOISE}
+void main(){ float r=length(u); if(r>1.) discard; vec2 n=u/(r+1e-4); vec3 o=vec3(0.); float lit=smoothstep(0.,.45,age)*exp(-max(0.,age-.45)*.75),dying=smoothstep(-2.4,0.,age)*(1.-smoothstep(0.,.3,age))*(.7+.3*sin(age*age*9.));
+  vec3 gold=vec3(1.,.86,.62),red=vec3(1.,.3,.26),sea=vec3(.25,.85,1.); float heart=lit*3.2+dying*.5+.3*smoothstep(.5,3.,age)*exp(-max(0.,age)*.1);
+  o+=mix(gold,vec3(1.),.6)*heart*exp(-r*r*mix(40000.,11000.,min(1.,lit)))*2.2+gold*lit*exp(-r*30.)*.75+mix(gold,c,.5)*lit*exp(-r*6.)*.13;
+  vec2 q=mat2(.97,-.24,.24,.97)*u; o+=mix(gold,vec3(1.),.5)*heart*(exp(-abs(q.y)*620.)*exp(-abs(q.x)*(26.-11.*lit))+exp(-abs(q.x)*620.)*exp(-abs(q.y)*(26.-11.*lit)))*.85;
+  if(age>.15){ float a=age-.15,R=.082*(1.-exp(-a*.38))+a*.0022,fade=smoothstep(0.,.9,a)*exp(-a*.11)*smoothstep(20.,14.,age);
+    if(r<R*1.35&&fade>.004){ vec3 l=vec3(n*2.1,seed); float lump=(fbm(l)-.47)*.5+(fbm(l*3.1+4.)-.47)*.34; for(int i=0;i<2;i++){ float in_=float(i),Q=R*(1.-.3*in_)*(1.+lump*.75),k=r/Q; if(k<1.){ float z=sqrt(1.-k*k); for(int s=0;s<2;s++){ vec3 p=vec3(u/Q,s==0?z:-z); float w=fbm(p*1.6+seed),f=1.-abs(2.*fbm(p*(3.4+in_*1.6)+w*2.4+seed*(1.+in_)+a*.015)-1.),thin=pow(f,12.)*1.25+pow(f,4.)*.05; float limb=min(3.2,.45/(z+.1)); vec3 tone=i==0?mix(red,gold,smoothstep(.35,.62,w)):mix(sea,d,smoothstep(.4,.65,w)); tone=mix(tone,c,.18); o+=tone*thin*limb*fade*(s==0?.5:.26)*(.5+.5*smoothstep(0.,5.,a)); } } }
+      o+=mix(sea,d,.4)*exp(-pow((r-R*(1.06+lump*.35))/(R*.045+.0015),2.))*fade*.13+mix(red,sea,smoothstep(R,0.,r))*smoothstep(R*1.2,0.,r)*fade*.05; } }
+  for(int i=0;i<3;i++){ float a=age-.35-float(i)*1.25; if(a>0.){ float R=a*.17,w=.006+R*.022,e=(r-R)/w,front=exp(-e*e)+.32*exp(-max(0.,-e)*.28)*step(e,0.); o+=mix(mix(c,sea,.45),b*1.6,min(1.,R*1.3))*front*(.45+.9*fbm(vec3(n*3.,R*3.+float(i)*5.)))*exp(-R*3.)*(.42-.08*float(i)); } }
+  gl_FragColor=vec4(o*smoothstep(1.,.8,r)*born*(1.-.75*warp),1.); }` }); nova.visible = false; nova.renderOrder = -8; scene.add(nova);
+
+  /* A pulsar. Two beams turn like those of a lighthouse, and its field lines hum around it */
+  const pulsar = quad({ ...light, uniforms: { ...shared, at: { value: v3() }, on: { value: 0 } }, vertexShader: nova.material.vertexShader.replace('95.', '60.'), fragmentShader: `varying vec2 u; uniform vec3 b,c,d,beat; uniform float t,on,warp,born;
+void main(){ float r=length(u); if(r>1.) discard; float w=t*1.15; vec3 m=normalize(vec3(cos(w)*.62,.8,sin(w)*.62)); vec2 a=normalize(m.xy+1e-4); float l=dot(u,a),s=dot(u,vec2(-a.y,a.x)),spread=.004+abs(l)*.055,beam=exp(-pow(s/spread,2.)),near=l>0.?m.z:-m.z; vec3 ice=vec3(.72,.9,1.);
+  float pack=.55+.45*sin(abs(l)*70.-t*9.); vec3 o=mix(ice,c,smoothstep(0.,.8,abs(l)))*beam*exp(-abs(l)*3.4)*(.2+.5*smoothstep(-.3,.62,near))*(.6+.4*pack); o+=ice*(exp(-r*r*16000.)*2.+exp(-r*26.)*(.2+1.1*pow(max(0.,abs(m.z)/.62),14.)));
+  vec2 v=vec2(dot(u,vec2(.97,.24)),dot(u,vec2(-.24,.97))); float th=atan(abs(v.x),v.y),sn=max(.02,sin(th)),L=r/(sn*sn); float ln=abs(fract(L*9.-.5)-.5)/9./(1.+L*2.); o+=mix(d,c,.4)*exp(-ln*ln*90000.*sn)*exp(-L*4.6)*smoothstep(.0,.05,r)*(.16+.2*beat.y)*(.5+.5*sin(th*14.-t*3.+L*20.));
+  gl_FragColor=vec4(o*smoothstep(1.,.6,r)*on*born*(1.-warp),1.); }` }); pulsar.visible = false; pulsar.renderOrder = -8; scene.add(pulsar);
+
   /* Motes close to the eye, out of focus, always rising. They give the space air and depth */
   const MN = phone ? 70 : 150, mg = new BufferGeometry(); mg.setAttribute('position', new BufferAttribute(rnd(MN, 3), 3)); mg.setAttribute('r', new BufferAttribute(rnd(MN, 3), 3));
   const motes = new Points(mg, new ShaderMaterial({ ...light, uniforms: { ...shared, ...at }, vertexShader: `attribute vec3 r; uniform vec3 here,c,d,beat; uniform float t,px,born,warp; varying vec3 k;
@@ -144,10 +163,10 @@ void main(){
   /* The lens: glow, speed, and space itself bending when something happens */
   const draw = new WebGLRenderTarget(4, 4, { type: HalfFloatType, depthBuffer: false }), film = new EffectComposer(gl, draw); film.addPass(new RenderPass(scene, cam));
   const bloom = new UnrealBloomPass(new Vector2(4, 4), 0.5, 0.82, 0.5); film.addPass(bloom);
-  const lens = new ShaderPass({ uniforms: { tDiffuse: { value: null }, warp: { value: 0 }, eye: { value: new Vector2() }, aspect: { value: 1 }, blast: { value: new Vector3(0, 0, 0) }, age: { value: 9 }, t: { value: 0 }, flash: { value: 0 }, glory: { value: 0 }, sun: { value: new Vector2(0, 0.3) } }, vertexShader: 'varying vec2 u; void main(){ u=position.xy; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `varying vec2 u; uniform sampler2D tDiffuse; uniform float warp,aspect,age,t,flash,glory; uniform vec2 eye,sun; uniform vec3 blast;
+  const lens = new ShaderPass({ uniforms: { tDiffuse: { value: null }, warp: { value: 0 }, eye: { value: new Vector2() }, aspect: { value: 1 }, blast: { value: new Vector3(0, 0, 0) }, age: { value: 9 }, t: { value: 0 }, flash: { value: 0 }, glory: { value: 0 }, wave: { value: v3() }, sun: { value: new Vector2(0, 0.3) } }, vertexShader: 'varying vec2 u; void main(){ u=position.xy; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `varying vec2 u; uniform sampler2D tDiffuse; uniform float warp,aspect,age,t,flash,glory; uniform vec2 eye,sun; uniform vec3 blast,wave;
 void main(){
   vec2 c=u-eye; float r=length(c*vec2(aspect,1.)); vec2 x=vec2(u.x*aspect,u.y)-blast.xy,n=x/(length(x)+.001); float d=length(x),R=age*2.4,ring=exp(-pow((d-R)/(.06+R*.1),2.))*blast.z*exp(-age*1.5);
-  vec2 q=u-c*warp*.1*(1.-smoothstep(0.,1.5,r))-n*ring*.09/vec2(aspect,1.); vec3 o=vec3(0.),sum=vec3(0.); float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23))+t)*43758.5);
+  vec2 q=u-c*warp*.1*(1.-smoothstep(0.,1.5,r))-n*ring*.09/vec2(aspect,1.); if(wave.z>0.){ vec2 e=vec2(u.x*aspect,u.y)-wave.xy; float l=length(e)+.001,g=(l-wave.z)/(.035+wave.z*.06); q-=e/l*g*exp(-g*g)*.016*exp(-wave.z*.7)/vec2(aspect,1.); } vec3 o=vec3(0.),sum=vec3(0.); float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23))+t)*43758.5);
   float pull=warp*.13*smoothstep(.1,1.4,r)+ring*.05; const int N=7; for(int i=0;i<N;i++){ float f=(float(i)+j)/float(N); vec2 s=(q-c*f*pull)*.5+.5; vec3 k=1.-abs(vec3(f*2.,f*2.-1.,f*2.-2.))*.45; o+=texture2D(tDiffuse,s).rgb*k; sum+=k; if(pull<.00001) break; }
   o/=sum;
   // shafts: whatever shines sends its light outward, away from the heart of the picture
@@ -158,7 +177,7 @@ void main(){
 
   let W = 1, H = 1; const V = v3(), Q = new Vector3();
   return {
-    gl, cam, scene, loom, hole, weave, river, gas, pillars, first, heart, bang, bloom, lens: lens.uniforms, shared, leg,
+    gl, cam, scene, loom, hole, weave, river, gas, pillars, nova, pulsar, first, heart, bang, bloom, lens: lens.uniforms, shared, leg,
     size(w, h, dpr) { W = w; H = h; gl.setPixelRatio(dpr); gl.setSize(w, h, false); film.setPixelRatio(dpr); film.setSize(w, h); soft.setSize(Math.ceil(w / (phone ? 3 : 4)), Math.ceil(h / (phone ? 3 : 4))); cam.aspect = world.hand.value[3] = w / h; lens.uniforms.aspect.value = w / h; world.px.value = (h / 900) * dpr * (w < h ? 1.06 : 1); },
     render(dt) {
       cam.updateProjectionMatrix(); cam.updateMatrixWorld(); const e = cam.matrixWorld.elements, k = Math.tan(cam.fov * Math.PI / 360), P = cam.position, m = (v) => ((v % box) + box) % box;

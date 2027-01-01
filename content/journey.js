@@ -12,7 +12,7 @@ export const STATIONS = [
   { id: 'table', menu: 'Food and scale', word: 'Field to table', items: ids(CRAFTS.table) },
   { id: 'foundry', menu: 'AI', word: 'Minds, made', items: ids(CRAFTS.foundry) },
   { id: 'arena', menu: 'My projects', word: 'Made by me',
-    items: ['relay', 'midula', 'context-atlas', 'mila', 'direct2cell', 'segment-routing-atlas', 'transformer-atlas', 'lkeconomy', 'musica', 'lk-tax-calculator', 'mcp-a2a-mastery', 'context-layer', 'autonomous-networks-atlas', 'autonomous-networks', 'an-visual-atlas', 'autonomous-quiz-arena', 'autonomous-networks-quiz-battle'] },
+    items: ['taut', 'relay', 'midula', 'context-atlas', 'mila', 'direct2cell', 'segment-routing-atlas', 'transformer-atlas', 'lkeconomy', 'musica', 'lk-tax-calculator', 'mcp-a2a-mastery', 'context-layer', 'autonomous-networks-atlas', 'autonomous-networks', 'an-visual-atlas', 'autonomous-quiz-arena', 'autonomous-networks-quiz-battle'] },
   { id: 'research', menu: 'Research', word: 'Teaching cars to see', line: 'University of Moratuwa' },
   { id: 'contact', menu: 'Contact', word: 'What shall we build?', line: '', contact: true },
 ];
