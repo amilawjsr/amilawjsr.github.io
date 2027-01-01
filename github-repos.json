@@ -1,14 +1,14 @@
 [
   {
-    "name": "mila",
-    "description": "Mila: Everyday Sri Lankan supermarket price comparison and trends",
-    "html_url": "https://github.com/amilawjsr/mila",
+    "name": "amilawjsr.github.io",
+    "description": "Personal portfolio of Amila Wijesooriya \u2014 AI Architect, Enterprise Architecture & Technology Strategy",
+    "html_url": "https://github.com/amilawjsr/amilawjsr.github.io",
     "homepage": null,
-    "language": "TypeScript",
+    "language": "HTML",
     "stargazers_count": 0,
     "fork": false,
     "has_pages": true,
-    "pushed_at": "2027-01-01T02:18:57Z"
+    "pushed_at": "2027-01-01T13:00:56Z"
   },
   {
     "name": "taut",
@@ -19,18 +19,18 @@
     "stargazers_count": 0,
     "fork": false,
     "has_pages": false,
-    "pushed_at": "2027-01-01T00:51:56Z"
+    "pushed_at": "2027-01-01T12:41:39Z"
   },
   {
-    "name": "amilawjsr.github.io",
-    "description": "Personal portfolio of Amila Wijesooriya \u2014 AI Architect, Enterprise Architecture & Technology Strategy",
-    "html_url": "https://github.com/amilawjsr/amilawjsr.github.io",
+    "name": "mila",
+    "description": "Mila: Everyday Sri Lankan supermarket price comparison and trends",
+    "html_url": "https://github.com/amilawjsr/mila",
     "homepage": null,
-    "language": "HTML",
+    "language": "TypeScript",
     "stargazers_count": 0,
     "fork": false,
     "has_pages": true,
-    "pushed_at": "2026-12-31T22:59:06Z"
+    "pushed_at": "2027-01-01T11:57:13Z"
   },
   {
     "name": "context-atlas",
