@@ -1,5 +1,16 @@
 [
   {
+    "name": "the-doubt-machine",
+    "description": "Kubernetes from first principles: an animated voyage across a living chart, with games and spaced repetition",
+    "html_url": "https://github.com/amilawjsr/the-doubt-machine",
+    "homepage": "https://amilawjsr.github.io/the-doubt-machine/",
+    "language": "HTML",
+    "stargazers_count": 0,
+    "fork": false,
+    "has_pages": true,
+    "pushed_at": "2027-01-02T11:34:14Z"
+  },
+  {
     "name": "mila",
     "description": "Mila: Everyday Sri Lankan supermarket price comparison and trends",
     "html_url": "https://github.com/amilawjsr/mila",
@@ -8,7 +19,7 @@
     "stargazers_count": 0,
     "fork": false,
     "has_pages": true,
-    "pushed_at": "2027-01-02T00:58:32Z"
+    "pushed_at": "2027-01-02T08:38:39Z"
   },
   {
     "name": "amilawjsr.github.io",
@@ -19,7 +30,7 @@
     "stargazers_count": 0,
     "fork": false,
     "has_pages": true,
-    "pushed_at": "2027-01-01T23:03:14Z"
+    "pushed_at": "2027-01-02T04:14:27Z"
   },
   {
     "name": "pave",
